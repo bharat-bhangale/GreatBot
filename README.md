@@ -4,7 +4,7 @@
 
 An implementation handbook for a TypeScript MERN portfolio project. The first milestone is a public, read-only example and an invite-only workspace where a real agent can run now or daily, save its sources, and explain what happened.
 
-> **Status · F01–F04 verified locally, 17 December 2026.** React and Express use [shared validation contracts](docs/07-api-specification.md#shared-validation). The API can initialize MongoDB and its task, run and event indexes. Workspace routes, the digest workflow and cloud deployment below are planned.
+> **Status · F01–F05 verified locally, 17 December 2026.** React and Express use [shared validation contracts](docs/07-api-specification.md#shared-validation). GitHub sign-in and logout were tested with fake GitHub responses and isolated MongoDB Community. Live OAuth, the digest workflow and cloud deployment remain unverified.
 
 ## Run the local shell
 
@@ -30,9 +30,20 @@ For local overrides, copy [.env.example](.env.example) to `.env.local` in the re
 | `AI_ENABLED` | Defaults to `false`. Setting `true` requires a nonblank `GOOGLE_API_KEY`. |
 | `SCHEDULES_ENABLED` | Defaults to `false`. Setting `true` requires nonblank `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY`. |
 
-Only lowercase `true` and `false` are accepted. Leave both flags off for F02. The checks validate configuration without contacting or activating any provider.
+Only lowercase `true` and `false` are accepted. Leave both flags off for sign-in testing. The checks validate configuration without contacting or activating any provider.
 
 Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` from the root. The production API export does not start a listener.
+
+### Optional GitHub sign-in
+
+With the four sign-in variables omitted, the shell stays usable and sign-in shows as unavailable. `npm run test:integration` exercises sign-in and logout locally without a GitHub account. The fake provider is injected by tests only.
+
+1. For live local testing, use a dedicated [GitHub OAuth app](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) with homepage `http://localhost:5173` and callback `http://localhost:5173/api/auth/github/callback`. Use the Vite origin throughout the flow. GreatBot requests no scopes and rejects a token response with nonempty scopes.
+2. In the ignored root `.env.local`, set `MONGODB_URI` and all four sign-in variables from [.env.example](.env.example). Use the app's `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. Set `ALLOWED_GITHUB_IDS` to the invited accounts' immutable positive decimal IDs, comma-separated without spaces. Usernames cannot grant access.
+3. Set `SESSION_SECRET` to an independent random value. Generate one privately with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Keep it out of screenshots, chat, Git and browser variables.
+4. Restart `npm run dev`. Select **Sign in with GitHub**, check your display name, refresh and select **Sign out**. The empty workspace contains no private user data. An incomplete configuration stops startup and lists the affected field names.
+
+Production requires an HTTPS origin and a separate OAuth app. The API rejects insecure auth requests. When deploying behind TLS termination, configure Express to trust only the verified proxy boundary before serving auth traffic. No proxy is trusted by default. See the [auth contract](docs/07-api-specification.md#sign-in-and-logout).
 
 ### Database setup and isolated tests
 

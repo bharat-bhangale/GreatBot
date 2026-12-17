@@ -9,7 +9,7 @@
     "typecheck": "npm run typecheck --workspaces",
     "lint": "eslint apps packages --max-warnings 0",
     "test": "vitest run --exclude \"**/*.integration.test.ts\"",
-    "test:integration": "vitest run apps/api/tests/database.integration.test.ts",
+    "test:integration": "vitest run .integration.test.ts",
     "build": "npm run build -w @greatbot/shared -w @greatbot/api -w @greatbot/web"
   },
   "devDependencies": {

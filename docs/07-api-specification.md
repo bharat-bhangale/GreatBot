@@ -6,7 +6,7 @@ All paths below are relative to the same origin. JSON endpoints return a single 
 
 ## Shared validation
 
-F04 exports [Zod schemas and inferred DTOs](../packages/shared/src/contracts.ts) through `@greatbot/shared`. The only live application endpoint is health. The remaining endpoints below describe later features.
+F04 exports [Zod schemas and inferred DTOs](../packages/shared/src/contracts.ts) through `@greatbot/shared`. Health and the four authentication endpoints are implemented locally. The remaining endpoints below describe later features.
 
 - Use `createAgentSchema`, `updateAgentSchema`, `taskWriteSchemas(allowedRepos).create` or `.update`, and `updateScheduleSchema` for writes. Forms use `safeParse`. Express handlers use `parse` and pass only parsed values on to services. Reject unknown fields, including `ownerId`, `status`, tool grants and MongoDB operators.
 - Use `config.ALLOWED_REPOS ?? []` on the server and the authenticated repository list in the browser. Require an exact lowercase `owner/repo` match. Never take the approval list from a write request.
@@ -38,6 +38,15 @@ F04 exports [Zod schemas and inferred DTOs](../packages/shared/src/contracts.ts)
 | GET / PUT / POST `/api/inngest` | SDK discovery, sync and invocation | SDK-managed response |
 
 List pages default to 20, maximum 50. Use opaque cursors based on creation date and ID. Validate filters and cursors. Do not accept arbitrary Mongo query objects. Events are ordered separately by `seq`. The public sample is a static asset.
+
+## Sign-in and logout
+
+The four auth routes return `503 AUTH_UNAVAILABLE` when sign-in is unconfigured or a secure origin receives an insecure request. Responses use `Cache-Control: no-store` and `Referrer-Policy: no-referrer`.
+
+1. Navigate to `GET /api/auth/github`. An active login returns to the dashboard. Otherwise the server saves a fresh state and S256 verifier in a ten-minute MongoDB session. It redirects to [GitHub OAuth](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) with an empty scope and a callback derived from `APP_ORIGIN`.
+2. The callback checks session-bound state and atomically deletes the pending record before exchange. The server reads GitHub's authenticated user once, then retains only the ID and login name from the profile. It compares the numeric ID as a string, creates or updates an invited user and rotates the session. Redirects stay on the configured origin at `/#/dashboard`, `/#/login/cancelled`, `/#/login/denied` or `/#/login/failed`.
+3. `GET /api/auth/me` rechecks membership and returns the local user ID, display name, CSRF token and allowed repositories. `lastDispatchAt` is null until dispatcher health is implemented. A missing or expired login returns 401. Revocation clears the session and returns 403.
+4. Send `POST /api/auth/logout` from the configured origin with the current `X-CSRF-Token`. Missing or mismatched protection returns 403. Success destroys the stored session and clears the host-only `greatbot.sid` cookie. The cookie has a 24-hour authenticated lifetime, HttpOnly, SameSite=Lax and Secure for HTTPS.
 
 ## Representative requests and responses
 

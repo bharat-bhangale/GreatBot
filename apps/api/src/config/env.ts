@@ -2,6 +2,14 @@ import { repositorySchema } from "@greatbot/shared";
 import { z } from "zod";
 
 const flag = z.enum(["true", "false"]).default("false").transform(value => value === "true");
+const authSchema = z.object({
+  GITHUB_CLIENT_ID: z.string().trim().min(1),
+  GITHUB_CLIENT_SECRET: z.string().trim().min(1),
+  SESSION_SECRET: z.string().trim().min(32),
+  ALLOWED_GITHUB_IDS: z.string().transform(value => value.split(","))
+    .pipe(z.array(z.string().regex(/^[1-9][0-9]*$/))),
+  MONGODB_URI: z.string().min(1),
+});
 const origin = z.string().refine(value =>
   /^https?:\/\/[^/\\?#@\s]+\/?$/i.test(value) && URL.canParse(value)
 ).transform(value => new URL(value).origin);
@@ -32,7 +40,8 @@ const schema = z.object({
   }
 });
 
-export type Config = z.infer<typeof schema>;
+export type AuthConfig = z.infer<typeof authSchema>;
+export type Config = z.infer<typeof schema> & { auth?: AuthConfig };
 
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
   const production = env.NODE_ENV === "production";
@@ -48,6 +57,14 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
   }
   if (production && !result.data.APP_ORIGIN.startsWith("https://")) {
     throw new Error("APP_ORIGIN must use HTTPS in production.");
+  }
+  if (Object.keys(authSchema.shape).some(key => key !== "MONGODB_URI" && env[key] !== undefined)) {
+    const auth = authSchema.safeParse({ ...env, MONGODB_URI: result.data.MONGODB_URI });
+    if (!auth.success) {
+      const fields = new Set(auth.error.issues.map(issue => issue.path[0]));
+      throw new Error(`Invalid or missing sign-in configuration: ${[...fields].join(", ")}.`);
+    }
+    return { ...result.data, auth: auth.data };
   }
   return result.data;
 }

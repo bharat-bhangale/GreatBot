@@ -84,6 +84,18 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - Headless Chrome showed the reachable and empty states and ran agent, task, status, time zone and API error checks with no Node globals. Inspected 111 parsed production web modules including the shared contracts. No Node built-ins, API modules or browser external shims were found.
 - No dedicated `test:e2e` script exists. Atlas and external services were not used. F03 and F04 satisfy GB-02 locally. Stopped at F04. F05 sign-in remains open.
 
+<a id="f05"></a>
+
+### 17 December 2026 · 20:50 IST · F05 / GB-03 · GitHub sign-in and logout verified locally
+
+- Started on clean branch `GitHub-sign-in-and-logout` at `d98d21f`. Confirmed F03 and F04 with 105/105 existing API and contract tests and 6/6 isolated MongoDB tests. Used Node 24.24.0 and npm 11.21.3.
+- Added server-only GitHub settings, a unique numeric-string user identity, a session expiry index and connect-mongo on the existing MongoDB pool. The four auth routes use state, S256 PKCE, fixed redirects, an atomic one-use pending session and a rotated 24-hour session. The React account control reads the shared current-user contract. Dispatcher time is null until the scheduler feature.
+- Root `npm.cmd ci --no-fund --prefer-offline` installed 297 packages, audited 301, reported zero vulnerabilities and preserved the updated lockfile. Corrected a header fixture type caught by TypeScript. Final typecheck, lint and production build exited 0. `npm.cmd test` passed 120/120 in four files and `npm.cmd run test:integration` passed 18/18 in two files.
+- The 12 auth cases injected GitHub responses and used isolated MongoDB Community 9.0.4. Verified ID-based acceptance, denial and revocation, session persistence, expiration, wrong and replayed state, concurrent callbacks with one exchange, cancellation, missing code, provider failures and unexpected scopes. Verified origin and CSRF rejection, logout, cookie settings and Secure behind a simulated trusted loopback TLS proxy. The fake token was absent from response bodies, headers and stored user/session records.
+- The browser automation connection was unavailable. A temporary jsdom harness loaded the compiled React bundle against a loopback-only fake login flow. It showed the sign-in link, signed-in identity, empty workspace and denial message. Clicking sign-out returned the UI to signed-out and the API to 401. No jsdom dependency was added to the repository.
+- With auth omitted, `npm.cmd run dev` served 200 and exactly `{"ok":true}` on ports 3000 and 5173. All four auth routes returned 503 without cookies on both ports. Incomplete configuration exited 1 before listening without printing a synthetic secret. The client build contained no tested credential markers. Stopped the local servers and rebound both app ports and the temporary fixture port.
+- No `test:e2e` script exists. Live GitHub OAuth, Atlas, real-browser behavior and a deployed TLS proxy remain unverified. No external app was registered or published. Stopped after F05. GB-03 remains open for F06.
+
 ---
 
 [Guide index](../README.md)

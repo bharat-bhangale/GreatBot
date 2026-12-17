@@ -1,4 +1,5 @@
 import { createConnection } from "mongoose";
+import { userSchema } from "../modules/auth/model.ts";
 import { eventSchema } from "../modules/runs/event.model.ts";
 import { runSchema } from "../modules/runs/model.ts";
 import { taskSchema } from "../modules/tasks/model.ts";
@@ -13,13 +14,16 @@ async function openDatabase(uri: string) {
       autoCreate: false,
       autoIndex: false,
     });
+    const User = connection.model("User", userSchema);
     const Task = connection.model("Task", taskSchema);
     const Run = connection.model("Run", runSchema);
     const Event = connection.model("Event", eventSchema);
 
     // Only add missing indexes. Never drop an existing index during startup.
-    for (const model of [Task, Run, Event]) await model.createIndexes();
-    return { connection, Task, Run, Event };
+    for (const model of [User, Task, Run, Event]) await model.createIndexes();
+    const sessions = connection.getClient().db(connection.name).collection<{ _id: string }>("sessions");
+    await sessions.createIndex({ expires: 1 }, { expireAfterSeconds: 0 });
+    return { connection, User, sessions, Task, Run, Event };
   } catch {
     const connected = connection.readyState === 1;
     await connection.destroy();
@@ -30,7 +34,7 @@ async function openDatabase(uri: string) {
   }
 }
 
-type Database = Awaited<ReturnType<typeof openDatabase>>;
+export type Database = Awaited<ReturnType<typeof openDatabase>>;
 let cached: { uri: string; ready: Promise<Database> } | undefined;
 let closing: Promise<void> | undefined;
 

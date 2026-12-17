@@ -50,6 +50,32 @@ h1 {
   letter-spacing: -0.045em;
 }
 
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  color: #465d57;
+  overflow-wrap: anywhere;
+}
+
+.account a, .account button {
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: #173c38;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.account :is(a, button):hover { background: #12614b; }
+.account button:disabled { cursor: wait; opacity: 0.65; }
+
 section {
   border: 1px solid #dee6e2;
   border-radius: 1rem;

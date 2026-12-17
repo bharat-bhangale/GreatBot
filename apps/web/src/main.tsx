@@ -1,6 +1,7 @@
 import { APP_NAME, healthSchema } from "@greatbot/shared";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { Account } from "./Account.tsx";
 import "./styles.css";
 
 function ApiStatus() {
@@ -52,6 +53,7 @@ function Workspace() {
       </header>
       <main>
         <h1>Workspace</h1>
+        <Account />
         <section aria-labelledby="runs">
           <h2 id="runs">Recent runs</h2>
           <div className="empty">

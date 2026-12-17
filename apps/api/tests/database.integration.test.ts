@@ -1,19 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { createServer } from "node:net";
-import { MongoMemoryServer } from "mongodb-memory-server-core";
+import type { MongoMemoryServer } from "mongodb-memory-server-core";
 import { mongo, Types } from "mongoose";
 import { afterAll, afterEach, beforeAll, expect, it } from "vitest";
 import { connectDatabase, disconnectDatabase } from "../src/lib/database.ts";
-
-// Never accept a URI or data directory from the application environment.
-function startIsolatedServer(dbName: string) {
-  if (!dbName.endsWith("_test")) throw new Error("Refusing a non-test database.");
-  return MongoMemoryServer.create({
-    instance: { dbName, ip: "127.0.0.1" },
-    spawn: { windowsHide: true },
-  });
-}
+import { startIsolatedServer } from "./isolated-mongo.ts";
 
 const name = `greatbot_${randomUUID()}_test`;
 let server: MongoMemoryServer;

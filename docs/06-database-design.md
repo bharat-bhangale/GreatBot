@@ -15,14 +15,14 @@ erDiagram
 
 ## Collections
 
-F03 implements the task, run and event foundations. Call `await connectDatabase(uri)` from [the database module](../apps/api/src/lib/database.ts) before starting database-dependent work. It returns `{ connection, Task, Run, Event }` once MongoDB has created missing indexes. It never drops indexes to resolve conflicts. Await `disconnectDatabase()` on shutdown. The table also describes planned fields and collections, including run reports and usage.
+F03 implements the task, run and event foundations. F05 adds users and sessions. Call `await connectDatabase(uri)` from [the database module](../apps/api/src/lib/database.ts) before starting database-dependent work. It returns `{ connection, User, sessions, Task, Run, Event }` once MongoDB has created missing indexes. It never drops indexes to resolve conflicts. Await `disconnectDatabase()` on shutdown. The table also describes planned fields and collections, including run reports and usage.
 
 All application models have `_id` and timestamps. Use strict schemas and validate update operations. A question mark denotes an optional field.
 
 | Collection | Domain fields | Indexes |
 |---|---|---|
 | users | githubId string, displayName string, lastLoginAt date | unique githubId |
-| sessions | Opaque session ID, local user ID, CSRF token, temporary OAuth state/verifier, expiry | Store-managed expiry TTL |
+| sessions | Opaque session ID, pending OAuth state/verifier (10 minutes) or local user ID and CSRF token (24 hours), absolute expiry | TTL on `expires` created at database initialization |
 | agents | ownerId, name 1–60 chars, instructions 1–800 chars, enabled boolean, tools array restricted to `github.read` | ownerId + enabled |
 | tasks | ownerId, agentId, title 1–100, repo, goal 1–400, schedule, version integer | ownerId + agentId, schedule.enabled + schedule.nextRunAt |
 | runs | ownerId, taskId, agentId, key, trigger, scheduledFor, snapshot, status, attempt, dispatchAt?, dispatchGeneration, retryAt?, eventSeq, leaseUntil?, claimId?, startedAt?, finishedAt?, report?, error?, usage?, expiresAt | unique ownerId + key, ownerId + createdAt descending, status + leaseUntil, status + dispatchAt, status + retryAt, TTL expiresAt |

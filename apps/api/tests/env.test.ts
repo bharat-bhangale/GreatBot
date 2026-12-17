@@ -1,6 +1,32 @@
 import { expect, it } from "vitest";
 import { loadConfig } from "../src/config/env.ts";
 
+const signIn = {
+  MONGODB_URI: "mongodb://127.0.0.1/greatbot_test",
+  GITHUB_CLIENT_ID: "fixture-client", GITHUB_CLIENT_SECRET: "private-client-marker",
+  SESSION_SECRET: "x".repeat(32), ALLOWED_GITHUB_IDS: "123,456",
+};
+
+it("keeps immutable GitHub IDs as exact decimal strings", () => {
+  expect(loadConfig(signIn).auth?.ALLOWED_GITHUB_IDS).toEqual(["123", "456"]);
+});
+
+it.each(Object.keys(signIn))("rejects incomplete auth without leaking values when missing %s", field => {
+  const load = () => loadConfig({ ...signIn, [field]: undefined });
+  expect(load).toThrow(field);
+  expect(load).not.toThrow("private-client-marker");
+});
+
+it.each(["", "0", "-2", "12,3.1", "123,", "0123", "name", "123, 456"])(
+  "rejects invalid GitHub invite IDs %j", ALLOWED_GITHUB_IDS => {
+    expect(() => loadConfig({ ...signIn, ALLOWED_GITHUB_IDS })).toThrow("ALLOWED_GITHUB_IDS");
+  },
+);
+
+it("requires a strong session secret", () => {
+  expect(() => loadConfig({ ...signIn, SESSION_SECRET: "short" })).toThrow("SESSION_SECRET");
+});
+
 it("defaults to a local, key-free process and ignores unrelated settings", () => {
   expect(loadConfig({ UNRELATED_SECRET: "fixture-only" })).toEqual({
     APP_ORIGIN: "http://localhost:5173",

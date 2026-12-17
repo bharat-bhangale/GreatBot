@@ -11,9 +11,15 @@ export const requestId: RequestHandler = (_request, response, next) => {
 };
 
 export const routeNotFound = Symbol("routeNotFound");
+export const authRequired = Symbol("authRequired");
+export const authForbidden = Symbol("authForbidden");
+export const authUnavailable = Symbol("authUnavailable");
 
 // Only send fixed public messages. Driver and parser errors can contain entire inputs.
 function describeError(error: unknown) {
+  if (error === authRequired) return [401, "AUTH_REQUIRED", "Sign in to continue.", false] as const;
+  if (error === authForbidden) return [403, "FORBIDDEN", "Request denied.", false] as const;
+  if (error === authUnavailable) return [503, "AUTH_UNAVAILABLE", "Sign-in is unavailable.", false] as const;
   if (error === routeNotFound) {
     return [404, "NOT_FOUND", "Resource not found.", false] as const;
   }

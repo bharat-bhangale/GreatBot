@@ -80,6 +80,14 @@ export const taskSchema = z.strictObject({
 export type Task = z.infer<typeof taskSchema>;
 
 export const healthSchema = z.strictObject({ ok: z.literal(true) });
+export const currentUserSchema = z.strictObject({
+  id: objectIdSchema,
+  displayName: text(100),
+  csrfToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+  allowedRepos: z.array(repositorySchema),
+  lastDispatchAt: z.iso.datetime().nullable(),
+});
+export type CurrentUser = z.infer<typeof currentUserSchema>;
 export const apiErrorSchema = z.strictObject({
   error: z.strictObject({
     code: z.string().max(64).regex(/^[A-Z][A-Z0-9_]*$/),
