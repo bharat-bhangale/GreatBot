@@ -18,12 +18,30 @@ header {
 
 .brand {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.65rem;
   padding-block: 1rem;
   font-weight: 750;
   font-size: 1.25rem;
   letter-spacing: -0.04em;
+}
+
+.api-status {
+  margin-left: auto;
+  color: #465d57;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+.api-status button {
+  background: none;
+  border: 0;
+  font: inherit;
+  color: #12614b;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 h1 {

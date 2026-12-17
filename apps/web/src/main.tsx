@@ -1,6 +1,40 @@
 import { APP_NAME } from "@greatbot/shared";
+import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
+
+function ApiStatus() {
+  const [status, setStatus] = useState<"checking" | "online" | "unavailable">("checking");
+
+  useEffect(() => {
+    if (status !== "checking") return;
+    const controller = new AbortController();
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]);
+
+    async function checkHealth() {
+      try {
+        const response = await fetch("/api/health", { signal, cache: "no-store" });
+        const body = response.ok && await response.json();
+        if (!controller.signal.aborted) setStatus(body?.ok === true ? "online" : "unavailable");
+      } catch {
+        if (!controller.signal.aborted) setStatus("unavailable");
+      }
+    }
+
+    void checkHealth();
+    return () => controller.abort();
+  }, [status]);
+
+  return (
+    <div className="api-status" role="status">
+      {status === "checking" && "Checking API…"}
+      {status === "online" && "API reachable"}
+      {status === "unavailable" && (
+        <>API unavailable <button onClick={() => setStatus("checking")}>Retry</button></>
+      )}
+    </div>
+  );
+}
 
 function Workspace() {
   return (
@@ -13,6 +47,7 @@ function Workspace() {
             <path d="M13 14v3m6-3v3" stroke="#173c38" strokeWidth="2.5" strokeLinecap="round" />
           </svg>
           {APP_NAME}
+          <ApiStatus />
         </div>
       </header>
       <main>

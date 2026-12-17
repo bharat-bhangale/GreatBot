@@ -4,7 +4,7 @@
 
 An implementation handbook for a TypeScript MERN portfolio project. The first milestone is a public, read-only example and an invite-only workspace where a real agent can run now or daily, save its sources, and explain what happened.
 
-> **Status · F01 verified locally, 17 December 2026.** The React shell, Express listener and shared workspace are available. The digest workflow and cloud deployment below are planned.
+> **Status · F01–F02 verified locally, 17 December 2026.** The React shell checks the Express process through Vite. The digest workflow and cloud deployment below are planned.
 
 ## Run the local shell
 
@@ -15,7 +15,20 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open [localhost:5173](http://localhost:5173) for the empty workspace. Express listens on localhost:3000 and returns 404 until routes are added. Stop both with Ctrl+C and confirm if Windows asks. If the API port is busy, set `$env:PORT = "3001"` in the current PowerShell session before starting. Vite requires port 5173 to be free.
+Open [localhost:5173](http://localhost:5173) for the empty workspace. **API reachable** means Express responded to the browser. Both the [direct health check](http://localhost:3000/api/health) and the [Vite proxy](http://localhost:5173/api/health) return only `{"ok":true}`. This check does not test the database, AI or scheduler. If it fails, restart the API and select **Retry**. Stop both processes with Ctrl+C and confirm if Windows asks.
+
+### Optional configuration
+
+For local overrides, copy [.env.example](.env.example) to `.env.local` in the repository root and restart the dev command. Shell variables take precedence. Never commit secrets or put them in `VITE_*` variables.
+
+| Variable | Behavior |
+|---|---|
+| `APP_ORIGIN` | Defaults to `http://localhost:5173` locally. Use an HTTP(S) origin without credentials, path, query or fragment. Production requires an explicit HTTPS origin. |
+| `PORT` | Defaults to 3000. Choose an integer from 1 to 65535. Keep 5173 free for Vite. For example, set `$env:PORT = "3001"` before starting. The proxy follows the override. |
+| `AI_ENABLED` | Defaults to `false`. Setting `true` requires a nonblank `GOOGLE_API_KEY`. |
+| `SCHEDULES_ENABLED` | Defaults to `false`. Setting `true` requires nonblank `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY`. |
+
+Only lowercase `true` and `false` are accepted. Leave both flags off for F02. The checks validate configuration without contacting or activating any provider.
 
 Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` from the root. The production API export does not start a listener.
 

@@ -47,6 +47,19 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - Ctrl+C and Windows batch confirmation stopped both processes. Independently holding 3000 or 5173 caused the root command to exit 1, name the occupied port and release the sibling port. Both ports were successfully rebound after testing.
 - No separate integration or E2E npm scripts exist at F01. Browser checks were manual smoke automation outside the repository. F02 configuration, health endpoint and proxy remain unimplemented. Next feature is F02 when requested.
 
+<a id="f02"></a>
+
+### 17 December 2026 · 08:34 IST · F02 / GB-01 · Configuration and health verified
+
+- Started from clean branch `Configuration-and-health-check` at `e6a1109`. Confirmed the F01 workspaces and 3/3 baseline tests before editing. Used Node 24.24.0 and npm 11.21.3.
+- Added API-only Zod 4.6.7, typed startup validation, optional root `.env.local` loading, a blank-key template, artifact ignores, an Express liveness route, Vite proxy and a React status with Retry. The README describes the flags and local defaults.
+- Kept key-free local startup and required an explicit HTTPS origin in production. Chose exact string matching so literal `false` cannot enable a provider. Invalid startup reports field names without printing input. The health handler never contacts providers.
+- Root `npm.cmd ci --no-fund --prefer-offline` with `UV_THREADPOOL_SIZE=1` added 234 packages, audited 238 and reported zero vulnerabilities. The updated lockfile was unchanged by the clean install. `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test` and `npm.cmd run build` exited 0. Vitest passed 33/33 in two files. The compiled API loaded independently, and the example environment parsed with both flags off.
+- `npm.cmd run dev` returned HTTP 200 and exactly `{"ok":true}` on ports 3000 and 5173 at `/api/health`, with defaults and with synthetic service keys. With `PORT=3001`, direct and proxied checks also passed. Ctrl+C stopped the servers. Rebinding 3000, 3001 and 5173 succeeded.
+- Verified synthetic markers were absent from startup failure output, health responses and all three browser build assets. Git ignores local environment files, coverage and browser artifacts while leaving `.env.example` trackable.
+- External headless Chrome smoke checks at 360 and 1280 px preserved the empty state without overflow or exceptions. A delayed simulated 503 displayed the unavailable state. Retry reached the real API. No dedicated integration or E2E npm scripts exist yet. No provider, database or cloud readiness was tested.
+- F02 complete. GB-01 stays open for F24. F03 database work is outside this change.
+
 ---
 
 [Guide index](../README.md)

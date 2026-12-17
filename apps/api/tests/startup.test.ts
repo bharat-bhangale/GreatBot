@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { once } from "node:events";
-import { createServer } from "node:http";
+import { createServer, type Server } from "node:http";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { expect, it } from "vitest";
@@ -8,27 +8,56 @@ import app from "../src/app.ts";
 
 const listener = fileURLToPath(new URL("../src/dev.ts", import.meta.url));
 
-function startWithPort(port: string) {
+function startWith(env: NodeJS.ProcessEnv) {
   return promisify(execFile)(process.execPath, [listener], {
-    env: { ...process.env, PORT: port },
+    env: { ...process.env, ...env },
     timeout: 4000,
   });
 }
 
-it("serves the exported app on a caller-selected port and rejects unknown routes", async () => {
-  await using server = createServer(app);
-  server.listen(0, "127.0.0.1");
+async function listenOnFreePort(server: Server, host = "127.0.0.1") {
+  server.listen(0, host);
   await once(server, "listening");
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("Expected a TCP port");
+  return address.port;
+}
 
-  const response = await fetch(`http://127.0.0.1:${address.port}/unregistered`);
+it("serves the exported app on a caller-selected port and rejects unknown routes", async () => {
+  await using server = createServer(app);
+  const port = await listenOnFreePort(server);
+  const response = await fetch(`http://127.0.0.1:${port}/unregistered`);
   expect(response.status).toBe(404);
   expect(response.headers.has("x-powered-by")).toBe(false);
 });
 
+it("returns only process liveness, independent of provider availability", async () => {
+  await using server = createServer(app);
+  const port = await listenOnFreePort(server);
+  const response = await fetch(`http://127.0.0.1:${port}/api/health`);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-type")).toContain("application/json");
+  expect(await response.text()).toBe('{"ok":true}');
+});
+
+it("rejects invalid startup settings without printing values or credentials", async () => {
+  const marker = "private-fixture-marker";
+  const startup = startWith({
+    APP_ORIGIN: `http://user:${marker}@localhost:5173`,
+    AI_ENABLED: marker,
+    GOOGLE_API_KEY: marker,
+  });
+  await expect(startup).rejects.toMatchObject({
+    code: 1,
+    stdout: "",
+    stderr: expect.not.stringContaining(marker),
+  });
+  await expect(startup).rejects.toHaveProperty("stderr", expect.stringContaining("APP_ORIGIN"));
+  await expect(startup).rejects.toHaveProperty("stderr", expect.stringContaining("AI_ENABLED"));
+});
+
 it("rejects an invalid PORT before binding", async () => {
-  await expect(startWithPort("3000oops")).rejects.toMatchObject({
+  await expect(startWith({ PORT: "3000oops" })).rejects.toMatchObject({
     code: 1,
     stderr: expect.stringContaining("between 1 and 65535"),
   });
@@ -36,13 +65,10 @@ it("rejects an invalid PORT before binding", async () => {
 
 it("exits with a useful error when the API port is occupied", async () => {
   await using blocker = createServer();
-  blocker.listen(0, "localhost");
-  await once(blocker, "listening");
-  const address = blocker.address();
-  if (!address || typeof address === "string") throw new Error("Expected a TCP port");
+  const port = await listenOnFreePort(blocker, "localhost");
 
-  await expect(startWithPort(String(address.port))).rejects.toMatchObject({
+  await expect(startWith({ PORT: String(port) })).rejects.toMatchObject({
     code: 1,
-    stderr: expect.stringContaining(`API port ${address.port} is in use. Stop its listener or set PORT`),
+    stderr: expect.stringContaining(`API port ${port} is in use. Stop its listener or set PORT`),
   });
 });

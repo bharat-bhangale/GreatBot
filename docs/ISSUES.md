@@ -4,7 +4,7 @@ All application issues begin open. Use **Open**, **In progress**, **Blocked** or
 
 | ID | Work | Status | Required evidence |
 |---|---|---|---|
-| GB-01 | Workspaces and app shell | In progress | F01 verified. F02 health JSON and F24 sample remain open. |
+| GB-01 | Workspaces and app shell | In progress | F01 and F02 verified. F24 public sample remains open. |
 | GB-02 | Atlas and typed contracts | Open | Fixture read/write, indexes and input rejection |
 | GB-03 | GitHub sign-in | Open | Allowed, denied and signed-out requests |
 | GB-04 | Agent and task management | Open | Persistence and owner isolation |
@@ -26,7 +26,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | Feature | Group | Status | Evidence |
 |---|---|---|---|
 | [F01 · Workspace and development server](../ZERO_COST_BUILD_GUIDE.md#f01) | GB-01 | Verified | [17 Dec 2026 · clean install, checks, 3 tests, Chrome and both port conflicts](SESSION_LOG.md#f01) |
-| [F02 · Configuration and health check](../ZERO_COST_BUILD_GUIDE.md#f02) | GB-01 | Open | — |
+| [F02 · Configuration and health check](../ZERO_COST_BUILD_GUIDE.md#f02) | GB-01 | Verified | [17 Dec 2026 · 33 tests, direct and proxied health, Retry and secret checks](SESSION_LOG.md#f02) |
 | [F03 · Database connection and indexes](../ZERO_COST_BUILD_GUIDE.md#f03) | GB-02 | Open | — |
 | [F04 · Shared API validation](../ZERO_COST_BUILD_GUIDE.md#f04) | GB-02 | Open | — |
 | [F05 · GitHub sign-in and logout](../ZERO_COST_BUILD_GUIDE.md#f05) | GB-03 | Open | — |
