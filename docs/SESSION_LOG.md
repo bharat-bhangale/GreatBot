@@ -107,6 +107,18 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - With auth disabled, `npm.cmd run dev` returned 200 and only `{"ok":true}` at both health URLs, preserved 503 for unconfigured auth and returned 404 for the unregistered Inngest path. Vite served the shell and client modules without cookies. Stopped both processes and rebound ports 3000 and 5173.
 - No `test:e2e` script exists. No live OAuth, Atlas, browser automation or Inngest signature verification was run. The resource handlers remain test fixtures. Production task, chat and report routes belong to later features. GB-03 is verified locally. Stopped before F07.
 
+<a id="f07"></a>
+
+### 17 December 2026 · 21:50 IST · F07 / GB-04 · Multiple agent profiles verified locally
+
+- Started on clean branch `Multiple-agent-profiles` at `baf2487`. Confirmed F06 with 128/128 baseline fast tests and 26/26 integration tests. Used Node 24.24.0 and npm 11.21.3.
+- Added protected list, create, detail and partial update routes, a shared page schema, two indexes and a server-owned `github.read` grant. The signed-in UI has editable example instructions, model data-use guidance, profile cards, confirmation before disabling and explicit re-enable. A name-only edit now sends only the name.
+- Four new API integration tests used isolated MongoDB Community 9.0.4, two cookie clients and fake GitHub. Verified persistence across sign-ins, field and tool rejection, ownership, CSRF, pagination and indexes. Repeated disable paused only active schedules matching both owner and agent, cleared the next occurrence and advanced the task version once. Re-enable left schedules paused.
+- Standalone MongoDB uses separate writes. A failure after pausing schedules could leave the profile enabled. Retrying disable skips already paused schedules. The UI blocks simultaneous submissions. POST has no server-side replay key.
+- Added jsdom as a web development dependency. Root `npm.cmd ci --no-fund --prefer-offline` with `UV_THREADPOOL_SIZE=1` installed 357 packages, audited 361 and reported zero vulnerabilities. The updated lockfile stayed unchanged. Final typecheck, lint and build exited 0. `npm.cmd test` passed 132/132 across six files. `npm.cmd run test:integration` passed 30/30 across four files.
+- Four new React tests covered empty and invalid forms, pending and duplicate submissions, failed saves retaining the draft, edit, disable, enable, retry and session loss. A separate jsdom check loaded the compiled React app against compiled Express and disposable MongoDB. Created Scout and Triage, reloaded, edited Scout, disabled Triage, reloaded again and verified separate instructions and states. Signing out removed private cards.
+- `npm.cmd run dev` served health with HTTP 200 and only `{"ok":true}` through 3000 and 5173. With authentication omitted, both agent list requests returned 503 AUTH_UNAVAILABLE. Vite served the shell and profile modules. Stopped both servers and rebound both ports. No dedicated `test:e2e` script exists. Live GitHub, Atlas and a real browser were not tested. No model calls or deployment. GB-04 stays open for F08. Stopped after F07.
+
 ---
 
 [Guide index](../README.md)

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { apiErrorSchema, currentUserSchema } from "@greatbot/shared";
+import { apiErrorSchema } from "@greatbot/shared";
 import { Router } from "express";
 import { Types } from "mongoose";
 import request from "supertest";
@@ -9,9 +9,9 @@ import { loadConfig, type AuthConfig } from "../src/config/env.ts";
 import { connectDatabase, disconnectDatabase, type Database } from "../src/lib/database.ts";
 import { ownedResource, ownedScope, requireOwned } from "../src/lib/ownership.ts";
 import { workspaceContext } from "../src/middleware/workspace.ts";
+import { github, origin, signIn } from "./workspace-client.ts";
 import { startIsolatedServer } from "./isolated-mongo.ts";
 
-const origin = "http://localhost:5173";
 const name = `workspace_${randomUUID()}_test`;
 let mongo: Awaited<ReturnType<typeof startIsolatedServer>>;
 let db: Database;
@@ -46,30 +46,6 @@ function fixtureRoutes() {
   return router;
 }
 
-const github: typeof fetch = async (url, init) => {
-  if (url === "https://github.com/login/oauth/access_token") {
-    const code = new URLSearchParams(String(init?.body)).get("code");
-    return Response.json({ access_token: "fixture-" + code, scope: "" });
-  }
-  if (url !== "https://api.github.com/user") throw new Error("Unexpected endpoint");
-  const token = new Headers(init?.headers).get("Authorization");
-  if (token === "Bearer fixture-alice") return Response.json({ id: 101, login: "Alice" });
-  if (token === "Bearer fixture-bob") return Response.json({ id: 202, login: "Bob" });
-  throw new Error("Unknown test account");
-};
-
-async function signIn(code: "alice" | "bob") {
-  const client = request.agent(app);
-  const start = await client.get("/api/auth/github").expect(302);
-  if (!start.headers.location) throw new Error("Missing GitHub redirect");
-  const state = new URL(start.headers.location).searchParams.get("state");
-  await client.get("/api/auth/github/callback").query({ state, code })
-    .expect(302).expect("Location", origin + "/#/dashboard");
-  const me = await client.get("/api/auth/me").expect(200);
-  const user = currentUserSchema.parse(me.body);
-  return { client, user, headers: { Origin: origin, "X-CSRF-Token": user.csrfToken } };
-}
-
 beforeAll(async () => {
   mongo = await startIsolatedServer(name);
   const uri = mongo.getUri(name);
@@ -81,8 +57,8 @@ beforeAll(async () => {
   if (!settings.auth) throw new Error("Missing test configuration");
   auth = settings.auth;
   app = createApp(settings, github, fixtureRoutes());
-  alice = await signIn("alice");
-  bob = await signIn("bob");
+  alice = await signIn(app, "alice");
+  bob = await signIn(app, "bob");
   const agentId = new Types.ObjectId();
   const ownerId = new Types.ObjectId(alice.user.id);
   const task = { agentId, ownerId, title: "Private", repo: "example/repo", goal: "Group releases" };
@@ -146,9 +122,9 @@ it("scopes writes by owner and parent in MongoDB and allows the legitimate owner
 });
 
 it("rechecks invitations on reads, writes and logout and clears revoked logins", async () => {
-  const revoked = await signIn("bob");
-  const reader = await signIn("bob");
-  const signingOut = await signIn("bob");
+  const revoked = await signIn(app, "bob");
+  const reader = await signIn(app, "bob");
+  const signingOut = await signIn(app, "bob");
   const allowed = auth.ALLOWED_GITHUB_IDS;
   auth.ALLOWED_GITHUB_IDS = ["101"];
   try {

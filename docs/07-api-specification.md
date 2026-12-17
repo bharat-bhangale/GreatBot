@@ -6,7 +6,7 @@ All paths below are relative to the same origin. JSON endpoints return a single 
 
 ## Shared validation
 
-F04 exports [Zod schemas and inferred DTOs](../packages/shared/src/contracts.ts) through `@greatbot/shared`. Health and the four authentication endpoints are implemented locally. The remaining endpoints below describe later features.
+F04 exports [Zod schemas and inferred DTOs](../packages/shared/src/contracts.ts) through `@greatbot/shared`. Health, authentication and agent profile endpoints are implemented locally. The remaining endpoints below describe later features.
 
 - Use `createAgentSchema`, `updateAgentSchema`, `taskWriteSchemas(allowedRepos).create` or `.update`, and `updateScheduleSchema` for writes. Forms use `safeParse`. Express handlers use `parse` and pass only parsed values on to services. Reject unknown fields, including `ownerId`, `status`, tool grants and MongoDB operators.
 - Use `config.ALLOWED_REPOS ?? []` on the server and the authenticated repository list in the browser. Require an exact lowercase `owner/repo` match. Never take the approval list from a write request.
@@ -50,7 +50,7 @@ The four auth routes return `503 AUTH_UNAVAILABLE` when sign-in is unconfigured 
 
 ## Workspace protection
 
-Register workspace routes through the protected router in [createApp](../apps/api/src/app.ts). It accepts paths relative to `/api` under `/agents`, `/tasks` and `/runs`. Only the integration tests supply resource handlers at F06. Health, static assets, GitHub sign-in and its callback stay public. Reserve `/api/inngest` for independent signature verification when the worker is implemented.
+Register workspace routes through the protected router in [createApp](../apps/api/src/app.ts). It accepts paths relative to `/api` under `/agents`, `/tasks` and `/runs`. Health, static assets, GitHub sign-in and its callback stay public. Reserve `/api/inngest` for independent signature verification when the worker is implemented.
 
 - The [guard](../apps/api/src/middleware/workspace.ts) checks session expiry and reloads the current user on each request. It returns 401 for a missing or expired session and 403 for revoked access, clearing an invalidated login. Restart the API after changing the environment allowlist.
 - For browser writes, use [apiRequest](../apps/web/src/services/api.ts) with the in-memory user from `GET /api/auth/me`, for example `apiRequest("/api/auth/logout", { method: "POST", session: user })`. The client attaches the session token, restricts requests to same-origin API URLs and rejects redirects. The browser supplies Origin. The server requires an exact match with `APP_ORIGIN` and a matching token on all methods except GET, HEAD and OPTIONS.
@@ -69,6 +69,14 @@ const run = requireOwned(await db.Run.findOne(filter))
 ```
 
 For a mutation, apply the same filter in the database update or delete operation. Send only the public DTO to the client.
+
+## Agent profiles
+
+The [agent routes](../apps/api/src/modules/agents/routes.ts) return only `id`, `name`, `instructions`, `enabled` and `tools`. List results use the same shape, newest first. Pass the returned `nextCursor` as `cursor` to load another page. The empty response is `{"items":[],"nextCursor":null}`.
+
+Create accepts only a name and instructions. Trimmed lengths must be 1–60 and 1–800 respectively. New agents start enabled with the read-only `github.read` grant. PATCH accepts one or more of `name`, `instructions` and `enabled`. Attempts to supply tool grants or ownership return 400. A foreign or missing agent returns 404.
+
+Disabling first checks ownership, pauses active schedules matching both owner and agent, clears their next occurrence and increments each affected task version. It then updates the profile. Repeated pauses skip inactive schedules. These are separate writes for standalone MongoDB compatibility. If the final profile update fails, schedules may already be paused. Retry the disable operation to finish. Enabling never modifies schedules.
 
 ## Representative requests and responses
 
@@ -164,7 +172,7 @@ The following objects illustrate separate calls in one signed-in session. Their 
     "lastDispatchAt": "2026-12-20T03:30:20.000Z"
   },
   "GET /api/agents": {
-    "items": [{"id":"694000000000000000000002","name":"Release Scout","enabled":true,"tools":["github.read"]}],
+    "items": [{"id":"694000000000000000000002","name":"Release Scout","instructions":"Group public releases.","enabled":true,"tools":["github.read"]}],
     "nextCursor": null
   },
   "GET /api/tasks": {

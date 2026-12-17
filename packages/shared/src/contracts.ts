@@ -23,6 +23,11 @@ export const agentSchema = createAgentSchema.extend({
 export type CreateAgent = z.infer<typeof createAgentSchema>;
 export type UpdateAgent = z.infer<typeof updateAgentSchema>;
 export type Agent = z.infer<typeof agentSchema>;
+export const agentPageSchema = z.strictObject({
+  items: z.array(agentSchema),
+  nextCursor: z.string().min(1).max(128).nullable(),
+});
+export type AgentPage = z.infer<typeof agentPageSchema>;
 
 // Require the exact lower-case owner/repository pair, never a URL or a path.
 export const repositorySchema = z.string().max(140).regex(

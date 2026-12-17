@@ -1,5 +1,5 @@
 import { apiErrorSchema, currentUserSchema, type CurrentUser } from "@greatbot/shared";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { apiRequest } from "./services/api.ts";
 
 type AccountState = "checking" | "disabled" | "signed-out" | "unavailable" | CurrentUser;
@@ -13,8 +13,9 @@ function loginMessage() {
   }
 }
 
-export function Account() {
+export function Account({ children }: { children: (user: CurrentUser, recheck: () => void) => ReactNode }) {
   const [account, setAccount] = useState<AccountState>("checking");
+  const recheck = useCallback(() => setAccount("checking"), []);
   const [pending, setPending] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
 
@@ -57,7 +58,7 @@ export function Account() {
     }
   }
 
-  return (
+  const controls = (
     <div className="account" role="status">
       {account === "checking" && "Checking sign-in…"}
       {account === "disabled" && "GitHub sign-in is unavailable."}
@@ -78,4 +79,5 @@ export function Account() {
       )}
     </div>
   );
+  return <>{controls}{typeof account === "object" && children(account, recheck)}</>;
 }

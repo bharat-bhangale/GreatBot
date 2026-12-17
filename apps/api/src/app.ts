@@ -3,6 +3,7 @@ import express from "express";
 import { config, type Config } from "./config/env.ts";
 import { connectDatabase } from "./lib/database.ts";
 import { apiErrorHandler, authUnavailable, requestId, routeNotFound } from "./middleware/errors.ts";
+import { agentRoutes } from "./modules/agents/routes.ts";
 import { browserRoutes } from "./modules/auth/routes.ts";
 
 export function createApp(settings: Config = config, githubRequest: typeof fetch = fetch, workspace = express.Router()) {
@@ -22,7 +23,10 @@ export function createApp(settings: Config = config, githubRequest: typeof fetch
     if (!auth) throw authUnavailable;
     if (!browserRouter) {
       const db = await connectDatabase(auth.MONGODB_URI);
-      browserRouter ??= browserRoutes(db, auth, settings.APP_ORIGIN, settings.ALLOWED_REPOS ?? [], githubRequest, workspace);
+      const resources = express.Router();
+      resources.use("/agents", agentRoutes(db));
+      resources.use(workspace);
+      browserRouter ??= browserRoutes(db, auth, settings.APP_ORIGIN, settings.ALLOWED_REPOS ?? [], githubRequest, resources);
     }
     browserRouter(req, res, next);
   });

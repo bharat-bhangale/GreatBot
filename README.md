@@ -4,7 +4,7 @@
 
 An implementation handbook for a TypeScript MERN portfolio project. The first milestone is a public, read-only example and an invite-only workspace where a real agent can run now or daily, save its sources, and explain what happened.
 
-> **Status · F01–F06 verified locally, 17 December 2026.** React and Express use [shared validation contracts](docs/07-api-specification.md#shared-validation). Two cookie clients tested [workspace protection](docs/07-api-specification.md#workspace-protection) with fake GitHub responses and isolated MongoDB Community. Live OAuth, the digest workflow and cloud deployment remain unverified.
+> **Status · F01–F07 verified locally, 17 December 2026.** Signed-in users can manage [agent profiles](docs/07-api-specification.md#agent-profiles). Local tests use fake GitHub responses and isolated MongoDB Community. Live OAuth, the digest workflow and cloud deployment remain unverified.
 
 ## Run the local shell
 
@@ -41,9 +41,17 @@ With the four sign-in variables omitted, the shell stays usable and sign-in show
 1. For live local testing, use a dedicated [GitHub OAuth app](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) with homepage `http://localhost:5173` and callback `http://localhost:5173/api/auth/github/callback`. Use the Vite origin throughout the flow. GreatBot requests no scopes and rejects a token response with nonempty scopes.
 2. In the ignored root `.env.local`, set `MONGODB_URI` and all four sign-in variables from [.env.example](.env.example). Use the app's `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. Set `ALLOWED_GITHUB_IDS` to the invited accounts' immutable positive decimal IDs, comma-separated without spaces. Usernames cannot grant access.
 3. Set `SESSION_SECRET` to an independent random value. Generate one privately with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Keep it out of screenshots, chat, Git and browser variables.
-4. Restart `npm run dev`. Select **Sign in with GitHub**, check your display name, refresh and select **Sign out**. The empty workspace contains no private user data. An incomplete configuration stops startup and lists the affected field names.
+4. Restart `npm run dev`. Select **Sign in with GitHub** and check your display name. An incomplete configuration stops startup and lists the affected field names.
 
 Production requires an HTTPS origin and a separate OAuth app. The API rejects insecure auth requests. When deploying behind TLS termination, configure Express to trust only the verified proxy boundary before serving auth traffic. No proxy is trusted by default. See the [auth contract](docs/07-api-specification.md#sign-in-and-logout).
+
+### Try two agent profiles
+
+1. Select **+ New agent** and save the editable **Release Scout** example. Create **Issue Triage** with “Group public issues by label and highlight recurring themes.”
+2. Refresh, edit one profile and disable the other. Confirm that both changes survive a second refresh. Enabling a profile leaves paused schedules off.
+3. Sign out to clear the profiles from the page. For a credential-free check, run `npm test` and `npm run test:integration`.
+
+Saving stores the name and instructions in MongoDB. Only the server grants `github.read`. F07 makes no model or repository calls. Later AI runs may send profile instructions, task goals and selected public GitHub text to a model. Use non-sensitive examples.
 
 ### Database setup and isolated tests
 
