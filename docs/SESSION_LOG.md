@@ -71,6 +71,19 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - With a separate disposable database, `npm.cmd run dev` initialized 2 task, 6 run and 4 event indexes besides `_id`. Direct and proxied health returned HTTP 200 and only `{"ok":true}`. Stopped both servers and the temporary database and confirmed their ports were free. An unavailable MongoDB endpoint caused exit 1 before listening without printing a synthetic credential.
 - No shared database was cleaned. Atlas connectivity and eventual TTL deletion were not tested. No `test:e2e` script exists. GB-02 remains open for F04 shared API validation, which was not started.
 
+<a id="f04"></a>
+
+### 17 December 2026 · 09:00 IST · F04 / GB-02 · Shared API validation verified locally
+
+- Started on clean branch `Shared-API-validation` at `e193983`. Confirmed the F01 workspaces, F02 configuration and health, and 39/39 baseline tests. Used Node 24.24.0 and npm 11.21.3.
+- Shared strict Zod writes, public resources, inferred DTOs, IDs, time zones, run states, health and error envelopes through `@greatbot/shared`. The Mongoose run model uses the shared states. Server and browser both validate health. Development uses the workspace source and production uses the compiled package.
+- Added optional `ALLOWED_REPOS` with exact lowercase matching. Missing configuration approves no repositories. Invalid configuration exited 1 without printing a synthetic marker. Node accepted ambiguous time zone abbreviations during a check, so the shared validator requires a named path or UTC/GMT. Tests cover this distinction.
+- Added request IDs, a 16 KiB JSON limit and one Express error mapper. Disposable test routes exercised Zod rejection and simulated Mongoose and MongoDB errors, including duplicate keys, network failures and unexpected errors. No agent or task routes were published.
+- Root `npm.cmd ci --no-fund --prefer-offline` installed 283 packages, audited 287 and reported zero vulnerabilities. The updated lockfile stayed unchanged. Typecheck, lint and build exited 0. `npm.cmd test` passed 105/105 across four files. `npm.cmd run test:integration` passed 6/6 on isolated MongoDB Community 9.0.4.
+- `npm.cmd run dev` served health (200 and only `{"ok":true}`), malformed JSON (400) and an unknown API path (404) on 3000 and 5173. Six unique request IDs matched the error bodies where applicable. The built API returned 415 for unsupported encoding. Stopped the dev processes and successfully rebound both ports.
+- Headless Chrome showed the reachable and empty states and ran agent, task, status, time zone and API error checks with no Node globals. Inspected 111 parsed production web modules including the shared contracts. No Node built-ins, API modules or browser external shims were found.
+- No dedicated `test:e2e` script exists. Atlas and external services were not used. F03 and F04 satisfy GB-02 locally. Stopped at F04. F05 sign-in remains open.
+
 ---
 
 [Guide index](../README.md)

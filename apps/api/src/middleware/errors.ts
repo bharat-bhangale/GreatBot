@@ -1,0 +1,51 @@
+import { randomUUID } from "node:crypto";
+import type { ApiError } from "@greatbot/shared";
+import type { ErrorRequestHandler, RequestHandler } from "express";
+import { Error as MongooseError, mongo } from "mongoose";
+import { ZodError } from "zod";
+
+export const requestId: RequestHandler = (_request, response, next) => {
+  response.locals.requestId = randomUUID();
+  response.set("X-Request-Id", response.locals.requestId);
+  next();
+};
+
+export const routeNotFound = Symbol("routeNotFound");
+
+// Only send fixed public messages. Driver and parser errors can contain entire inputs.
+function describeError(error: unknown) {
+  if (error === routeNotFound) {
+    return [404, "NOT_FOUND", "Resource not found.", false] as const;
+  }
+  if (error instanceof Error && "type" in error) {
+    switch (error.type) {
+      case "entity.too.large":
+        return [413, "PAYLOAD_TOO_LARGE", "Request body is too large.", false] as const;
+      case "charset.unsupported":
+      case "encoding.unsupported":
+        return [415, "UNSUPPORTED_ENCODING", "Unsupported request encoding.", false] as const;
+      case "entity.parse.failed":
+      case "request.size.invalid":
+        return [400, "INVALID_REQUEST", "Invalid request body.", false] as const;
+    }
+  }
+  if (error instanceof ZodError || error instanceof MongooseError.CastError ||
+      error instanceof MongooseError.ValidationError) {
+    return [400, "VALIDATION_ERROR", "Check the submitted fields.", false] as const;
+  }
+  if (error instanceof mongo.MongoServerError && error.code === 11000) {
+    return [409, "CONFLICT", "A matching record already exists.", false] as const;
+  }
+  if (error instanceof mongo.MongoNetworkError || error instanceof mongo.MongoServerSelectionError ||
+      error instanceof MongooseError.MongooseServerSelectionError) {
+    return [503, "STORAGE_UNAVAILABLE", "Storage is temporarily unavailable.", true] as const;
+  }
+  return [500, "INTERNAL_ERROR", "The request could not be completed.", false] as const;
+}
+
+export const apiErrorHandler: ErrorRequestHandler = (error: unknown, _request, response, next) => {
+  if (response.headersSent) return next(error);
+  const [status, code, message, retryable] = describeError(error);
+  const body: ApiError = { error: { code, message, retryable, requestId: response.locals.requestId } };
+  response.status(status).json(body);
+};

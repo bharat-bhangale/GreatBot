@@ -9,7 +9,7 @@ import app from "../src/app.ts";
 const listener = fileURLToPath(new URL("../src/dev.ts", import.meta.url));
 
 function startWith(env: NodeJS.ProcessEnv) {
-  return promisify(execFile)(process.execPath, [listener], {
+  return promisify(execFile)(process.execPath, ["--conditions=development", listener], {
     env: { ...process.env, MONGODB_URI: undefined, ...env },
     timeout: 4000,
   });

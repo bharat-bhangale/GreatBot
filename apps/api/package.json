@@ -4,11 +4,12 @@
   "type": "module",
   "exports": "./dist/app.js",
   "scripts": {
-    "dev": "node --env-file-if-exists=../../.env.local src/dev.ts",
+    "dev": "node --conditions=development --env-file-if-exists=../../.env.local src/dev.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
+    "@greatbot/shared": "*",
     "express": "^5.3.0",
     "mongoose": "^9.13.6",
     "zod": "^4.6.7"

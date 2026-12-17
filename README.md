@@ -4,7 +4,7 @@
 
 An implementation handbook for a TypeScript MERN portfolio project. The first milestone is a public, read-only example and an invite-only workspace where a real agent can run now or daily, save its sources, and explain what happened.
 
-> **Status · F01–F03 verified locally, 17 December 2026.** The React shell checks the Express process through Vite. The API can initialize MongoDB and its task, run and event indexes. The digest workflow and cloud deployment below are planned.
+> **Status · F01–F04 verified locally, 17 December 2026.** React and Express use [shared validation contracts](docs/07-api-specification.md#shared-validation). The API can initialize MongoDB and its task, run and event indexes. Workspace routes, the digest workflow and cloud deployment below are planned.
 
 ## Run the local shell
 
@@ -25,6 +25,7 @@ For local overrides, copy [.env.example](.env.example) to `.env.local` in the re
 |---|---|
 | `APP_ORIGIN` | Defaults to `http://localhost:5173` locally. Use an HTTP(S) origin without credentials, path, query or fragment. Production requires an explicit HTTPS origin. |
 | `PORT` | Defaults to 3000. Choose an integer from 1 to 65535. Keep 5173 free for Vite. For example, set `$env:PORT = "3001"` before starting. The proxy follows the override. |
+| `ALLOWED_REPOS` | Optional comma-separated lowercase pairs, e.g. `langchain-ai/langchainjs,example/repo`. Omit to approve none. Spaces, wildcards and URLs are invalid. |
 | `MONGODB_URI` | Optional for the shell. Use a dedicated named database on Atlas Free or local MongoDB Community, for example `mongodb://127.0.0.1:27017/greatbot_dev`. |
 | `AI_ENABLED` | Defaults to `false`. Setting `true` requires a nonblank `GOOGLE_API_KEY`. |
 | `SCHEDULES_ENABLED` | Defaults to `false`. Setting `true` requires nonblank `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY`. |

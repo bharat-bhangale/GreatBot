@@ -1,3 +1,4 @@
+import { runStatusSchema } from "@greatbot/shared";
 import { Schema } from "mongoose";
 
 export const runSchema = new Schema({
@@ -15,7 +16,7 @@ export const runSchema = new Schema({
   },
   status: {
     type: String,
-    enum: ["queued", "running", "retry_wait", "succeeded", "partial", "failed", "cancelled"],
+    enum: runStatusSchema.options,
     required: true,
     default: "queued",
   },

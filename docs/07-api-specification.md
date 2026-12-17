@@ -4,6 +4,15 @@ All paths below are relative to the same origin. JSON endpoints return a single 
 
 **Protection.** Require login and current invite membership on every workspace route. Check owner scope on every lookup. For state changes require the session’s `X-CSRF-Token` plus an allowed Origin. OAuth redirects use state and PKCE. The Inngest adapter verifies its own signatures.
 
+## Shared validation
+
+F04 exports [Zod schemas and inferred DTOs](../packages/shared/src/contracts.ts) through `@greatbot/shared`. The only live application endpoint is health. The remaining endpoints below describe later features.
+
+- Use `createAgentSchema`, `updateAgentSchema`, `taskWriteSchemas(allowedRepos).create` or `.update`, and `updateScheduleSchema` for writes. Forms use `safeParse`. Express handlers use `parse` and pass only parsed values on to services. Reject unknown fields, including `ownerId`, `status`, tool grants and MongoDB operators.
+- Use `config.ALLOWED_REPOS ?? []` on the server and the authenticated repository list in the browser. Require an exact lowercase `owner/repo` match. Never take the approval list from a write request.
+- Use five-minute local times and runtime-supported IANA names such as `Asia/Kolkata` or `Etc/UTC`. The single-part names `UTC` and `GMT` are also accepted. Avoid ambiguous abbreviations and numeric offsets.
+- Use `agentSchema` and `taskSchema` for full public resources, `objectIdSchema` for IDs and `runStatusSchema` for the seven states. Keep private model fields out of responses.
+
 ## Endpoints
 
 | Method and path | Input | Response |
@@ -162,6 +171,19 @@ The following objects illustrate separate calls in one signed-in session. Their 
 For `PATCH /api/agents/:id` send only changed properties, such as `{"enabled":false}`. For `PATCH /api/tasks/:id` send a version with the changed configuration, such as `{"version":2,"title":"Morning review"}`. Return the updated resource. A successful logout or memory deletion has no response body.
 
 ## Error contract
+
+Each `/api` request gets a new server-generated `X-Request-Id` header. The value matches `error.requestId` on failures. Validate this envelope with `apiErrorSchema`. The mapper returns fixed messages without exception text, input values, index keys or stack traces.
+
+| HTTP | Current code | When |
+|---|---|---|
+| 400 | `INVALID_REQUEST` or `VALIDATION_ERROR` | Malformed JSON or failed input validation |
+| 404 | `NOT_FOUND` | Unknown API path |
+| 409 | `CONFLICT` | Duplicate database key |
+| 413 / 415 | `PAYLOAD_TOO_LARGE` / `UNSUPPORTED_ENCODING` | JSON exceeds 16 KiB or uses an unsupported encoding |
+| 503 | `STORAGE_UNAVAILABLE` | Temporary network or database selection failure, retryable |
+| 500 | `INTERNAL_ERROR` | Unexpected failure |
+
+The planned rate limit response follows the same shape.
 
 ```json
 {"error":{"code":"RATE_LIMITED","message":"Daily demo limit reached.","retryable":false,"requestId":"req_demo_01"}}

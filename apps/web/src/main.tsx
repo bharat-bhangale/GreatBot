@@ -1,4 +1,4 @@
-import { APP_NAME } from "@greatbot/shared";
+import { APP_NAME, healthSchema } from "@greatbot/shared";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
@@ -14,8 +14,8 @@ function ApiStatus() {
     async function checkHealth() {
       try {
         const response = await fetch("/api/health", { signal, cache: "no-store" });
-        const body = response.ok && await response.json();
-        if (!controller.signal.aborted) setStatus(body?.ok === true ? "online" : "unavailable");
+        const healthy = response.ok && healthSchema.safeParse(await response.json()).success;
+        if (!controller.signal.aborted) setStatus(healthy ? "online" : "unavailable");
       } catch {
         if (!controller.signal.aborted) setStatus("unavailable");
       }

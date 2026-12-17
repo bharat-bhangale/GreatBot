@@ -1,3 +1,4 @@
+import { repositorySchema } from "@greatbot/shared";
 import { z } from "zod";
 
 const flag = z.enum(["true", "false"]).default("false").transform(value => value === "true");
@@ -7,6 +8,7 @@ const origin = z.string().refine(value =>
 
 const schema = z.object({
   APP_ORIGIN: origin,
+  ALLOWED_REPOS: z.string().transform(value => value.split(",")).pipe(z.array(repositorySchema)).optional(),
   MONGODB_URI: z.string().trim()
     .regex(/^mongodb(?:\+srv)?:\/\/[^/?#\s]+\/[^/?#\s]+(?:\?[^#\s]*)?$/)
     .optional(),
