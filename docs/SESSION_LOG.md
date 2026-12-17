@@ -1,0 +1,52 @@
+# Development session log
+
+Append one concise entry after each work session. Begin the next session by reading the newest entry and inspecting the actual working tree. Treat the log as a handoff, not proof that a test still passes.
+
+**Initial state** · Documentation package prepared. No application code, cloud resources or application test results are claimed. Start at [F01](../ZERO_COST_BUILD_GUIDE.md#f01) in GB-01.
+
+## Entry template
+
+```markdown
+### YYYY-MM-DD · Local time and timezone · FXX / GB-XX · Short outcome
+
+- Starting commit and branch, or no Git repository yet
+- Goal and acceptance criterion
+- Files or modules changed
+- AI suggestion, my review, the decision and why I made it
+- Commands run, exact pass/fail result and skipped checks
+- Evidence, such as a redacted run reference and UTC timestamps
+- Open risk or blocker
+- Next issue and first action
+```
+
+## Paste-ready restart prompt
+
+```text
+Read AGENTS.md, the latest docs/SESSION_LOG.md entry, docs/ISSUES.md and the relevant specification. Inspect the current tree and Git status. Reconcile stale notes with actual code, say what is already verified, and resume only the active feature ID. If a prerequisite is missing, report it and stop at that boundary. Preserve unrelated work. Run the narrowest meaningful test before and after the change. Record the evidence and next action before ending the session.
+```
+
+Exclude credentials, cookies, user data, private dashboard links, complete prompts and raw provider responses.
+
+### 17 December 2026 · Documentation update · ₹0 portfolio workflow
+
+- The workspace contained documentation only and had no Git metadata. Replaced the project-wide prompt with a feature guide, a linked prompt index and one evidence row per feature. Revised the weekend route and hosting alternatives.
+- Validation used a local Node Markdown parser and link assertions. All seven phases, 38 distinct prompt blocks, per-feature fields, issue links, prerequisite order and the weekend sequence passed. All 27 external guide URLs responded. Reachability does not establish account eligibility.
+- No application checks or deployments ran. All implementation features remain open. Begin with F01 and review the workspace and Node version before scaffolding.
+
+<a id="f01"></a>
+
+### 17 December 2026 · 08:19 IST · F01 / GB-01 · Workspace verified
+
+- Started with documentation only, no Git repository and no existing modules, lockfile or tests. Scope was a local shell and two development listeners. No Git initialization, external publishing, cloud resources or provider keys.
+- Added root npm workspaces, one lockfile, Node 24 selection, shared strict compiler options, ESLint and generated-file ignores. Added the React/Vite shell in `apps/web`, Express app, listener and startup tests in `apps/api`, and a browser-safe package in `packages/shared`. Updated the README and issue evidence.
+- Kept HTTP binding in the local entry so importing the production app cannot start another listener. Used Node 24’s native TypeScript execution for that entry. Vite resolves shared source in development and consumes the compiled output during the build.
+- Windows defaulted to Node 26.13.0. Used SHA-256-verified portable Node 24.24.0 with npm 11.21.3 for this session without changing the system PATH. To select it on this machine in a fresh PowerShell session, run `$env:Path = "$env:LOCALAPPDATA\GreatBot\runtimes\node-v24.24.0-win-x64;$env:Path"` and check `node --version`.
+- Root `npm.cmd install --no-fund` succeeded. Two clean-install attempts hit transient Windows EBUSY directory locks. With `$env:UV_THREADPOOL_SIZE = "1"` in the verification process, `npm.cmd ci --no-fund --prefer-offline` succeeded, 233 packages added, 237 audited, zero vulnerabilities reported. The lockfile SHA-256 was unchanged. `npm.cmd ls --depth=0` resolved all three workspaces.
+- `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test` and `npm.cmd run build` each exited 0. Vitest passed 3/3 in one file covering the exported app on an ephemeral port, malformed PORT and occupied PORT. Builds emitted shared declarations and JS, the API app without a listener, and the Vite bundle.
+- `npm.cmd run dev` started localhost:3000 and localhost:5173. The unregistered Express path returned 404 as expected. Headless Chrome returned HTTP 200 and rendered the empty workspace at 360 and 1280 px with no page exceptions or horizontal overflow. Importing the built API while the listener ran exited normally.
+- Ctrl+C and Windows batch confirmation stopped both processes. Independently holding 3000 or 5173 caused the root command to exit 1, name the occupied port and release the sibling port. Both ports were successfully rebound after testing.
+- No separate integration or E2E npm scripts exist at F01. Browser checks were manual smoke automation outside the repository. F02 configuration, health endpoint and proxy remain unimplemented. Next feature is F02 when requested.
+
+---
+
+[Guide index](../README.md)

@@ -1,0 +1,99 @@
+# 06 · MongoDB design
+
+Use one database per environment. Store timestamps as BSON dates in UTC and return ISO 8601 strings. Use ObjectIds internally and serialize them as strings named `id`. Keep GitHub numeric account IDs as decimal strings, distinct from local user IDs. Every owned record carries `ownerId` derived from the session or the trusted run.
+
+```mermaid
+erDiagram
+  USER ||--o{ SESSION : opens
+  USER ||--o{ AGENT : owns
+  AGENT ||--o{ TASK : receives
+  TASK ||--o{ RUN : produces
+  RUN ||--o{ EVENT : records
+  AGENT ||--o{ MESSAGE : discusses
+  AGENT ||--o{ MEMORY : remembers
+```
+
+## Collections
+
+All application models have `_id` and timestamps. Use strict schemas and validate update operations. A question mark denotes an optional field.
+
+| Collection | Domain fields | Indexes |
+|---|---|---|
+| users | githubId string, displayName string, lastLoginAt date | unique githubId |
+| sessions | Opaque session ID, local user ID, CSRF token, temporary OAuth state/verifier, expiry | Store-managed expiry TTL |
+| agents | ownerId, name 1–60 chars, instructions 1–800 chars, enabled boolean, tools array restricted to `github.read` | ownerId + enabled |
+| tasks | ownerId, agentId, title 1–100, repo, goal 1–400, schedule, version integer | ownerId + agentId, schedule.enabled + schedule.nextRunAt |
+| runs | ownerId, taskId, agentId, key, trigger, scheduledFor, snapshot, status, attempt, dispatchAt?, dispatchGeneration, retryAt?, eventSeq, leaseUntil?, claimId?, startedAt?, finishedAt?, report?, error?, usage?, expiresAt | unique ownerId + key, ownerId + createdAt descending, status + leaseUntil, status + dispatchAt, status + retryAt, TTL expiresAt |
+| events | ownerId, runId, seq integer, stage, ordinal, level, safe message, attempt, expiresAt | unique runId + seq, TTL expiresAt |
+| messages | ownerId, agentId, role user/assistant, text, runId?, requestKey, expiresAt | ownerId + agentId + createdAt, unique ownerId + agentId + requestKey + role, TTL expiresAt |
+| memories | ownerId, agentId, text 1–200 chars | ownerId + agentId + createdAt |
+| usageBuckets | scope key, windowStart, count, recentCallTimes? date array, expiresAt | unique scope + windowStart, TTL expiresAt |
+
+Maintain a small operational heartbeat document with last successful dispatcher time, last scan count and last error code. Keep it free of user content. Create indexes before enabling triggers. Test index definitions in a disposable database. Unique indexes enforce constraints even under concurrent writers. [MongoDB unique indexes](https://www.mongodb.com/docs/manual/core/index-unique/) and [TTL behavior](https://www.mongodb.com/docs/manual/core/index-ttl/) describe the guarantees. Keep this single `operations` document keyed by `dispatcher` and update it at the end of every scan. Use stage ordinals of zero for one-off events. Increment the ordinal only when a stage intentionally emits more than one distinct event per attempt.
+
+## Example task
+
+```json
+{
+  "id": "694000000000000000000003",
+  "ownerId": "694000000000000000000001",
+  "agentId": "694000000000000000000002",
+  "title": "Daily LangChain updates",
+  "repo": "langchain-ai/langchainjs",
+  "goal": "Group updates by release and issue.",
+  "version": 1,
+  "schedule": {
+    "enabled": true,
+    "time": "09:00",
+    "timeZone": "Asia/Kolkata",
+    "nextRunAt": "2026-12-20T03:30:00.000Z"
+  }
+}
+```
+
+An unscheduled task starts with `enabled: false` and `nextRunAt: null`. Keep the last chosen time and zone on pause. Compute the next instant on the server. Check both the owner and version on edits. Increment the version on configuration changes, excluding routine advancement of the next due date.
+
+## Example completed run
+
+```json
+{
+  "id": "694000000000000000000004",
+  "ownerId": "694000000000000000000001",
+  "agentId": "694000000000000000000002",
+  "taskId": "694000000000000000000003",
+  "key": "daily:694000000000000000000003:2026-12-20T03:30:00.000Z",
+  "trigger": "daily",
+  "scheduledFor": "2026-12-20T03:30:00.000Z",
+  "snapshot": {
+    "taskVersion": 1,
+    "repo": "langchain-ai/langchainjs",
+    "goal": "Group updates by release and issue.",
+    "instructions": "Keep it concise."
+  },
+  "status": "succeeded",
+  "attempt": 1,
+  "startedAt": "2026-12-20T03:31:00.000Z",
+  "finishedAt": "2026-12-20T03:31:06.000Z",
+  "report": {
+    "mode": "empty",
+    "markdown": "No matching activity in this 24-hour window.",
+    "sources": [],
+    "truncated": false
+  },
+  "expiresAt": "2027-01-19T03:31:06.000Z"
+}
+```
+
+The example is synthetic. Capture the task version, instructions and bounded inputs when enqueueing. Recheck current authorization before every external call. Keep model ID, input/output counts when available, and elapsed time in `usage`. Use a short error code and retryable flag. Store no raw model traces, session cookies or OAuth tokens.
+
+## Write invariants
+
+- Use `findOneAndUpdate` with `$setOnInsert` and a unique logical key. On duplicate-key races reload the existing record. A manual key includes the task ID and caller’s UUID. A daily key includes task ID and scheduled UTC instant.
+- Increment a per-run `eventSeq` counter atomically to assign event cursors. Serialize event appends per run and deduplicate repeated stage writes with a unique `runId + attempt + stage + ordinal` index. Gaps are valid. Refresh the whole short timeline on terminal status to recover late events.
+- Persist status, final report and finish time in one guarded run update. A missing final event can be reconstructed from run status. No terminal run returns to running.
+- Set run and event expiry to 30 days, chat to seven days and sessions to 24 hours. Set expiry on insertion and refresh run/event expiry on completion if needed. Memories remain until deletion. Enforce expiry during reads because TTL cleanup is asynchronous.
+- Prefer one atomic document update per invariant. The [reconciliation loop](09-background-jobs.md) covers the database-to-event gap. Do not assume a Mongo transaction includes Inngest or Google.
+
+---
+
+[Guide index](../README.md) · [Previous](05-system-architecture.md) · [Next](07-api-specification.md)

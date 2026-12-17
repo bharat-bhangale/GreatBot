@@ -1,0 +1,174 @@
+# 07 · HTTP API contract
+
+All paths below are relative to the same origin. JSON endpoints return a single resource or `{ "items": [], "nextCursor": null }`. Use a server-generated request ID. Dates are UTC ISO strings. Database IDs are 24 hexadecimal characters. Examples show representative fields. [Schemas](06-database-design.md) define stored fields, including private fields that must stay off the wire.
+
+**Protection.** Require login and current invite membership on every workspace route. Check owner scope on every lookup. For state changes require the session’s `X-CSRF-Token` plus an allowed Origin. OAuth redirects use state and PKCE. The Inngest adapter verifies its own signatures.
+
+## Endpoints
+
+| Method and path | Input | Response |
+|---|---|---|
+| GET `/api/health` | Public | 200 `{"ok":true}`, no secrets or user data |
+| GET `/api/auth/github` | Public sign-in | 302 to GitHub |
+| GET `/api/auth/github/callback` | OAuth code and state | 302 to `/#/dashboard` or a safe error page |
+| GET `/api/auth/me` | Session | 200 user ID, display name, csrfToken, allowedRepos, lastDispatchAt or 401 |
+| POST `/api/auth/logout` | Session | 204 after destroying the session |
+| GET / POST `/api/agents` | List or name and instructions | 200 list / 201 profile with enabled and tools |
+| GET / PATCH `/api/agents/:id` | Read or change name, instructions, enabled | 200 profile |
+| GET / POST `/api/tasks` | Optional agentId filter or task body | 200 list / 201 task |
+| GET / PATCH `/api/tasks/:id` | Read or edit title, goal, repo with version | 200 task including version |
+| PATCH `/api/tasks/:id/schedule` | version, enabled, time and timeZone | 200 task with computed nextRunAt |
+| POST `/api/tasks/:id/runs` | Empty JSON object, `Idempotency-Key` UUID header | 202 runId and status, including replay |
+| GET `/api/runs` | Optional taskId, agentId, status, cursor, limit | 200 recent run summaries, newest first |
+| GET `/api/runs/:id` | Session | 200 status, stage, timing, attempts, safe error, report availability |
+| GET `/api/runs/:id/events` | `after` sequence, default 0 | 200 events ascending and nextAfter |
+| GET `/api/runs/:id/report` | Session | 200 report or 409 REPORT_NOT_READY |
+| GET / POST `/api/agents/:id/messages` | Cursor or text and requestKey UUID | 200 history / 201 persisted user and assistant messages |
+| GET / POST `/api/agents/:id/memories` | List or text | 200 preferences / 201 saved preference |
+| DELETE `/api/agents/:id/memories/:memoryId` | Owned pair of IDs | 204 |
+| GET / PUT / POST `/api/inngest` | SDK discovery, sync and invocation | SDK-managed response |
+
+List pages default to 20, maximum 50. Use opaque cursors based on creation date and ID. Validate filters and cursors. Do not accept arbitrary Mongo query objects. Events are ordered separately by `seq`. The public sample is a static asset.
+
+## Representative requests and responses
+
+**Create a profile** with `POST /api/agents`.
+
+```json
+{"name":"Release Scout","instructions":"Use short bullets. Separate releases and issues."}
+```
+
+```json
+{"id":"694000000000000000000002","name":"Release Scout","instructions":"Use short bullets. Separate releases and issues.","enabled":true,"tools":["github.read"]}
+```
+
+**Create a task** with `POST /api/tasks`. The response includes the submitted fields, `id`, `version: 1` and a disabled schedule.
+
+```json
+{"agentId":"694000000000000000000002","title":"Daily LangChain updates","repo":"langchain-ai/langchainjs","goal":"Group updates by release and issue."}
+```
+
+**Enable daily execution** with `PATCH /api/tasks/694000000000000000000003/schedule`.
+
+```json
+{"version":1,"enabled":true,"time":"09:00","timeZone":"Asia/Kolkata"}
+```
+
+```json
+{"id":"694000000000000000000003","version":2,"schedule":{"enabled":true,"time":"09:00","timeZone":"Asia/Kolkata","nextRunAt":"2026-12-20T03:30:00.000Z"}}
+```
+
+Pause with `{"version":2,"enabled":false}`. Resume with the newest version and desired time and zone. Conflicting edits return 409 VERSION_CONFLICT. Reload before attempting another edit.
+
+**Run now** from a signed-in page. Reuse the key if the network fails. Generate a fresh key for an intentional rerun.
+
+```ts
+const key = crypto.randomUUID()
+const response = await fetch("/api/tasks/694000000000000000000003/runs", {
+  method: "POST",
+  credentials: "same-origin",
+  headers: {
+    "Content-Type": "application/json",
+    "X-CSRF-Token": session.csrfToken,
+    "Idempotency-Key": key
+  },
+  body: "{}"
+})
+const result = await response.json()
+if (!response.ok) throw new Error(result.error.code)
+```
+
+```json
+{"runId":"694000000000000000000004","status":"queued"}
+```
+
+**Monitor** with `GET /api/runs/694000000000000000000004/events?after=0`.
+
+```json
+{"items":[{"seq":1,"stage":"queued","level":"info","message":"Run accepted","attempt":0,"createdAt":"2026-12-20T03:30:00.000Z"}],"nextAfter":1}
+```
+
+**Read a report** after `succeeded` or `partial`. A real AI report includes numbered source IDs, matching canonical URLs and a window. The empty response looks like this.
+
+```json
+{"mode":"empty","markdown":"No matching activity in this 24-hour window.","sources":[],"truncated":false,"windowEnd":"2026-12-20T03:30:00.000Z"}
+```
+
+**Ask a question** with `POST /api/agents/:id/messages`. Use a 1–1,000 character input. Check eligibility and budget before generation.
+
+```json
+{"text":"Which updates should I read first?","requestKey":"25e1deaa-7446-4a25-a763-508410066628"}
+```
+
+```json
+{"items":[{"role":"user","text":"Which updates should I read first?"},{"role":"assistant","text":"There were no matching updates in the latest report."}]}
+```
+
+**Save a preference** with `POST /api/agents/:id/memories`. Return the saved item with its new ID. Deletion affects subsequent context construction.
+
+```json
+{"text":"Keep reports under five bullets."}
+```
+
+## Additional response examples
+
+The following objects illustrate separate calls in one signed-in session. Their outer property names are labels for the reader. Each endpoint returns only its own value. The CSRF token is a placeholder.
+
+```json
+{
+  "GET /api/auth/me": {
+    "id": "694000000000000000000001",
+    "displayName": "Demo developer",
+    "csrfToken": "<session-bound-token>",
+    "allowedRepos": ["langchain-ai/langchainjs"],
+    "lastDispatchAt": "2026-12-20T03:30:20.000Z"
+  },
+  "GET /api/agents": {
+    "items": [{"id":"694000000000000000000002","name":"Release Scout","enabled":true,"tools":["github.read"]}],
+    "nextCursor": null
+  },
+  "GET /api/tasks": {
+    "items": [{
+      "id": "694000000000000000000003",
+      "agentId": "694000000000000000000002",
+      "title": "Daily LangChain updates",
+      "repo": "langchain-ai/langchainjs",
+      "version": 2,
+      "schedule": {"enabled":true,"time":"09:00","timeZone":"Asia/Kolkata","nextRunAt":"2026-12-21T03:30:00.000Z"}
+    }],
+    "nextCursor": null
+  },
+  "GET /api/runs": {
+    "items": [{"id":"694000000000000000000004","trigger":"daily","status":"succeeded","scheduledFor":"2026-12-20T03:30:00.000Z"}],
+    "nextCursor": null
+  },
+  "GET /api/runs/:id": {
+    "id": "694000000000000000000004",
+    "status": "succeeded",
+    "stage": "completed",
+    "attempt": 1,
+    "scheduledFor": "2026-12-20T03:30:00.000Z",
+    "startedAt": "2026-12-20T03:31:00.000Z",
+    "finishedAt": "2026-12-20T03:31:06.000Z",
+    "reportAvailable": true
+  },
+  "GET /api/agents/:id/memories": {
+    "items": [{"id":"694000000000000000000005","text":"Keep reports under five bullets."}],
+    "nextCursor": null
+  }
+}
+```
+
+For `PATCH /api/agents/:id` send only changed properties, such as `{"enabled":false}`. For `PATCH /api/tasks/:id` send a version with the changed configuration, such as `{"version":2,"title":"Morning review"}`. Return the updated resource. A successful logout or memory deletion has no response body.
+
+## Error contract
+
+```json
+{"error":{"code":"RATE_LIMITED","message":"Daily demo limit reached.","retryable":false,"requestId":"req_demo_01"}}
+```
+
+Use 400 for malformed input, 401 for missing session, 403 for invalid CSRF or revoked invite, 404 for inaccessible resources, 409 for conflicts or disabled profiles, 429 for rate limits with `Retry-After` when known, and 503 for temporary chat or storage issues. Return safe messages only. After acceptance, asynchronous failures are represented on the run. A broker timeout after durable insert still returns 202 and leaves the record eligible for reconciliation.
+
+---
+
+[Guide index](../README.md) · [Previous](06-database-design.md) · [Next](08-agent-orchestration.md)
