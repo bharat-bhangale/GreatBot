@@ -2,6 +2,7 @@ import { APP_NAME, healthSchema } from "@greatbot/shared";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Account } from "./Account.tsx";
+import { apiRequest } from "./services/api.ts";
 import "./styles.css";
 
 function ApiStatus() {
@@ -14,7 +15,7 @@ function ApiStatus() {
 
     async function checkHealth() {
       try {
-        const response = await fetch("/api/health", { signal, cache: "no-store" });
+        const response = await apiRequest("/api/health", { signal });
         const healthy = response.ok && healthSchema.safeParse(await response.json()).success;
         if (!controller.signal.aborted) setStatus(healthy ? "online" : "unavailable");
       } catch {

@@ -1,5 +1,6 @@
 import { apiErrorSchema, currentUserSchema, type CurrentUser } from "@greatbot/shared";
 import { useEffect, useState } from "react";
+import { apiRequest } from "./services/api.ts";
 
 type AccountState = "checking" | "disabled" | "signed-out" | "unavailable" | CurrentUser;
 
@@ -22,8 +23,8 @@ export function Account() {
     const controller = new AbortController();
     async function checkSession() {
       try {
-        const response = await fetch("/api/auth/me", {
-          cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)]),
+        const response = await apiRequest("/api/auth/me", {
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)]),
         });
         const body: unknown = await response.json();
         if (controller.signal.aborted) return;
@@ -43,9 +44,7 @@ export function Account() {
     setPending(true);
     setLogoutFailed(false);
     try {
-      const response = await fetch("/api/auth/logout", {
-        method: "POST", headers: { "X-CSRF-Token": user.csrfToken }, signal: AbortSignal.timeout(10_000),
-      });
+      const response = await apiRequest("/api/auth/logout", { method: "POST", session: user });
       if (response.status === 204 || response.status === 401) {
         history.replaceState(null, "", "/");
         setAccount("signed-out");

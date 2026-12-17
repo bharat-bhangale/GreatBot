@@ -48,6 +48,28 @@ The four auth routes return `503 AUTH_UNAVAILABLE` when sign-in is unconfigured 
 3. `GET /api/auth/me` rechecks membership and returns the local user ID, display name, CSRF token and allowed repositories. `lastDispatchAt` is null until dispatcher health is implemented. A missing or expired login returns 401. Revocation clears the session and returns 403.
 4. Send `POST /api/auth/logout` from the configured origin with the current `X-CSRF-Token`. Missing or mismatched protection returns 403. Success destroys the stored session and clears the host-only `greatbot.sid` cookie. The cookie has a 24-hour authenticated lifetime, HttpOnly, SameSite=Lax and Secure for HTTPS.
 
+## Workspace protection
+
+Register workspace routes through the protected router in [createApp](../apps/api/src/app.ts). It accepts paths relative to `/api` under `/agents`, `/tasks` and `/runs`. Only the integration tests supply resource handlers at F06. Health, static assets, GitHub sign-in and its callback stay public. Reserve `/api/inngest` for independent signature verification when the worker is implemented.
+
+- The [guard](../apps/api/src/middleware/workspace.ts) checks session expiry and reloads the current user on each request. It returns 401 for a missing or expired session and 403 for revoked access, clearing an invalidated login. Restart the API after changing the environment allowlist.
+- For browser writes, use [apiRequest](../apps/web/src/services/api.ts) with the in-memory user from `GET /api/auth/me`, for example `apiRequest("/api/auth/logout", { method: "POST", session: user })`. The client attaches the session token, restricts requests to same-origin API URLs and rejects redirects. The browser supplies Origin. The server requires an exact match with `APP_ORIGIN` and a matching token on all methods except GET, HEAD and OPTIONS.
+- Use [ownedScope, ownedResource and requireOwned](../apps/api/src/lib/ownership.ts) for list, read and write queries. Pass validated parent IDs explicitly. Never merge client filters or ownership fields into a query. A missing, foreign or mismatched record produces the same 404.
+
+Example for a nested lookup in the [test fixture](../apps/api/tests/workspace.integration.test.ts)
+
+```ts
+const context = workspaceContext(res)
+const task = requireOwned(await db.Task.findOne(ownedResource(context, req.params.taskId)))
+const filter = ownedResource(context, req.params.runId, {
+  taskId: task.id,
+  agentId: task.agentId.toHexString()
+})
+const run = requireOwned(await db.Run.findOne(filter))
+```
+
+For a mutation, apply the same filter in the database update or delete operation. Send only the public DTO to the client.
+
 ## Representative requests and responses
 
 **Create a profile** with `POST /api/agents`.

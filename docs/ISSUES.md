@@ -6,7 +6,7 @@ All application issues begin open. Use **Open**, **In progress**, **Blocked** or
 |---|---|---|---|
 | GB-01 | Workspaces and app shell | In progress | F01 and F02 verified. F24 public sample remains open. |
 | GB-02 | Atlas and typed contracts | Verified | [F03 local MongoDB fixture and indexes](SESSION_LOG.md#f03) and [F04 shared validation and input rejection](SESSION_LOG.md#f04). Atlas connectivity remains untested. |
-| GB-03 | GitHub sign-in | In progress | [F05 verified with fake GitHub and isolated MongoDB](SESSION_LOG.md#f05). F06 remains open. |
+| GB-03 | GitHub sign-in | Verified | [F05 sign-in and logout](SESSION_LOG.md#f05) and [F06 two-user isolation and request protection](SESSION_LOG.md#f06) verified locally with fake GitHub and isolated MongoDB. |
 | GB-04 | Agent and task management | Open | Persistence and owner isolation |
 | GB-05 | Durable fixture execution | Open | Duplicate delivery creates one report |
 | GB-06 | GitHub and LangChain | Open | Real citations and simulated fallback |
@@ -30,7 +30,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | [F03 · Database connection and indexes](../ZERO_COST_BUILD_GUIDE.md#f03) | GB-02 | Verified | [17 Dec 2026 · 39 unit and 6 MongoDB tests, reconnect and duplicate prevention](SESSION_LOG.md#f03) |
 | [F04 · Shared API validation](../ZERO_COST_BUILD_GUIDE.md#f04) | GB-02 | Verified | [17 Dec 2026 · 105 API and contract tests, 6 MongoDB tests, Chrome and bundle checks](SESSION_LOG.md#f04) |
 | [F05 · GitHub sign-in and logout](../ZERO_COST_BUILD_GUIDE.md#f05) | GB-03 | Verified | [17 Dec 2026 · 12 auth integration tests, session rotation, token isolation and protected logout](SESSION_LOG.md#f05) |
-| [F06 · Resource ownership and request protection](../ZERO_COST_BUILD_GUIDE.md#f06) | GB-03 | Open | — |
+| [F06 · Resource ownership and request protection](../ZERO_COST_BUILD_GUIDE.md#f06) | GB-03 | Verified | [17 Dec 2026 · 8 workspace integration tests and 8 web client tests, including 401/403/404 and successful owner access](SESSION_LOG.md#f06) |
 | [F07 · Multiple agent profiles](../ZERO_COST_BUILD_GUIDE.md#f07) | GB-04 | Open | — |
 | [F08 · Task creation and assignment](../ZERO_COST_BUILD_GUIDE.md#f08) | GB-04 | Open | — |
 | [F09 · Run Now and durable enqueue](../ZERO_COST_BUILD_GUIDE.md#f09) | GB-05 | Open | — |

@@ -96,6 +96,17 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - With auth omitted, `npm.cmd run dev` served 200 and exactly `{"ok":true}` on ports 3000 and 5173. All four auth routes returned 503 without cookies on both ports. Incomplete configuration exited 1 before listening without printing a synthetic secret. The client build contained no tested credential markers. Stopped the local servers and rebound both app ports and the temporary fixture port.
 - No `test:e2e` script exists. Live GitHub OAuth, Atlas, real-browser behavior and a deployed TLS proxy remain unverified. No external app was registered or published. Stopped after F05. GB-03 remains open for F06.
 
+<a id="f06"></a>
+
+### 17 December 2026 · 21:15 IST · F06 / GB-03 · Workspace ownership and request protection verified locally
+
+- Started on clean branch `Resource-ownership-and-request-protection` at `6042f6b`. Confirmed F05 with 120/120 baseline fast tests and 18/18 integration tests. Used Node 24.24.0 and npm 11.21.3.
+- Centralized session expiry, current user and invite checks, Origin comparison and session-bound CSRF validation for the account and workspace routes. Added validated owner, resource and parent filters. The same-origin web client sends the current session token on writes and strips it on reads. OAuth entry and callback remain before the guard.
+- Added Supertest and its types as API dev dependencies. Root `npm.cmd ci --no-fund --prefer-offline` with `UV_THREADPOOL_SIZE=1` installed 321 packages, audited 325 and reported zero vulnerabilities. The lockfile stayed unchanged. Corrected strict typing of request options, query results and redirect headers. Final typecheck, lint and build exited 0. `npm.cmd test` passed 128/128 in five files and `npm.cmd run test:integration` passed 26/26 in three files.
+- Eight new integration cases used independent cookie clients, fake GitHub responses, isolated MongoDB Community 9.0.4 and test-only task and run routes. The owner could read and update a run. A second user saw an empty list and received the same safe 404 for a foreign object as for a missing record. A mismatched parent returned 404. Invalid IDs returned 400, missing login 401, and revoked invites or invalid write protection 403. The tests covered POST, PUT, PATCH and DELETE, including cross-session tokens. Eight web client tests verified request options and blocked off-origin and non-API destinations.
+- With auth disabled, `npm.cmd run dev` returned 200 and only `{"ok":true}` at both health URLs, preserved 503 for unconfigured auth and returned 404 for the unregistered Inngest path. Vite served the shell and client modules without cookies. Stopped both processes and rebound ports 3000 and 5173.
+- No `test:e2e` script exists. No live OAuth, Atlas, browser automation or Inngest signature verification was run. The resource handlers remain test fixtures. Production task, chat and report routes belong to later features. GB-03 is verified locally. Stopped before F07.
+
 ---
 
 [Guide index](../README.md)

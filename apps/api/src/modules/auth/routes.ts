@@ -1,4 +1,3 @@
-import { timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { currentUserSchema } from "@greatbot/shared";
 import { Router, type Request, type Response } from "express";
@@ -6,7 +5,8 @@ import session from "express-session";
 import MongoStore from "connect-mongo";
 import type { AuthConfig } from "../../config/env.ts";
 import type { Database } from "../../lib/database.ts";
-import { authForbidden, authRequired, authUnavailable } from "../../middleware/errors.ts";
+import { authUnavailable } from "../../middleware/errors.ts";
+import { matches, protectWorkspace, workspaceContext } from "../../middleware/workspace.ts";
 import { githubOAuth, nonce } from "./github.ts";
 
 const tenMinutes = 10 * 60 * 1000;
@@ -20,12 +20,9 @@ declare module "express-session" {
   }
 }
 
-function matches(value: unknown, expected: string) {
-  return typeof value === "string" && Buffer.byteLength(value) === expected.length &&
-    timingSafeEqual(Buffer.from(value), Buffer.from(expected));
-}
-
-export function authRoutes(db: Database, auth: AuthConfig, origin: string, repos: string[], request: typeof fetch) {
+export function browserRoutes(
+  db: Database, auth: AuthConfig, origin: string, repos: string[], request: typeof fetch, workspace: Router,
+) {
   const router = Router();
   const github = githubOAuth(auth, origin, request);
   const cookie = { path: "/", httpOnly: true, sameSite: "lax", secure: origin.startsWith("https://") } as const;
@@ -49,7 +46,7 @@ export function authRoutes(db: Database, auth: AuthConfig, origin: string, repos
     res.clearCookie(cookieName, cookie);
   }
 
-  router.get("/github", async (req, res) => {
+  router.get("/auth/github", async (req, res) => {
     // A navigation to sign-in must not log out an already authenticated browser.
     if (req.session.login && req.session.login.expiresAt > Date.now()) {
       return res.redirect(origin + "/#/dashboard");
@@ -63,7 +60,7 @@ export function authRoutes(db: Database, auth: AuthConfig, origin: string, repos
     res.redirect(github.authorize(state, verifier));
   });
 
-  router.get("/github/callback", async (req, res) => {
+  router.get("/auth/github/callback", async (req, res) => {
     const pending = req.session.pending;
     const { state, code, error } = req.query;
     if (!pending || !matches(state, pending.state)) return res.redirect(failed);
@@ -93,30 +90,20 @@ export function authRoutes(db: Database, auth: AuthConfig, origin: string, repos
     res.redirect(origin + "/#/dashboard");
   });
 
-  router.get("/me", async (req, res) => {
-    const login = req.session.login;
-    if (!login) throw authRequired;
-    if (login.expiresAt <= Date.now()) {
-      await clear(req, res);
-      throw authRequired;
-    }
-    const user = await db.User.findById(login.userId);
-    if (!user || !auth.ALLOWED_GITHUB_IDS.includes(user.githubId)) {
-      await clear(req, res);
-      throw authForbidden;
-    }
+  router.use(protectWorkspace(db, auth, origin, clear));
+
+  router.get("/auth/me", (_req, res) => {
+    const { ownerId, displayName, csrfToken } = workspaceContext(res);
     res.json(currentUserSchema.parse({
-      id: user.id, displayName: user.displayName, csrfToken: login.csrfToken,
+      id: ownerId, displayName, csrfToken,
       allowedRepos: repos, lastDispatchAt: null,
     }));
   });
 
-  router.post("/logout", async (req, res) => {
-    const login = req.session.login;
-    if (!login || login.expiresAt <= Date.now()) throw authRequired;
-    if (req.get("Origin") !== origin || !matches(req.get("X-CSRF-Token"), login.csrfToken)) throw authForbidden;
+  router.post("/auth/logout", async (req, res) => {
     await clear(req, res);
     res.sendStatus(204);
   });
+  router.use(workspace);
   return router;
 }

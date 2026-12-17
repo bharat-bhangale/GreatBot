@@ -4,7 +4,7 @@
 
 An implementation handbook for a TypeScript MERN portfolio project. The first milestone is a public, read-only example and an invite-only workspace where a real agent can run now or daily, save its sources, and explain what happened.
 
-> **Status · F01–F05 verified locally, 17 December 2026.** React and Express use [shared validation contracts](docs/07-api-specification.md#shared-validation). GitHub sign-in and logout were tested with fake GitHub responses and isolated MongoDB Community. Live OAuth, the digest workflow and cloud deployment remain unverified.
+> **Status · F01–F06 verified locally, 17 December 2026.** React and Express use [shared validation contracts](docs/07-api-specification.md#shared-validation). Two cookie clients tested [workspace protection](docs/07-api-specification.md#workspace-protection) with fake GitHub responses and isolated MongoDB Community. Live OAuth, the digest workflow and cloud deployment remain unverified.
 
 ## Run the local shell
 
