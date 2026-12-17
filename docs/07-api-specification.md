@@ -6,7 +6,7 @@ All paths below are relative to the same origin. JSON endpoints return a single 
 
 ## Shared validation
 
-F04 exports [Zod schemas and inferred DTOs](../packages/shared/src/contracts.ts) through `@greatbot/shared`. Health, authentication and agent profile endpoints are implemented locally. The remaining endpoints below describe later features.
+F04 exports [Zod schemas and inferred DTOs](../packages/shared/src/contracts.ts) through `@greatbot/shared`. Health, authentication, agent profiles and task assignments are implemented locally. Scheduling and execution are planned.
 
 - Use `createAgentSchema`, `updateAgentSchema`, `taskWriteSchemas(allowedRepos).create` or `.update`, and `updateScheduleSchema` for writes. Forms use `safeParse`. Express handlers use `parse` and pass only parsed values on to services. Reject unknown fields, including `ownerId`, `status`, tool grants and MongoDB operators.
 - Use `config.ALLOWED_REPOS ?? []` on the server and the authenticated repository list in the browser. Require an exact lowercase `owner/repo` match. Never take the approval list from a write request.
@@ -77,6 +77,14 @@ The [agent routes](../apps/api/src/modules/agents/routes.ts) return only `id`, `
 Create accepts only a name and instructions. Trimmed lengths must be 1–60 and 1–800 respectively. New agents start enabled with the read-only `github.read` grant. PATCH accepts one or more of `name`, `instructions` and `enabled`. Attempts to supply tool grants or ownership return 400. A foreign or missing agent returns 404.
 
 Disabling first checks ownership, pauses active schedules matching both owner and agent, clears their next occurrence and increments each affected task version. It then updates the profile. Repeated pauses skip inactive schedules. These are separate writes for standalone MongoDB compatibility. If the final profile update fails, schedules may already be paused. Retry the disable operation to finish. Enabling never modifies schedules.
+
+## Task assignments
+
+The [task routes](../apps/api/src/modules/tasks/routes.ts) use the signed-in owner. List results use `taskPageSchema`, newest first. Accept an optional owned `agentId`, `limit` (1–50, default 20) and the previous page’s `nextCursor` as `cursor`. Detail and list items omit the owner.
+
+POST requires an enabled agent from `GET /api/agents`, a repository from `GET /api/auth/me` → `allowedRepos`, a trimmed title (1–100) and goal (1–400). The server checks its own allowlist on every write. New tasks have `version: 1` and `schedule: {"enabled":false,"nextRunAt":null}`. Saving never queues a run or contacts a provider.
+
+PATCH requires the current version and at least one of `title`, `goal` or `repo`. The agent stays fixed. Invalid inputs or unapproved repositories return 400. Missing or inaccessible objects return 404. A disabled agent returns 409 `AGENT_DISABLED`. Only one write can succeed per version. On 409 `VERSION_CONFLICT`, keep the draft and offer **Reload latest**. Replace the draft only after the user requests a reload and the detail GET succeeds.
 
 ## Representative requests and responses
 

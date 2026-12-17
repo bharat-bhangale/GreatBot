@@ -96,3 +96,45 @@ h2 {
 .empty svg { color: #397569; }
 h3 { margin: 1rem 0 0.4rem; }
 p { max-width: 34ch; margin: auto; color: #566765; line-height: 1.55; }
+
+.workspace-panel {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  margin-bottom: 1.5rem;
+  display: grid;
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.workspace-panel h2, .workspace-panel h3 { padding: 0; margin: 0; border: 0; }
+.workspace-panel h3 { font-size: 1.05rem; }
+.workspace-panel p { margin: 0; max-width: 70ch; }
+.workspace-panel [role="alert"] { color: #a12828; }
+.workspace-panel [role="status"] { color: #12614b; }
+
+.workspace-panel button {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: white;
+  color: #173c38;
+  border: 1px solid #bdceca;
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+}
+
+.workspace-panel button.primary { background: #173c38; color: white; border-color: #173c38; }
+.workspace-panel button:enabled:hover { background: #12614b; color: white; }
+.workspace-panel button:disabled { opacity: 0.55; cursor: default; }
+.workspace-panel :focus-visible { outline: 3px solid #25846a; outline-offset: 2px; }
+.workspace-panel form label { font-weight: 600; }
+.workspace-panel form :is(input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  padding: 0.7rem;
+  min-width: 0;
+  border: 1px solid #91aaa4;
+  border-radius: 0.5rem;
+}
+.workspace-panel form textarea { resize: vertical; }
+.workspace-panel form [aria-invalid="true"] { border-color: #a12828; }

@@ -1,0 +1,21 @@
+.tasks small { color: #465d57; }
+.task-heading, .task-actions, .tasks article {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.task-heading, .tasks article { justify-content: space-between; }
+.tasks article { padding-top: 1rem; border-top: 1px solid #dee6e2; }
+.tasks article div { flex: 1 1 18rem; display: grid; gap: 0.35rem; }
+.tasks article p { white-space: pre-wrap; }
+
+.task-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+  background: #f8fbfa;
+  border: 1px solid #dee6e2;
+  border-radius: 0.8rem;
+  padding: 1rem;
+}

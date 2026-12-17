@@ -5,6 +5,7 @@ import { connectDatabase } from "./lib/database.ts";
 import { apiErrorHandler, authUnavailable, requestId, routeNotFound } from "./middleware/errors.ts";
 import { agentRoutes } from "./modules/agents/routes.ts";
 import { browserRoutes } from "./modules/auth/routes.ts";
+import { taskRoutes } from "./modules/tasks/routes.ts";
 
 export function createApp(settings: Config = config, githubRequest: typeof fetch = fetch, workspace = express.Router()) {
   const app = express();
@@ -24,9 +25,11 @@ export function createApp(settings: Config = config, githubRequest: typeof fetch
     if (!browserRouter) {
       const db = await connectDatabase(auth.MONGODB_URI);
       const resources = express.Router();
+      const repos = settings.ALLOWED_REPOS ?? [];
       resources.use("/agents", agentRoutes(db));
+      resources.use("/tasks", taskRoutes(db, repos));
       resources.use(workspace);
-      browserRouter ??= browserRoutes(db, auth, settings.APP_ORIGIN, settings.ALLOWED_REPOS ?? [], githubRequest, resources);
+      browserRouter ??= browserRoutes(db, auth, settings.APP_ORIGIN, repos, githubRequest, resources);
     }
     browserRouter(req, res, next);
   });

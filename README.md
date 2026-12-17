@@ -4,7 +4,7 @@
 
 An implementation handbook for a TypeScript MERN portfolio project. The first milestone is a public, read-only example and an invite-only workspace where a real agent can run now or daily, save its sources, and explain what happened.
 
-> **Status · F01–F07 verified locally, 17 December 2026.** Signed-in users can manage [agent profiles](docs/07-api-specification.md#agent-profiles). Local tests use fake GitHub responses and isolated MongoDB Community. Live OAuth, the digest workflow and cloud deployment remain unverified.
+> **Status · F01–F08 verified locally, 17 December 2026.** Signed-in users can manage [agent profiles](docs/07-api-specification.md#agent-profiles) and [task assignments](docs/07-api-specification.md#task-assignments). Local tests use fake GitHub responses and isolated MongoDB Community. Live OAuth, the digest workflow and cloud deployment remain unverified.
 
 ## Run the local shell
 
@@ -52,6 +52,12 @@ Production requires an HTTPS origin and a separate OAuth app. The API rejects in
 3. Sign out to clear the profiles from the page. For a credential-free check, run `npm test` and `npm run test:integration`.
 
 Saving stores the name and instructions in MongoDB. Only the server grants `github.read`. F07 makes no model or repository calls. Later AI runs may send profile instructions, task goals and selected public GitHub text to a model. Use non-sensitive examples.
+
+### Try a task assignment
+
+1. Set `ALLOWED_REPOS=langchain-ai/langchainjs` in the root `.env.local`, restart the API and sign in. Create or enable a profile.
+2. Select **+ New task**, choose the agent and repository, and enter a title and goal. Save and refresh. Check the assignment, **Schedule off** and **v1**. Saving makes no provider call and starts no run.
+3. Open **Edit task** in two tabs. Save a different title in each. The second tab keeps its draft. Copy any text you want to keep before choosing **Reload latest**, which replaces the draft.
 
 ### Database setup and isolated tests
 

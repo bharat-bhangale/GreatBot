@@ -119,6 +119,17 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - Four new React tests covered empty and invalid forms, pending and duplicate submissions, failed saves retaining the draft, edit, disable, enable, retry and session loss. A separate jsdom check loaded the compiled React app against compiled Express and disposable MongoDB. Created Scout and Triage, reloaded, edited Scout, disabled Triage, reloaded again and verified separate instructions and states. Signing out removed private cards.
 - `npm.cmd run dev` served health with HTTP 200 and only `{"ok":true}` through 3000 and 5173. With authentication omitted, both agent list requests returned 503 AUTH_UNAVAILABLE. Vite served the shell and profile modules. Stopped both servers and rebound both ports. No dedicated `test:e2e` script exists. Live GitHub, Atlas and a real browser were not tested. No model calls or deployment. GB-04 stays open for F08. Stopped after F07.
 
+<a id="f08"></a>
+
+### 17 December 2026 · 22:05 IST · F08 / GB-04 · Task creation and assignment verified locally
+
+- Started on clean branch `Task-creation-and-assignment` at `1a9e0bb`. Confirmed F07 and ran the baseline (132 fast and 30 integration tests passed). Used Node 24.24.0, npm 11.21.3 and disposable MongoDB Community 9.0.4 databases ending in `_test`. Root `npm.cmd ci --no-fund --prefer-offline` succeeded without lockfile changes.
+- Added protected task list, detail, create and version-checked edit. The form uses authenticated agents and repository choices. Saved assignments keep a fixed agent. The server checks eligibility and the repository on each write. See [task API](07-api-specification.md#task-assignments) and [standalone database limitation](06-database-design.md#example-task).
+- Five new API tests covered persistence, two users, forged or disabled agents, CSRF, unapproved repositories, field limits, pagination and conflicting edits. Concurrent writes produced one 200 and one 409. The save check recorded zero runs, events, injected provider calls and global fetch calls.
+- Four new React tests covered form validation, pending and failed saves, draft recovery and loading states. A separate jsdom check used the compiled web and API builds, fake OAuth and real local MongoDB. After refresh the task showed Scout, `example/repo`, schedule off and v1. A competing PATCH left the draft intact. Explicit reload and save reached v3, confirmed on refresh. Signing out removed the tasks.
+- `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test` (136/136 in seven files), `npm.cmd run test:integration` (35/35 in five files) and `npm.cmd run build` passed. `npm.cmd run dev` served health (200) and protected tasks (503 `AUTH_UNAVAILABLE` without auth configuration) on ports 3000 and 5173. Vite served the shell and both task modules (200). Stopped both servers and verified both ports could be rebound.
+- No `test:e2e` script. No real browser, live GitHub, Atlas or deployment checks. GB-04 verified locally. Stopped at F08. Next planned work is F09 / GB-05.
+
 ---
 
 [Guide index](../README.md)

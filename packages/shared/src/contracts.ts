@@ -83,6 +83,11 @@ export const taskSchema = z.strictObject({
   ]),
 });
 export type Task = z.infer<typeof taskSchema>;
+export const taskPageSchema = z.strictObject({
+  items: z.array(taskSchema),
+  nextCursor: z.string().min(1).max(128).nullable(),
+});
+export type TaskPage = z.infer<typeof taskPageSchema>;
 
 export const healthSchema = z.strictObject({ ok: z.literal(true) });
 export const currentUserSchema = z.strictObject({

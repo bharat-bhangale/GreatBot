@@ -1,19 +1,12 @@
-import { agentSchema, createAgentSchema, objectIdSchema, updateAgentSchema } from "@greatbot/shared";
+import { agentSchema, createAgentSchema, updateAgentSchema } from "@greatbot/shared";
 import { Router } from "express";
 import type { InferSchemaType, Types } from "mongoose";
-import { z } from "zod";
 import type { Database } from "../../lib/database.ts";
 import { ownedResource, ownedScope, requireOwned } from "../../lib/ownership.ts";
+import { beforeCursor, listQuery, pageOf } from "../../lib/pagination.ts";
 import { workspaceContext } from "../../middleware/workspace.ts";
 import { pauseAgentSchedules } from "../tasks/pause.ts";
 import type { agentProfileSchema } from "./model.ts";
-
-const listQuery = z.strictObject({
-  limit: z.string().regex(/^(?:[1-9]|[1-4][0-9]|50)$/).transform(Number).default(20),
-  cursor: z.base64url().min(1).max(128)
-    .transform(value => Buffer.from(value, "base64url").toString("utf8").split("|"))
-    .pipe(z.tuple([z.iso.datetime(), objectIdSchema])).optional(),
-});
 
 function profile(agent: InferSchemaType<typeof agentProfileSchema> & { _id: Types.ObjectId }) {
   const { _id, name, instructions, enabled, tools } = agent;
@@ -25,19 +18,9 @@ export function agentRoutes(db: Database) {
 
   router.get("/", async (req, res) => {
     const { cursor, limit } = listQuery.parse(req.query);
-    const query = db.Agent.find(ownedScope(workspaceContext(res)));
-    if (cursor) {
-      const [timestamp, id] = cursor;
-      const createdAt = new Date(timestamp);
-      query.or([{ createdAt: { $lt: createdAt } }, { createdAt, _id: { $lt: id } }]);
-    }
-    const records = await query.sort({ createdAt: -1, _id: -1 }).limit(limit + 1);
-    const page = records.slice(0, limit);
-    const last = page.at(-1);
-    const nextCursor = last && records.length > limit
-      ? Buffer.from(last.createdAt.toISOString() + "|" + last.id).toString("base64url")
-      : null;
-    res.json({ items: page.map(profile), nextCursor });
+    const records = await db.Agent.find({ ...ownedScope(workspaceContext(res)), ...beforeCursor(cursor) })
+      .sort({ createdAt: -1, _id: -1 }).limit(limit + 1);
+    res.json(pageOf(records, limit, profile));
   });
 
   router.post("/", async (req, res) => {

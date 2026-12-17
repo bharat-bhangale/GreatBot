@@ -16,4 +16,5 @@ export const taskSchema = new Schema({
 }, { timestamps: true, strict: "throw", versionKey: false });
 
 taskSchema.index({ ownerId: 1, agentId: 1 });
+taskSchema.index({ ownerId: 1, createdAt: -1, _id: -1 });
 taskSchema.index({ "schedule.enabled": 1, "schedule.nextRunAt": 1 });

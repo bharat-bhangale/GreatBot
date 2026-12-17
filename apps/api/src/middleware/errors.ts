@@ -14,9 +14,13 @@ export const routeNotFound = Symbol("routeNotFound");
 export const authRequired = Symbol("authRequired");
 export const authForbidden = Symbol("authForbidden");
 export const authUnavailable = Symbol("authUnavailable");
+export const agentDisabled = Symbol("agentDisabled");
+export const versionConflict = Symbol("versionConflict");
 
 // Only send fixed public messages. Driver and parser errors can contain entire inputs.
 function describeError(error: unknown) {
+  if (error === agentDisabled) return [409, "AGENT_DISABLED", "This agent is disabled.", false] as const;
+  if (error === versionConflict) return [409, "VERSION_CONFLICT", "Reload the latest task before editing.", false] as const;
   if (error === authRequired) return [401, "AUTH_REQUIRED", "Sign in to continue.", false] as const;
   if (error === authForbidden) return [403, "FORBIDDEN", "Request denied.", false] as const;
   if (error === authUnavailable) return [503, "AUTH_UNAVAILABLE", "Sign-in is unavailable.", false] as const;

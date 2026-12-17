@@ -1,47 +1,27 @@
 import {
   agentPageSchema, agentSchema, type Agent, type AgentPage, type CreateAgent, type CurrentUser, type UpdateAgent,
 } from "@greatbot/shared";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { apiRequest } from "../../services/api.ts";
+import { usePagedList } from "../../services/usePagedList.ts";
 import { AgentForm } from "./AgentForm.tsx";
 import "./agents.css";
 
-type Props = { user: CurrentUser; recheck: () => void };
+type Props = {
+  user: CurrentUser;
+  recheck: () => void;
+  children?: (page: AgentPage, loading: boolean) => ReactNode;
+};
 const path = "/api/agents";
 
-export function AgentProfiles({ user, recheck }: Props) {
-  const [page, setPage] = useState<AgentPage>({ items: [], nextCursor: null });
-  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
+export function AgentProfiles({ user, recheck, children }: Props) {
+  const { page, setPage, loadState, loadNext } = usePagedList(path, agentPageSchema, recheck);
   const [editing, setEditing] = useState<Agent | "new" | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const submitting = useRef(false);
-
-  const load = useCallback(async (cursor: string | null, signal?: AbortSignal) => {
-    setLoadState("loading");
-    try {
-      const response = await apiRequest(cursor ? path + "?cursor=" + encodeURIComponent(cursor) : path, {
-        signal: signal && AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
-      });
-      if (signal?.aborted) return;
-      if (response.status === 401 || response.status === 403) return recheck();
-      if (!response.ok) throw new Error();
-      const next = agentPageSchema.parse(await response.json());
-      if (signal?.aborted) return;
-      setPage(previous => cursor ? { ...next, items: [...previous.items, ...next.items] } : next);
-      setLoadState("ready");
-    } catch {
-      if (!signal?.aborted) setLoadState("error");
-    }
-  }, [recheck]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void load(null, controller.signal);
-    return () => controller.abort();
-  }, [load]);
 
   function closeEditor() {
     setEditing(null);
@@ -96,8 +76,8 @@ export function AgentProfiles({ user, recheck }: Props) {
 
   const busy = saving || loadState === "loading";
   const locked = busy || editing !== null || confirmId !== null;
-  return (
-    <section className="agents" aria-labelledby="profiles">
+  const profiles = (
+    <section className="workspace-panel agents" aria-labelledby="profiles">
       <div className="agent-heading">
         <h2 id="profiles">Agent profiles</h2>
         {!editing && <button className="primary" disabled={locked || loadState === "error"}
@@ -144,9 +124,10 @@ export function AgentProfiles({ user, recheck }: Props) {
       </div>
       {loadState === "loading" && <p role="status">Loading agents…</p>}
       {loadState === "error" && <p role="alert">Couldn’t load profiles. <button disabled={locked}
-        onClick={() => void load(page.nextCursor)}>Retry</button></p>}
+        onClick={() => void loadNext()}>Retry</button></p>}
       {loadState === "ready" && page.nextCursor && <button disabled={locked}
-        onClick={() => void load(page.nextCursor)}>Load more agents</button>}
+        onClick={() => void loadNext()}>Load more agents</button>}
     </section>
   );
+  return <>{profiles}{children?.(page, loadState === "loading")}</>;
 }

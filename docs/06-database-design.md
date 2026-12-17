@@ -24,7 +24,7 @@ All application models have `_id` and timestamps. Use strict schemas and validat
 | users | githubId string, displayName string, lastLoginAt date | unique githubId |
 | sessions | Opaque session ID, pending OAuth state/verifier (10 minutes) or local user ID and CSRF token (24 hours), absolute expiry | TTL on `expires` created at database initialization |
 | agents | ownerId, name 1–60 chars, instructions 1–800 chars, enabled boolean, immutable server grant `["github.read"]` | ownerId + enabled, ownerId + createdAt descending + _id descending |
-| tasks | ownerId, agentId, title 1–100, repo, goal 1–400, schedule, version integer | ownerId + agentId, schedule.enabled + schedule.nextRunAt |
+| tasks | ownerId, agentId, title 1–100, repo, goal 1–400, schedule, version integer | ownerId + agentId, ownerId + createdAt descending + _id descending, schedule.enabled + schedule.nextRunAt |
 | runs | ownerId, taskId, agentId, key, trigger, scheduledFor, snapshot, status, attempt, dispatchAt?, dispatchGeneration, retryAt?, eventSeq, leaseUntil?, claimId?, startedAt?, finishedAt?, report?, error?, usage?, expiresAt | unique ownerId + key, ownerId + createdAt descending, status + leaseUntil, status + dispatchAt, status + retryAt, TTL expiresAt |
 | events | ownerId, runId, seq integer, stage, ordinal, level, safe message, attempt, expiresAt | ownerId + runId + seq, unique runId + seq, unique runId + attempt + stage + ordinal, TTL expiresAt |
 | messages | ownerId, agentId, role user/assistant, text, runId?, requestKey, expiresAt | ownerId + agentId + createdAt, unique ownerId + agentId + requestKey + role, TTL expiresAt |
@@ -34,6 +34,8 @@ All application models have `_id` and timestamps. Use strict schemas and validat
 Maintain a small operational heartbeat document with last successful dispatcher time, last scan count and last error code. Keep it free of user content. Create indexes before enabling triggers. Test index definitions in a disposable database. Unique indexes enforce constraints even under concurrent writers. [MongoDB unique indexes](https://www.mongodb.com/docs/manual/core/index-unique/) and [TTL behavior](https://www.mongodb.com/docs/manual/core/index-ttl/) describe the guarantees. Keep this single `operations` document keyed by `dispatcher` and update it at the end of every scan. Use stage ordinals of zero for one-off events. Increment the ordinal only when a stage intentionally emits more than one distinct event per attempt.
 
 ## Example task
+
+F08 creates each task at version 1 with `schedule.enabled=false` and `schedule.nextRunAt=null`. The owner and agent stay fixed. Each edit matches the owner, task ID, agent ID and expected version in a single update that increments the version. The enabled-agent check is a separate read on standalone MongoDB. A concurrent disable can follow that check, so future execution must recheck eligibility.
 
 ```json
 {

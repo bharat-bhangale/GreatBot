@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { apiErrorSchema } from "@greatbot/shared";
+import { apiErrorSchema, taskPageSchema } from "@greatbot/shared";
 import { Router } from "express";
 import { Types } from "mongoose";
 import request from "supertest";
@@ -7,7 +7,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { createApp } from "../src/app.ts";
 import { loadConfig, type AuthConfig } from "../src/config/env.ts";
 import { connectDatabase, disconnectDatabase, type Database } from "../src/lib/database.ts";
-import { ownedResource, ownedScope, requireOwned } from "../src/lib/ownership.ts";
+import { ownedResource, requireOwned } from "../src/lib/ownership.ts";
 import { workspaceContext } from "../src/middleware/workspace.ts";
 import { github, origin, signIn } from "./workspace-client.ts";
 import { startIsolatedServer } from "./isolated-mongo.ts";
@@ -27,10 +27,6 @@ let path: string;
 // Only these tests register the fixture routes. Both read and write use the same scoped query.
 function fixtureRoutes() {
   const router = Router();
-  router.get("/tasks", async (_req, res) => {
-    const tasks = await db.Task.find(ownedScope(workspaceContext(res))).select("_id");
-    res.json(tasks.map(task => task.id));
-  });
   router.all("/tasks/:taskId/runs/:runId", async (req, res) => {
     if (req.method === "OPTIONS") return res.sendStatus(204);
     const context = workspaceContext(res);
@@ -91,8 +87,10 @@ it("isolates lists and hides inaccessible and mismatched parent records", async 
   expect(alice.user.id).not.toBe(bob.user.id);
   expect(alice.user.csrfToken).not.toBe(bob.user.csrfToken);
   const list = await alice.client.get("/api/tasks").expect(200);
-  expect(list.body).toEqual(expect.arrayContaining([taskId, otherTaskId]));
-  await bob.client.get("/api/tasks").query({ ownerId: alice.user.id }).expect(200, []);
+  const ids = taskPageSchema.parse(list.body).items.map(task => task.id);
+  expect(ids).toEqual(expect.arrayContaining([taskId, otherTaskId]));
+  await bob.client.get("/api/tasks").expect(200, { items: [], nextCursor: null });
+  await bob.client.get("/api/tasks").query({ ownerId: alice.user.id }).expect(400);
   const foreign = await bob.client.get(path).query({ ownerId: alice.user.id }).expect(404);
   const missing = await alice.client.get(path.replace(runId, new Types.ObjectId().toHexString())).expect(404);
   const mismatch = await alice.client.get(path.replace(taskId, otherTaskId)).expect(404);

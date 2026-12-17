@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Account } from "./Account.tsx";
 import { AgentProfiles } from "./features/agents/AgentProfiles.tsx";
+import { Tasks } from "./features/tasks/Tasks.tsx";
 import { apiRequest } from "./services/api.ts";
 import "./styles.css";
 
@@ -56,7 +57,11 @@ function Workspace() {
       <main>
         <h1>Workspace</h1>
         <Account>
-          {(user, recheck) => <AgentProfiles key={user.id} user={user} recheck={recheck} />}
+          {(user, recheck) => (
+            <AgentProfiles key={user.id} user={user} recheck={recheck}>
+              {(agents, loading) => <Tasks user={user} recheck={recheck} agents={agents} loadingAgents={loading} />}
+            </AgentProfiles>
+          )}
         </Account>
         <section aria-labelledby="runs">
           <h2 id="runs">Recent runs</h2>
