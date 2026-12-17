@@ -8,7 +8,8 @@
     "dev": "concurrently --kill-others --names api,web \"npm run dev -w @greatbot/api\" \"npm run dev -w @greatbot/web\"",
     "typecheck": "npm run typecheck --workspaces",
     "lint": "eslint apps packages --max-warnings 0",
-    "test": "vitest run",
+    "test": "vitest run --exclude \"**/*.integration.test.ts\"",
+    "test:integration": "vitest run apps/api/tests/database.integration.test.ts",
     "build": "npm run build -w @greatbot/shared -w @greatbot/api -w @greatbot/web"
   },
   "devDependencies": {

@@ -37,6 +37,20 @@ it("requires an explicit HTTPS origin in production", () => {
   expect(loadConfig({ ...env, APP_ORIGIN: "https://greatbot.example" }).PORT).toBe(3000);
 });
 
+it.each(["mongodb://127.0.0.1:27017/greatbot_dev", "mongodb+srv://cluster.example/greatbot?retryWrites=true"])(
+  "accepts a named MongoDB database at %s",
+  MONGODB_URI => {
+    expect(loadConfig({ MONGODB_URI }).MONGODB_URI).toBe(MONGODB_URI);
+  },
+);
+
+it.each(["", "https://example.org/db", "mongodb://localhost:27017/", "mongodb+srv://cluster.example"])(
+  "rejects invalid or unnamed MongoDB configuration %j",
+  MONGODB_URI => {
+    expect(() => loadConfig({ MONGODB_URI })).toThrow("MONGODB_URI");
+  },
+);
+
 it.each(["", "0", "65536", "3e3", "-1", "1.5", "3000junk"])("rejects PORT %j", PORT => {
   expect(() => loadConfig({ PORT })).toThrow("PORT");
 });

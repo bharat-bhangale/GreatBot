@@ -1,0 +1,39 @@
+import { Schema } from "mongoose";
+
+export const runSchema = new Schema({
+  ownerId: { type: Schema.Types.ObjectId, ref: "User", required: true, immutable: true },
+  taskId: { type: Schema.Types.ObjectId, ref: "Task", required: true, immutable: true },
+  agentId: { type: Schema.Types.ObjectId, ref: "Agent", required: true, immutable: true },
+  key: { type: String, required: true, immutable: true },
+  trigger: { type: String, enum: ["manual", "daily"], required: true },
+  scheduledFor: { type: Date, required: true },
+  snapshot: {
+    taskVersion: { type: Number, required: true, min: 1 },
+    repo: { type: String, required: true },
+    goal: { type: String, required: true, maxlength: 400 },
+    instructions: { type: String, required: true, maxlength: 800 },
+  },
+  status: {
+    type: String,
+    enum: ["queued", "running", "retry_wait", "succeeded", "partial", "failed", "cancelled"],
+    required: true,
+    default: "queued",
+  },
+  attempt: { type: Number, default: 0, min: 0 },
+  dispatchGeneration: { type: Number, default: 0, min: 0 },
+  eventSeq: { type: Number, default: 0, min: 0 },
+  dispatchAt: Date,
+  retryAt: Date,
+  leaseUntil: Date,
+  claimId: String,
+  startedAt: Date,
+  finishedAt: Date,
+  expiresAt: { type: Date, required: true, default: () => new Date(Date.now() + 30 * 86_400_000) },
+}, { timestamps: true, strict: "throw", versionKey: false });
+
+runSchema.index({ ownerId: 1, key: 1 }, { unique: true });
+runSchema.index({ ownerId: 1, createdAt: -1 });
+runSchema.index({ status: 1, leaseUntil: 1 });
+runSchema.index({ status: 1, dispatchAt: 1 });
+runSchema.index({ status: 1, retryAt: 1 });
+runSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });

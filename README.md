@@ -4,7 +4,7 @@
 
 An implementation handbook for a TypeScript MERN portfolio project. The first milestone is a public, read-only example and an invite-only workspace where a real agent can run now or daily, save its sources, and explain what happened.
 
-> **Status · F01–F02 verified locally, 17 December 2026.** The React shell checks the Express process through Vite. The digest workflow and cloud deployment below are planned.
+> **Status · F01–F03 verified locally, 17 December 2026.** The React shell checks the Express process through Vite. The API can initialize MongoDB and its task, run and event indexes. The digest workflow and cloud deployment below are planned.
 
 ## Run the local shell
 
@@ -25,12 +25,25 @@ For local overrides, copy [.env.example](.env.example) to `.env.local` in the re
 |---|---|
 | `APP_ORIGIN` | Defaults to `http://localhost:5173` locally. Use an HTTP(S) origin without credentials, path, query or fragment. Production requires an explicit HTTPS origin. |
 | `PORT` | Defaults to 3000. Choose an integer from 1 to 65535. Keep 5173 free for Vite. For example, set `$env:PORT = "3001"` before starting. The proxy follows the override. |
+| `MONGODB_URI` | Optional for the shell. Use a dedicated named database on Atlas Free or local MongoDB Community, for example `mongodb://127.0.0.1:27017/greatbot_dev`. |
 | `AI_ENABLED` | Defaults to `false`. Setting `true` requires a nonblank `GOOGLE_API_KEY`. |
 | `SCHEDULES_ENABLED` | Defaults to `false`. Setting `true` requires nonblank `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY`. |
 
 Only lowercase `true` and `false` are accepted. Leave both flags off for F02. The checks validate configuration without contacting or activating any provider.
 
 Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` from the root. The production API export does not start a listener.
+
+### Database setup and isolated tests
+
+Keep `MONGODB_URI` unset for the database-free shell. If configured, the local API connects and creates missing [task, run and event indexes](docs/06-database-design.md) before listening. Use a database you control. An unreachable server or conflicting index stops startup. Check the database name, existing data and access settings without posting your URI. Health remains a process-only check.
+
+Run `npm run test:integration` separately from the fast suite. The test harness starts a real, temporary MongoDB process bound to loopback with its own storage and a fresh database ending in `_test`. It never reads an application URI for its connection or clears a shared database. It can download a MongoDB binary on first use. To use an existing installation instead, set the executable path for this PowerShell session, adjusting the version as needed.
+
+```powershell
+$env:MONGOMS_SYSTEM_BINARY = "C:\Program Files\MongoDB\Server\9.0\bin\mongod.exe"
+$env:MONGOMS_VERSION = "9.0.4"
+npm.cmd run test:integration
+```
 
 ## Start here
 

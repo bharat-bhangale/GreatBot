@@ -15,6 +15,8 @@ erDiagram
 
 ## Collections
 
+F03 implements the task, run and event foundations. Call `await connectDatabase(uri)` from [the database module](../apps/api/src/lib/database.ts) before starting database-dependent work. It returns `{ connection, Task, Run, Event }` once MongoDB has created missing indexes. It never drops indexes to resolve conflicts. Await `disconnectDatabase()` on shutdown. The table also describes planned fields and collections, including run reports and usage.
+
 All application models have `_id` and timestamps. Use strict schemas and validate update operations. A question mark denotes an optional field.
 
 | Collection | Domain fields | Indexes |
@@ -24,7 +26,7 @@ All application models have `_id` and timestamps. Use strict schemas and validat
 | agents | ownerId, name 1–60 chars, instructions 1–800 chars, enabled boolean, tools array restricted to `github.read` | ownerId + enabled |
 | tasks | ownerId, agentId, title 1–100, repo, goal 1–400, schedule, version integer | ownerId + agentId, schedule.enabled + schedule.nextRunAt |
 | runs | ownerId, taskId, agentId, key, trigger, scheduledFor, snapshot, status, attempt, dispatchAt?, dispatchGeneration, retryAt?, eventSeq, leaseUntil?, claimId?, startedAt?, finishedAt?, report?, error?, usage?, expiresAt | unique ownerId + key, ownerId + createdAt descending, status + leaseUntil, status + dispatchAt, status + retryAt, TTL expiresAt |
-| events | ownerId, runId, seq integer, stage, ordinal, level, safe message, attempt, expiresAt | unique runId + seq, TTL expiresAt |
+| events | ownerId, runId, seq integer, stage, ordinal, level, safe message, attempt, expiresAt | ownerId + runId + seq, unique runId + seq, unique runId + attempt + stage + ordinal, TTL expiresAt |
 | messages | ownerId, agentId, role user/assistant, text, runId?, requestKey, expiresAt | ownerId + agentId + createdAt, unique ownerId + agentId + requestKey + role, TTL expiresAt |
 | memories | ownerId, agentId, text 1–200 chars | ownerId + agentId + createdAt |
 | usageBuckets | scope key, windowStart, count, recentCallTimes? date array, expiresAt | unique scope + windowStart, TTL expiresAt |

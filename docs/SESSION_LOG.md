@@ -60,6 +60,17 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - External headless Chrome smoke checks at 360 and 1280 px preserved the empty state without overflow or exceptions. A delayed simulated 503 displayed the unavailable state. Retry reached the real API. No dedicated integration or E2E npm scripts exist yet. No provider, database or cloud readiness was tested.
 - F02 complete. GB-01 stays open for F24. F03 database work is outside this change.
 
+<a id="f03"></a>
+
+### 17 December 2026 · 08:49 IST · F03 / GB-02 · Database connection and indexes verified locally
+
+- Started from clean branch `Database-connection-and-indexes` at `ffe6a8a`. Confirmed F02 and 33/33 baseline tests. Used Node 24.24.0 and npm 11.21.3.
+- Added optional server-only `MONGODB_URI` validation and a shared Mongoose connection promise with a five-second server selection timeout and a pool limit of five. When configured, the API waits for all 12 application indexes before listening. The shell still works without MongoDB. Failed initialization releases the connection and permits retry.
+- Root `npm.cmd ci --no-fund --prefer-offline` with `UV_THREADPOOL_SIZE=1` added 283 packages, audited 287 and reported zero vulnerabilities. The lockfile stayed unchanged. Typecheck, lint and build passed. `npm.cmd test` passed 39/39 and `npm.cmd run test:integration` passed 6/6.
+- Used MongoDB Community 9.0.4 through `mongodb-memory-server-core` on loopback, with fresh temporary storage and generated names ending in `_test`. Verified the name guard, shared promise and pool, shutdown, recovery after connection and index failures, and index definitions including TTL. A task, run and event survived reconnect. MongoDB rejected duplicate owner/run keys and event duplicates with code 11000. Another owner could reuse the key. A conflicting index build preserved both existing records.
+- With a separate disposable database, `npm.cmd run dev` initialized 2 task, 6 run and 4 event indexes besides `_id`. Direct and proxied health returned HTTP 200 and only `{"ok":true}`. Stopped both servers and the temporary database and confirmed their ports were free. An unavailable MongoDB endpoint caused exit 1 before listening without printing a synthetic credential.
+- No shared database was cleaned. Atlas connectivity and eventual TTL deletion were not tested. No `test:e2e` script exists. GB-02 remains open for F04 shared API validation, which was not started.
+
 ---
 
 [Guide index](../README.md)

@@ -7,6 +7,9 @@ const origin = z.string().refine(value =>
 
 const schema = z.object({
   APP_ORIGIN: origin,
+  MONGODB_URI: z.string().trim()
+    .regex(/^mongodb(?:\+srv)?:\/\/[^/?#\s]+\/[^/?#\s]+(?:\?[^#\s]*)?$/)
+    .optional(),
   PORT: z.string().regex(/^\d+$/).default("3000").transform(Number)
     .pipe(z.number().int().min(1).max(65535)),
   AI_ENABLED: flag,

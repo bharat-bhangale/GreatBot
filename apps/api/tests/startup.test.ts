@@ -10,7 +10,7 @@ const listener = fileURLToPath(new URL("../src/dev.ts", import.meta.url));
 
 function startWith(env: NodeJS.ProcessEnv) {
   return promisify(execFile)(process.execPath, [listener], {
-    env: { ...process.env, ...env },
+    env: { ...process.env, MONGODB_URI: undefined, ...env },
     timeout: 4000,
   });
 }
