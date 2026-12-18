@@ -5,6 +5,7 @@ import type { Database } from "../../lib/database.ts";
 import { recordStage } from "./activity.ts";
 import { digest, type DigestInputs } from "../ai/digest.ts";
 import { SourceError } from "../ai/policy.ts";
+import { retryWindow } from "./retry.ts";
 
 type Claim = ReturnType<Database["Run"]["hydrate"]>;
 export type Runner = (run: Claim, signal: AbortSignal) => Promise<string>;
@@ -28,30 +29,36 @@ async function eligible(db: Database, config: Config, run: Claim) {
 export async function executeAttempt(db: Database, config: Config, id: string, runner: Runner = fixture, inputs?: DigestInputs) {
   const now = new Date();
   const claimId = randomUUID();
+  const prior = await db.Run.findOne({ _id: objectIdSchema.parse(id), status: "queued" }).select("startedAt attempt");
+  if (!prior) return { status: "ignored" };
+  const startedAt = prior.startedAt ?? now;
+  const deadlineAt = startedAt.getTime() + retryWindow;
+  if (now.getTime() >= deadlineAt || prior.attempt >= 3) return { status: "ignored" };
   const run = await db.Run.findOneAndUpdate({
-    _id: objectIdSchema.parse(id), status: "queued", expiresAt: { $gt: now }, attempt: { $lt: 3 },
+    _id: prior._id, status: "queued", expiresAt: { $gt: now }, attempt: prior.attempt,
   }, {
     $inc: { attempt: 1 },
-    $set: { status: "running", stage: "claimed", claimId, startedAt: now, leaseUntil: new Date(now.getTime() + 120_000) },
+    $set: { status: "running", stage: "claimed", claimId, startedAt, leaseUntil: new Date(now.getTime() + 120_000) },
+    $unset: { errorCode: 1 },
   }, { returnDocument: "after" });
   if (!run) return { status: "ignored" };
   const { attempt } = run;
   await recordStage(db, id, attempt, "claimed", claimId);
 
-  async function finish(status: "succeeded" | "partial" | "failed" | "cancelled", fields: object = {}) {
+  async function finish(status: "succeeded" | "partial" | "failed" | "cancelled" | "retry_wait", fields: object = {}) {
     const finishedAt = new Date();
     const result = await db.Run.updateOne({
       _id: id, claimId, attempt, status: "running", leaseUntil: { $gt: finishedAt },
       expiresAt: { $gt: finishedAt },
     }, {
-      $set: { status, finishedAt, ...fields }, $unset: { claimId: 1, leaseUntil: 1 },
+      $set: { status, ...(status !== "retry_wait" && { finishedAt }), ...fields }, $unset: { claimId: 1, leaseUntil: 1 },
     }, { runValidators: true });
     if (!result.modifiedCount) return { status: "stale" };
     await recordStage(db, id, attempt, status === "succeeded" ? "completed" : status);
     return { status };
   }
 
-  const signal = AbortSignal.timeout(90_000);
+  const signal = AbortSignal.timeout(Math.max(0, Math.min(90_000, deadlineAt - Date.now())));
   try {
     if (!await eligible(db, config, run)) return finish("cancelled");
     const deadline = new Promise<never>((_, reject) => {
@@ -70,7 +77,15 @@ export async function executeAttempt(db: Database, config: Config, id: string, r
     signal.throwIfAborted();
     return finish(result.report.mode === "source_list" ? "partial" : "succeeded", result);
   } catch (error) {
-    if (error instanceof SourceError) return finish("failed", { errorCode: error.code });
+    if (error instanceof SourceError) {
+      if (!await eligible(db, config, run)) return finish("cancelled");
+      if (["GITHUB_LIMIT", "GITHUB_UNAVAILABLE"].includes(error.code) && attempt < 3) {
+        const retryAt = new Date(Math.max(Date.now() + attempt * 300_000, error.retryAt?.getTime() ?? 0));
+        if (retryAt.getTime() < deadlineAt) return finish("retry_wait", { errorCode: error.code, retryAt });
+        return finish("failed", { errorCode: "DEADLINE" });
+      }
+      return finish("failed", { errorCode: error.code });
+    }
     return finish("failed", { errorCode: signal.aborted ? "DEADLINE" : "EXECUTION_FAILED" });
   }
 }

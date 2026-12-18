@@ -6,6 +6,7 @@ import type { Config } from "../../config/env.ts";
 import { connectDatabase } from "../../lib/database.ts";
 import { executeAttempt } from "./execute.ts";
 import { dispatchDue } from "./dispatch.ts";
+import { dispatchRetries } from "./retry.ts";
 import { inngestPublisher } from "./publisher.ts";
 
 const payload = z.strictObject({ runId: objectIdSchema });
@@ -30,9 +31,12 @@ export function signedWorker(config: Config) {
   const dispatch = client.createFunction({
     id: "dispatch", triggers: { cron: "*/5 * * * *" }, retries: 1, concurrency: { limit: 1 },
   }, async ({ step }) => step.run("scan", async () => {
-    if (!config.SCHEDULES_ENABLED || !config.INNGEST_EVENT_KEY) return 0;
+    if (!config.INNGEST_EVENT_KEY) return 0;
     try {
-      return await dispatchDue(await connectDatabase(auth.MONGODB_URI), config, inngestPublisher(config.INNGEST_EVENT_KEY));
+      const db = await connectDatabase(auth.MONGODB_URI);
+      const publish = inngestPublisher(config.INNGEST_EVENT_KEY);
+      await dispatchRetries(db, publish);
+      return await dispatchDue(db, config, publish);
     } catch {
       throw new Error("Dispatch storage unavailable");
     }

@@ -236,6 +236,13 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - From `afaed71`, registered one five-minute cron function and added a guarded daily upsert and schedule advance. Simulated a crash after insert, overlapping scans, three missed days, disabled scheduling and a pause before execution. Verified one publish with a local spy and independent manual execution.
 - Typecheck, lint, 154 fast tests, 71 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F21.
 
+<a id="f21"></a>
+
+### 18 December 2026 · F21 / GB-08 · Bounded retries verified locally
+
+- From `1127e55`, added retry deadlines, status reasons and guarded redispatch. Advanced a fake clock through fetch failure, a 429 with a longer reset and success. Verified no fourth claim, no repeat AI calls, permanent denial and terminal expiry.
+- Typecheck, lint, 154 fast tests, 73 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F22.
+
 ---
 
 [Guide index](../README.md)

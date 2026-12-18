@@ -5,10 +5,13 @@ export class SourceError extends Error {
   readonly code: string;
   readonly retryAt?: Date;
   constructor(evidence: Evidence) {
-    const failure = evidence.releases.failure === "GITHUB_LIMIT" ? evidence.releases : evidence.issues;
+    const pages = [evidence.releases, evidence.issues];
+    const failure = pages.find(page => page.failure === "GITHUB_DENIED" || page.failure === "INVALID_RESPONSE")
+      ?? pages.find(page => page.failure === "GITHUB_LIMIT") ?? evidence.issues;
     super("No usable GitHub endpoint");
     this.code = failure.failure ?? "GITHUB_UNAVAILABLE";
-    this.retryAt = failure.retryAt;
+    const reset = Math.max(...pages.map(page => page.retryAt?.getTime() ?? 0));
+    if (reset) this.retryAt = new Date(reset);
   }
 }
 

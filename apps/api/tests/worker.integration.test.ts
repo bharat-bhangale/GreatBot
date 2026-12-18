@@ -6,6 +6,7 @@ import { loadConfig, type Config } from "../src/config/env.ts";
 import { connectDatabase, disconnectDatabase, type Database } from "../src/lib/database.ts";
 import { executeAttempt } from "../src/modules/runs/execute.ts";
 import { dispatchDue } from "../src/modules/runs/dispatch.ts";
+import { dispatchRetries } from "../src/modules/runs/retry.ts";
 import { buildReport } from "../src/modules/ai/digest.ts";
 import type { Invoke } from "../src/modules/ai/model.ts";
 import { startIsolatedServer } from "./isolated-mongo.ts";
@@ -119,7 +120,7 @@ it.each([
   ["quota", "partial", "source_list", 1, "QUOTA"],
   ["outage", "succeeded", "fixture", 2, undefined],
   ["both models fail", "partial", "source_list", 2, "MODEL_UNAVAILABLE"],
-  ["total", "failed", undefined, 0, undefined],
+  ["total", "retry_wait", undefined, 0, undefined],
 ] as const)("handles %s with bounded model calls and safe output", async (scenario, status, mode, calls, reason) => {
   const run = await fixture();
   await run.updateOne({ "snapshot.goal": "List changes.", "snapshot.instructions": "Use short bullets. Separate releases and issues." });
@@ -142,12 +143,70 @@ it.each([
   });
   expect(await executeAttempt(db, settings, run.id, undefined, { request, invoke })).toEqual({ status });
   expect(invoke).toHaveBeenCalledTimes(calls);
+  expect(await executeAttempt(db, settings, run.id, undefined, { request, invoke })).toEqual({ status: "ignored" });
+  expect(invoke).toHaveBeenCalledTimes(calls);
   const saved = await db.Run.findById(run.id).orFail();
   expect(saved.report?.mode).toBe(mode);
   expect(saved.report?.reason).toBe(reason);
   if (scenario === "missing") expect(saved.report?.missing).toBe("releases");
   if (scenario === "total") expect(saved.errorCode).toBe("GITHUB_UNAVAILABLE");
   expect(JSON.stringify(saved.report ?? saved.errorCode)).not.toMatch(/private|fixture-only|script/i);
+});
+
+it("honors network backoff and provider resets without changing the original window", async () => {
+  const run = await fixture();
+  const start = Date.now();
+  const settings = { ...config, DIGEST_MODE: "github" as const };
+  let status = 0;
+  const request = vi.fn<typeof fetch>(async () => {
+    if (!status) throw new TypeError("offline");
+    return Response.json([], { status, headers: status === 429 ? { "retry-after": "720" } : {} });
+  });
+  const execute = () => executeAttempt(db, settings, run.id, undefined, { request });
+  const send = vi.fn(async () => {});
+  const at = (minutes: number) => vi.setSystemTime(start + minutes * 60_000);
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    at(0);
+    expect(await execute()).toEqual({ status: "retry_wait" });
+    at(4);
+    await dispatchRetries(db, send);
+    expect(await execute()).toEqual({ status: "ignored" });
+    at(5);
+    await dispatchRetries(db, send);
+    status = 429;
+    expect(await execute()).toEqual({ status: "retry_wait" });
+    at(15);
+    await dispatchRetries(db, send);
+    expect(await execute()).toEqual({ status: "ignored" });
+    at(17);
+    await dispatchRetries(db, send);
+    status = 200;
+    expect(await execute()).toEqual({ status: "succeeded" });
+    expect(await execute()).toEqual({ status: "ignored" });
+    expect(await db.Run.findById(run.id)).toMatchObject({
+      startedAt: new Date(start), scheduledFor: run.scheduledFor, attempt: 3, dispatchGeneration: 2,
+    });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("stops on permanent denial and finalizes expired or exhausted retries without another delivery", async () => {
+  const run = await fixture();
+  const request = async () => new Response(null, { status: 403 });
+  expect(await executeAttempt(db, { ...config, DIGEST_MODE: "github" }, run.id, undefined, { request }))
+    .toEqual({ status: "failed" });
+  expect((await db.Run.findById(run.id))?.errorCode).toBe("GITHUB_DENIED");
+  for (const attempt of [1, 3]) {
+    const waiting = await fixture();
+    await waiting.updateOne({ status: "retry_wait", attempt, startedAt: new Date(Date.now() - 1_800_000),
+      retryAt: new Date(Date.now() + 60_000) });
+    await dispatchRetries(db, vi.fn());
+    expect(await db.Run.findById(waiting.id)).toMatchObject({
+      status: "failed", attempt, errorCode: attempt === 3 ? "ATTEMPTS_EXHAUSTED" : "DEADLINE",
+    });
+  }
 });
 
 it("grounds an injected digest in canonical GitHub links, dedupes and preserves the fixture label", async () => {

@@ -93,6 +93,8 @@ sequenceDiagram
 
 ## Retry ownership and execution limits
 
+The [retry scan](../apps/api/src/modules/runs/retry.ts) runs on the same five-minute trigger when an event key is configured. Manual retries remain independent of the daily scheduling switch. Each due retry returns to `queued` with a new delivery generation and the original first start and source window. Clients can inspect `retryAt` and `errorCode` in the run detail. Permanent source denials take precedence over transient errors when both endpoints fail.
+
 The run record owns the retry count. The executor disables SDK function retries and model SDK retries to avoid multiplying calls. Inngest delivers the event and checkpoints the attempt. MongoDB stores application-visible progress and retry deadlines. The scanner dispatches due retries. The dispatcher itself can repeat its idempotent scan once.
 
 - Claim with one conditional `findOneAndUpdate` on the run ID, eligible state, retry time and attempt count. Set `claimId` to a fresh UUID, `leaseUntil` to now plus 120 seconds, increment attempt, and record the first startedAt. A second delivery that loses the claim exits successfully. On reclaim, preserve startedAt and use the original deadline. An expired lease on the last claim must be finalized by the scanner instead of reclaimed.

@@ -107,7 +107,8 @@ export async function readGitHub(
         const limited = response.status === 429 || (response.status === 403 &&
           (response.headers.has("retry-after") || response.headers.get("x-ratelimit-remaining") === "0"));
         if (limited) return unavailable("GITHUB_LIMIT", retryTime(response.headers));
-        return unavailable(response.status >= 500 ? "GITHUB_UNAVAILABLE" : "GITHUB_DENIED");
+        return response.status >= 500 ? unavailable("GITHUB_UNAVAILABLE",
+          response.headers.has("retry-after") ? retryTime(response.headers) : undefined) : unavailable("GITHUB_DENIED");
       }
       const rows = await readArray(response, deadline);
       const items: Source[] = [];

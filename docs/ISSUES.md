@@ -45,7 +45,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | [F18 · Report-aware AI chat](../ZERO_COST_BUILD_GUIDE.md#f18) | GB-10 | Verified | [18 Dec 2026 · deduplicated exchanges, safe citations and seven-day expiry](SESSION_LOG.md#f18) |
 | [F19 · Daily schedule editor](../ZERO_COST_BUILD_GUIDE.md#f19) | GB-08 | Verified | [18 Dec 2026 · calendar timing, capacity and resume](SESSION_LOG.md#f19) |
 | [F20 · Cloud due-task dispatcher](../ZERO_COST_BUILD_GUIDE.md#f20) | GB-08 | Verified | [18 Dec 2026 · crash recovery and overlapping scans](SESSION_LOG.md#f20) |
-| [F21 · Bounded retries](../ZERO_COST_BUILD_GUIDE.md#f21) | GB-08 | Open | — |
+| [F21 · Bounded retries](../ZERO_COST_BUILD_GUIDE.md#f21) | GB-08 | Verified | [18 Dec 2026 · backoff, provider reset and exhaustion](SESSION_LOG.md#f21) |
 | [F22 · Lost event and stalled worker recovery](../ZERO_COST_BUILD_GUIDE.md#f22) | GB-08 | Open | — |
 | [F23 · Scheduler health indicator](../ZERO_COST_BUILD_GUIDE.md#f23) | GB-09 | Open | — |
 | [F24 · Public interactive sample](../ZERO_COST_BUILD_GUIDE.md#f24) | GB-01 | Open | — |
