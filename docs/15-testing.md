@@ -6,6 +6,12 @@ Run `npm test` and `npm run test:integration` twice from the root on Node 24. Th
 
 The [enqueue tests](../apps/api/tests/enqueue.integration.test.ts) cover the boundary between accepting a request and claiming work after a tool grant changes. The [worker tests](../apps/api/tests/worker.integration.test.ts) cover overlapping delivery, retry deadlines and failed sends. [Schedule cases](../apps/api/tests/schedule.test.ts) include a half-hour DST change and an India year boundary.
 
+## Browser workflow
+
+Run `npm run test:e2e` from the root. It builds the frontend and launches Playwright against a loopback Express server and disposable indexed MongoDB. Use installed Chrome or install the matching Chromium browser with `npm exec -- playwright install chromium`. Do not load deployment secrets. The [test factory](../apps/api/tests/browser.e2e.ts) refuses production mode and is excluded from the API build.
+
+The suite intercepts only the OAuth consent redirect. It uses the real callback and sessions, injected identity and model providers, stubbed public GitHub data and a recorded queue event. The test invokes the worker after closing the page. It verifies the persisted normal and degraded reports after reopening. Live OAuth, external delivery and cloud uptime require separate checks. On failure, only fixed step names are written to ignored `test-results/browser-steps.json`. Raw Playwright traces, cookies and callback URLs are excluded.
+
 ## Test layers
 
 | Layer | Tool and isolation | Evidence |

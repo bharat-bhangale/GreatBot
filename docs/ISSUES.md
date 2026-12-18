@@ -56,7 +56,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | [F29 · Responsive and accessible UI](../ZERO_COST_BUILD_GUIDE.md#f29) | GB-09 | Verified | [18 Dec 2026 · responsive navigation, keyboard and focus](SESSION_LOG.md#f29) |
 | [F30 · Security and privacy review](../ZERO_COST_BUILD_GUIDE.md#f30) | GB-11 | Verified | [18 Dec 2026 · chat revocation and early response protections](SESSION_LOG.md#f30) |
 | [F31 · Deterministic workflow tests](../ZERO_COST_BUILD_GUIDE.md#f31) | GB-12 | Verified | [18 Dec 2026 · two reproducible runs with indexed MongoDB](SESSION_LOG.md#f31) |
-| [F32 · End-to-end browser verification](../ZERO_COST_BUILD_GUIDE.md#f32) | GB-12 | Open | — |
+| [F32 · End-to-end browser verification](../ZERO_COST_BUILD_GUIDE.md#f32) | GB-12 | Verified | [18 Dec 2026 · Playwright against local Express and MongoDB](SESSION_LOG.md#f32) |
 | [F33 · Performance and free-tier usage checks](../ZERO_COST_BUILD_GUIDE.md#f33) | GB-12 | Open | — |
 | [F34 · Automated quality checks](../ZERO_COST_BUILD_GUIDE.md#f34) | GB-12 | Open | — |
 | [F35 · Single-origin cloud deployment](../ZERO_COST_BUILD_GUIDE.md#f35) | GB-07 | Open | — |

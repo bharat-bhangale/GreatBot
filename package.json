@@ -15,6 +15,7 @@
     "lint": "eslint apps packages --max-warnings 0",
     "test": "vitest run --exclude \"**/*.integration.test.ts\"",
     "test:integration": "vitest run .integration.test.ts",
+    "test:e2e": "npm run build -w @greatbot/web && node --conditions=development apps/api/tests/browser.e2e.ts",
     "build": "npm run build -w @greatbot/shared -w @greatbot/api -w @greatbot/web"
   },
   "devDependencies": {

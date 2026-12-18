@@ -313,6 +313,13 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - From `a02d04b`, extended scheduling edge cases and tested revoking a tool after recorded acceptance, duplicate delivery, exact activity order, foreign denial and safe invalid UUID errors. Both runs returned 166 fast and 82 integration tests with zero failures or skips. No live provider tests ran.
 - Typecheck, lint, 166 fast tests, 82 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F32.
 
+<a id="f32"></a>
+
+### 18 December 2026 · F32 / GB-12 · End-to-end browser verification verified locally
+
+- From `c6114fb`, npm run test:e2e passed a mobile sample and authenticated workflow including page closure, two persisted reports, degraded AI, schedule edit/pause, chat, memory removal and logout. Confirmed the production-mode fixture refusal and absence of browser factory markers in the API build. No real OAuth, model or cloud delivery was attempted.
+- Typecheck, lint, 166 fast tests, 82 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F33.
+
 ---
 
 [Guide index](../README.md)
