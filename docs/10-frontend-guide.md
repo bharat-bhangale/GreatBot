@@ -46,7 +46,7 @@ Read new events with `after=<lastSeq>` while visible. Merge by sequence number, 
 - Show status text and an icon alongside color. Use a polite live region for state changes, not every poll. Keep keyboard focus visible and restore it after dialogs.
 - Format dates using `Intl.DateTimeFormat` and label the schedule timezone. Show scheduled, actual start, duration and attempt number separately.
 - Render model text as escaped text with application-built headings, bullets and safe GitHub links. Avoid raw HTML and untrusted images. Provide an ordinary copy button for Markdown.
-- Use an in-app notification list derived from recent terminal runs. Track the last seen run per signed-in user locally. Missing local state may repeat a badge but must never hide the history.
+- The visible dashboard checks recent runs every 30 seconds and on return. Notifications cover terminal results among the newest 20 runs. Keep up to 100 acknowledged run IDs per user in local storage so late completions remain visible. If storage is blocked, acknowledgments are temporary. Marking a result seen leaves history intact.
 - Test at 360 px and 1280 px widths, keyboard-only navigation and a slow connection. Keep a working manual refresh button.
 
 See [TanStack Query options](https://tanstack.com/query/latest/docs/framework/react/reference/useQuery) and [Tailwind with Vite](https://tailwindcss.com/docs/installation/using-vite).

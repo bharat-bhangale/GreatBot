@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
-import { apiRequest } from "./api.ts";
+import { useCallback, useContext, useEffect, useState } from "react";
+import { apiRequest, WorkspaceSession } from "./api.ts";
 
 type Page<T> = { items: T[]; nextCursor: string | null };
 
 export function usePagedList<T>(
   path: string, schema: { parse(value: unknown): Page<T> }, recheck: () => void, refreshKey = "",
 ) {
+  const session = useContext(WorkspaceSession);
   const [page, setPage] = useState<Page<T>>({ items: [], nextCursor: null });
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
 
@@ -13,7 +14,7 @@ export function usePagedList<T>(
     setLoadState("loading");
     try {
       const response = await apiRequest(cursor ? path + "?cursor=" + encodeURIComponent(cursor) : path, {
-        signal: signal && AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
+        session, signal: signal && AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
       });
       if (signal?.aborted) return;
       if (response.status === 401 || response.status === 403) return recheck();
@@ -25,7 +26,7 @@ export function usePagedList<T>(
     } catch {
       if (!signal?.aborted) setLoadState("error");
     }
-  }, [path, schema, recheck]);
+  }, [path, schema, recheck, session]);
 
   useEffect(() => {
     const controller = new AbortController();

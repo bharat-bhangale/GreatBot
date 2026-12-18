@@ -28,7 +28,7 @@ export function Schedule({ task, user, locked, active, recheck, onSave }: Props)
     setBusy(true);
     setError("");
     try {
-      const response = action === "reload" ? await apiRequest(path) : await apiRequest(path + "/schedule", {
+      const response = action === "reload" ? await apiRequest(path, { session: user }) : await apiRequest(path + "/schedule", {
         method: "PATCH", session: user, headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input.data),
       });

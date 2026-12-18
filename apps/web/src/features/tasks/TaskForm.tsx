@@ -26,7 +26,7 @@ export function TaskForm({ user, agents, task, recheck, onCancel, onResult }: Pr
     setError("");
     const reload = body === undefined;
     try {
-      const response = reload ? await apiRequest(path) : await apiRequest(path, {
+      const response = reload ? await apiRequest(path, { session: user }) : await apiRequest(path, {
         session: user, method: task ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body,
       });
       if (response.status === 401 || response.status === 403) return recheck();

@@ -77,7 +77,7 @@ function Workspace() {
               <AgentProfiles key={user.id} user={user} recheck={recheck}>
                 {(agents, loading) => <Tasks user={user} recheck={recheck} agents={agents} loadingAgents={loading} />}
               </AgentProfiles>
-              <RecentRuns key={"history-" + user.id} recheck={recheck} />
+              <RecentRuns key={"history-" + user.id} owner={user.id} recheck={recheck} />
             </>
           )}
         </Account>

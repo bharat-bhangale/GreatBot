@@ -1,7 +1,10 @@
 import type { CurrentUser } from "@greatbot/shared";
+import { createContext } from "react";
+
+export const WorkspaceSession = createContext<Pick<CurrentUser, "csrfToken"> | undefined>(undefined);
 
 type ApiOptions = Pick<RequestInit, "headers" | "signal"> & (
-  | { method?: "GET" | "HEAD"; session?: never; body?: never }
+  | { method?: "GET" | "HEAD"; session?: Pick<CurrentUser, "csrfToken">; body?: never }
   | { method: "POST" | "PUT" | "PATCH" | "DELETE"; session: Pick<CurrentUser, "csrfToken">; body?: BodyInit }
 );
 
@@ -14,8 +17,8 @@ export async function apiRequest(path: string, options: ApiOptions = {}) {
   headers.delete("X-CSRF-Token");
   if (options.method && options.method !== "GET" && options.method !== "HEAD") {
     if (!options.session?.csrfToken) throw new Error("Sign in before making changes.");
-    headers.set("X-CSRF-Token", options.session.csrfToken);
   }
+  if (options.session) headers.set("X-CSRF-Token", options.session.csrfToken);
   return fetch(url, {
     method: options.method ?? "GET", headers, body: options.body,
     credentials: "same-origin", mode: "same-origin", redirect: "error", cache: "no-store",

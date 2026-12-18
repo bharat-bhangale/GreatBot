@@ -1,6 +1,6 @@
 import { reportSchema, type Report } from "@greatbot/shared";
-import { useEffect, useState } from "react";
-import { apiRequest } from "../../services/api.ts";
+import { useContext, useEffect, useState } from "react";
+import { apiRequest, WorkspaceSession } from "../../services/api.ts";
 
 const titles = {
   ai: "AI summary", fixture: "Sample data", source_list: "Source list only", empty: "No matching activity",
@@ -50,6 +50,7 @@ type Props = { id: string; repos: readonly string[]; recheck: () => void };
 
 export function ReportView({ id, repos, recheck }: Props) {
   const [report, setReport] = useState<Report>();
+  const session = useContext(WorkspaceSession);
   const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {
@@ -57,7 +58,7 @@ export function ReportView({ id, repos, recheck }: Props) {
     async function load() {
       try {
         const response = await apiRequest("/api/runs/" + id + "/report", {
-          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)]),
+          session, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)]),
         });
         if (controller.signal.aborted) return;
         if (response.status === 401 || response.status === 403) return recheck();
@@ -71,7 +72,7 @@ export function ReportView({ id, repos, recheck }: Props) {
     }
     void load();
     return () => controller.abort();
-  }, [id, recheck, refresh]);
+  }, [id, recheck, refresh, session]);
   if (error) return <p role="alert">{error} <button onClick={() => {
     setError(""); setRefresh(value => value + 1);
   }}>Retry report</button></p>;

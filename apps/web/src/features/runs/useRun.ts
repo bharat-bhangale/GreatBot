@@ -1,9 +1,10 @@
 import { activityPageSchema, runDetailSchema, type RunActivity, type RunDetail } from "@greatbot/shared";
-import { useEffect, useRef, useState } from "react";
-import { apiRequest } from "../../services/api.ts";
+import { useContext, useEffect, useRef, useState } from "react";
+import { apiRequest, WorkspaceSession } from "../../services/api.ts";
 
 export function useRun(id: string, recheck: () => void) {
   const [run, setRun] = useState<RunDetail>();
+  const session = useContext(WorkspaceSession);
   const [events, setEvents] = useState<RunActivity[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
@@ -22,7 +23,7 @@ export function useRun(id: string, recheck: () => void) {
     let timer: ReturnType<typeof setTimeout>;
 
     async function read(url: string) {
-      const response = await apiRequest(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]) });
+      const response = await apiRequest(url, { session, signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]) });
       signal.throwIfAborted();
       if ([401, 403, 404].includes(response.status)) {
         stopped = true;
@@ -96,6 +97,6 @@ export function useRun(id: string, recheck: () => void) {
       window.removeEventListener("focus", wake);
       document.removeEventListener("visibilitychange", wake);
     };
-  }, [id, recheck]);
+  }, [id, recheck, session]);
   return { run, events, error, busy, refresh: () => refresh.current() };
 }

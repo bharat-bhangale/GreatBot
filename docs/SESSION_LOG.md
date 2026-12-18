@@ -285,6 +285,13 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - From `00082ef`, added gated report retrieval and escaped display for generated, source-only, sample and empty results. Verified failed and not-ready states, inert markup, repository and issue checks, selectable Markdown without clipboard access and a synthetic partial report on mobile Chrome.
 - Typecheck, lint, 163 fast tests, 76 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F28.
 
+<a id="f28"></a>
+
+### 18 December 2026 · F28 / GB-09 · In-app completion notifications verified locally
+
+- From `13a3b26`, added an accessible terminal result list and ID-only acknowledgments. Addressed the stale-tab risk by binding browser reads to the original session, rejecting replaced cookies without clearing the new session. Verified two isolated clients, repeated polls, reload, out-of-order results, blocked storage, account changes and Chrome mobile sign-out using fixtures.
+- Typecheck, lint, 164 fast tests, 77 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F29.
+
 ---
 
 [Guide index](../README.md)

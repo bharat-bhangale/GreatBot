@@ -31,6 +31,7 @@ Store only necessary user identity and session metadata. Use [express-session](h
 - [ ] For every workspace request, recheck active membership. Derive ownerId server-side. Query by both ID and ownerId. Return 404 for inaccessible records.
 - [ ] Verify parent and child ownership when assigning an agent, loading a report or deleting a memory. Never pass an unfiltered request body into a database update.
 - [ ] Require same-origin checks and a session-bound CSRF header for state changes. Use fixed redirects and a strict JSON limit of 16 KB on ordinary application routes.
+- Browser workspace reads also send the current session's in-memory CSRF token. A cookie switch in another tab makes the header stale. The API rejects a mismatch before serving data and leaves the replacement session intact. The client unmounts private panels and rechecks identity. Initial session discovery and public health require no token. Authorization always derives from the session and active invitation.
 - [ ] Register the signed Inngest adapter independently. Reject unsigned production execution. Never enable local development mode in the deployed environment.
 - [ ] Recheck membership, agent state and allowed repository in background jobs. Stop work on revocation. Scheduled edits before a run starts invalidate the old snapshot.
 - [ ] Apply Helmet headers, restrictive same-origin content policy, no-store on private API responses, and no open cross-origin access.

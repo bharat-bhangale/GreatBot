@@ -72,6 +72,12 @@ afterAll(async () => {
   await mongo?.stop();
 }, 30_000);
 
+it("rejects a stale tab's read after a cookie switch without clearing the new session", async () => {
+  await bob.client.get("/api/runs").set(alice.headers).expect(403);
+  await bob.client.get("/api/runs").set(bob.headers).expect(200, { items: [], nextCursor: null });
+  await alice.client.get("/api/runs").set(alice.headers).expect(200);
+});
+
 it("keeps health public, signed routes separate and workspace requests authenticated", async () => {
   await request(app).get("/api/health").expect(200, { ok: true });
   await request(app).post("/api/inngest").expect(404);

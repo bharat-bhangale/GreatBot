@@ -39,7 +39,12 @@ export function protectWorkspace(
       await clear(req, res);
       throw authForbidden;
     }
-    if (req.method === "GET" || req.method === "HEAD") await reserveRead(db, login.userId);
+    if (req.method === "GET" || req.method === "HEAD") {
+      // A different tab may have replaced the browser's session cookie.
+      const expected = req.get("X-CSRF-Token");
+      if (expected !== undefined && !matches(expected, login.csrfToken)) throw authForbidden;
+      await reserveRead(db, login.userId);
+    }
     if (!["GET", "HEAD", "OPTIONS"].includes(req.method) &&
         (req.get("Origin") !== origin || !matches(req.get("X-CSRF-Token"), login.csrfToken))) {
       throw authForbidden;
