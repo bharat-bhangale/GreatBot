@@ -1,6 +1,7 @@
 import { taskPageSchema, type AgentPage, type CurrentUser, type Task } from "@greatbot/shared";
 import { useState } from "react";
 import { usePagedList } from "../../services/usePagedList.ts";
+import { RunNow } from "./RunNow.tsx";
 import { TaskForm } from "./TaskForm.tsx";
 import "./tasks.css";
 
@@ -58,6 +59,8 @@ export function Tasks({ user, agents, loadingAgents, recheck }: Props) {
             </div>
             <button disabled={locked || !agent?.enabled}
               onClick={() => { setNotice(""); setEditing(task); }}>Edit task</button>
+            <RunNow user={user} taskId={task.id} recheck={recheck}
+              disabled={locked || !agent?.enabled || !user.allowedRepos.includes(task.repo)} />
           </article>
         );
       })}

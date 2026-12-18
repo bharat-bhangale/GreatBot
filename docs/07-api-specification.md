@@ -6,7 +6,7 @@ All paths below are relative to the same origin. JSON endpoints return a single 
 
 ## Shared validation
 
-F04 exports [Zod schemas and inferred DTOs](../packages/shared/src/contracts.ts) through `@greatbot/shared`. Health, authentication, agent profiles and task assignments are implemented locally. Scheduling and execution are planned.
+F04 exports [Zod schemas and inferred DTOs](../packages/shared/src/contracts.ts) through `@greatbot/shared`. Health, authentication, agent profiles, task assignments and manual enqueue are implemented locally. Scheduling and execution are planned.
 
 - Use `createAgentSchema`, `updateAgentSchema`, `taskWriteSchemas(allowedRepos).create` or `.update`, and `updateScheduleSchema` for writes. Forms use `safeParse`. Express handlers use `parse` and pass only parsed values on to services. Reject unknown fields, including `ownerId`, `status`, tool grants and MongoDB operators.
 - Use `config.ALLOWED_REPOS ?? []` on the server and the authenticated repository list in the browser. Require an exact lowercase `owner/repo` match. Never take the approval list from a write request.
@@ -85,6 +85,14 @@ The [task routes](../apps/api/src/modules/tasks/routes.ts) use the signed-in own
 POST requires an enabled agent from `GET /api/agents`, a repository from `GET /api/auth/me` → `allowedRepos`, a trimmed title (1–100) and goal (1–400). The server checks its own allowlist on every write. New tasks have `version: 1` and `schedule: {"enabled":false,"nextRunAt":null}`. Saving never queues a run or contacts a provider.
 
 PATCH requires the current version and at least one of `title`, `goal` or `repo`. The agent stays fixed. Invalid inputs or unapproved repositories return 400. Missing or inaccessible objects return 404. A disabled agent returns 409 `AGENT_DISABLED`. Only one write can succeed per version. On 409 `VERSION_CONFLICT`, keep the draft and offer **Reload latest**. Replace the draft only after the user requests a reload and the detail GET succeeds.
+
+## Manual enqueue
+
+`POST /api/tasks/:id/runs` requires the workspace session, Origin, CSRF token, a UUID `Idempotency-Key` header and `{}` as JSON. Missing or malformed keys, invalid IDs, unapproved repositories and unexpected body fields return 400. Missing or foreign tasks and agents return 404. Disabled agents return 409. A failed storage write cannot trigger an event.
+
+The [enqueue service](../apps/api/src/modules/runs/enqueue.ts) uses the unique owner and `manual:<taskId>:<lowercase UUID>` pair to insert a queued snapshot with majority write concern. Replaying the same request while the record is retained returns the existing ID and status. It preserves the snapshot, even after task edits. Access and eligibility are checked on every request.
+
+Only the inserting request attempts an [Inngest event](https://www.inngest.com/docs/reference/typescript/events/send). Its data is `{runId}` and its delivery ID includes the dispatch generation. A successful send records `dispatchAt`. An absent key, failed send or 1.5-second send timeout leaves the queued record available for later recovery. HTTP 202 confirms database acceptance. It makes no promise about delivery or execution.
 
 ## Representative requests and responses
 

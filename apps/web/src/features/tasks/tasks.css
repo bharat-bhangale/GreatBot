@@ -9,6 +9,7 @@
 .tasks article { padding-top: 1rem; border-top: 1px solid #dee6e2; }
 .tasks article div { flex: 1 1 18rem; display: grid; gap: 0.35rem; }
 .tasks article p { white-space: pre-wrap; }
+.tasks article > p { flex-basis: 100%; font-size: 0.9rem; }
 
 .task-form {
   display: grid;

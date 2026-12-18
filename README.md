@@ -4,7 +4,7 @@
 
 An implementation handbook for a TypeScript MERN portfolio project. The first milestone is a public, read-only example and an invite-only workspace where a real agent can run now or daily, save its sources, and explain what happened.
 
-> **Status · F01–F08 verified locally, 17 December 2026.** Signed-in users can manage [agent profiles](docs/07-api-specification.md#agent-profiles) and [task assignments](docs/07-api-specification.md#task-assignments). Local tests use fake GitHub responses and isolated MongoDB Community. Live OAuth, the digest workflow and cloud deployment remain unverified.
+> **Status · F01–F09 verified locally, 18 December 2026.** Signed-in users can manage [agent profiles](docs/07-api-specification.md#agent-profiles) and [task assignments](docs/07-api-specification.md#task-assignments) and [queue manual runs](docs/07-api-specification.md#manual-enqueue). Local tests use fake GitHub responses, a stubbed event transport and isolated MongoDB Community. Live OAuth, the digest workflow and cloud deployment remain unverified.
 
 ## Run the local shell
 
@@ -28,6 +28,7 @@ For local overrides, copy [.env.example](.env.example) to `.env.local` in the re
 | `ALLOWED_REPOS` | Optional comma-separated lowercase pairs, e.g. `langchain-ai/langchainjs,example/repo`. Omit to approve none. Spaces, wildcards and URLs are invalid. |
 | `MONGODB_URI` | Optional for the shell. Use a dedicated named database on Atlas Free or local MongoDB Community, for example `mongodb://127.0.0.1:27017/greatbot_dev`. |
 | `AI_ENABLED` | Defaults to `false`. Setting `true` requires a nonblank `GOOGLE_API_KEY`. |
+| `INNGEST_EVENT_KEY` | Leave empty to store manual requests locally without sending events. Configuring a key enables external event sends for new manual runs even with scheduling off. |
 | `SCHEDULES_ENABLED` | Defaults to `false`. Setting `true` requires nonblank `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY`. |
 
 Only lowercase `true` and `false` are accepted. Leave both flags off for sign-in testing. The checks validate configuration without contacting or activating any provider.
@@ -58,6 +59,12 @@ Saving stores the name and instructions in MongoDB. Only the server grants `gith
 1. Set `ALLOWED_REPOS=langchain-ai/langchainjs` in the root `.env.local`, restart the API and sign in. Create or enable a profile.
 2. Select **+ New task**, choose the agent and repository, and enter a title and goal. Save and refresh. Check the assignment, **Schedule off** and **v1**. Saving makes no provider call and starts no run.
 3. Open **Edit task** in two tabs. Save a different title in each. The second tab keeps its draft. Copy any text you want to keep before choosing **Reload latest**, which replaces the draft.
+
+### Try Run Now
+
+With the event key blank, select **Run Now** on an approved task with an enabled agent. The card shows **Queueing…**, then the saved run ID and status. Copy the ID before refreshing. **Retry request** reuses the same key in the open page if the response is lost. Choosing **Run Now** again after acceptance creates a new request.
+
+F09 stops at durable acceptance. Closing the page leaves the record in MongoDB. Run history, background execution and automatic recovery are future features. For a credential-free check, run `npm run test:integration`. The enqueue suite also exercises the [Inngest v4 sender](https://www.inngest.com/docs/reference/typescript/events/send) with a local fetch stub.
 
 ### Database setup and isolated tests
 

@@ -72,8 +72,8 @@ function Workspace() {
                 <path d="M6 26h12a6 6 0 0 0 12 0h12M17 17h14M15 21h18" />
               </g>
             </svg>
-            <h3>No runs yet</h3>
-            <p>Your GitHub digests will appear here after your first agent run.</p>
+            <h3>Run history isn’t available yet</h3>
+            <p>Run Now queues a task and shows its run ID on the task card. Background execution is still pending.</p>
           </div>
         </section>
       </main>

@@ -5,9 +5,13 @@ import { connectDatabase } from "./lib/database.ts";
 import { apiErrorHandler, authUnavailable, requestId, routeNotFound } from "./middleware/errors.ts";
 import { agentRoutes } from "./modules/agents/routes.ts";
 import { browserRoutes } from "./modules/auth/routes.ts";
+import { inngestPublisher, type RunPublisher } from "./modules/runs/publisher.ts";
 import { taskRoutes } from "./modules/tasks/routes.ts";
 
-export function createApp(settings: Config = config, githubRequest: typeof fetch = fetch, workspace = express.Router()) {
+export function createApp(
+  settings: Config = config, githubRequest: typeof fetch = fetch, workspace = express.Router(),
+  publish?: RunPublisher,
+) {
   const app = express();
   app.disable("x-powered-by");
   app.use("/api", requestId, express.json({ limit: "16kb" }));
@@ -27,7 +31,8 @@ export function createApp(settings: Config = config, githubRequest: typeof fetch
       const resources = express.Router();
       const repos = settings.ALLOWED_REPOS ?? [];
       resources.use("/agents", agentRoutes(db));
-      resources.use("/tasks", taskRoutes(db, repos));
+      const publisher = publish ?? (settings.INNGEST_EVENT_KEY ? inngestPublisher(settings.INNGEST_EVENT_KEY) : undefined);
+      resources.use("/tasks", taskRoutes(db, repos, publisher));
       resources.use(workspace);
       browserRouter ??= browserRoutes(db, auth, settings.APP_ORIGIN, repos, githubRequest, resources);
     }

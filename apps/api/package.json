@@ -13,6 +13,7 @@
     "connect-mongo": "^6.0.0",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
+    "inngest": "^4.28.0",
     "mongoose": "^9.13.6",
     "zod": "^4.6.7"
   },

@@ -130,6 +130,18 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test` (136/136 in seven files), `npm.cmd run test:integration` (35/35 in five files) and `npm.cmd run build` passed. `npm.cmd run dev` served health (200) and protected tasks (503 `AUTH_UNAVAILABLE` without auth configuration) on ports 3000 and 5173. Vite served the shell and both task modules (200). Stopped both servers and verified both ports could be rebound.
 - No `test:e2e` script. No real browser, live GitHub, Atlas or deployment checks. GB-04 verified locally. Stopped at F08. Next planned work is F09 / GB-05.
 
+<a id="f09"></a>
+
+### 18 December 2026 · 07:18 IST · F09 / GB-05 · Run Now and durable enqueue verified locally
+
+- Started on clean branch `Run-Now-and-durable-enqueue` at `9b3fbb1`. Confirmed F08 with 136 fast and 35 integration tests passing. Used Node 24.24.0, npm 11.21.3 and disposable MongoDB Community 9.0.4 databases ending in `_test`.
+- Added [manual enqueue](07-api-specification.md#manual-enqueue), a shared receipt schema and a per-task Run Now control. The open page reuses its UUID for uncertain retries. Successful acceptance clears the key for the next intentional request. Missing event configuration leaves requests queued locally.
+- Added Inngest 4.28.0. The first install reported seven audit findings. Scoped the Zod override to Inngest and resolved compatible OpenTelemetry packages in the lockfile. Verified the actual v4 sender through a stubbed fetch. Final `npm.cmd ci --prefer-offline --no-fund` installed 526 packages. `npm.cmd ls --all` passed and `npm.cmd audit` reported zero vulnerabilities. npm warned about a deprecated transitive package and an unapproved protobufjs install script. No script approval was added.
+- Seven new API tests verified three concurrent requests produced one snapshot and one publish after insertion, duplicate-key reload, replay after edits, fresh keys, owner and profile checks, exact repository approval, CSRF and input rejection. A database failure sent nothing. Failed sends, a 1.5-second timeout and a failed acknowledgement returned 202 with a queued ID and no dispatch timestamp. The SDK event data contained only `runId`.
+- Two new React tests covered rapid clicks, visible pending state, retry after a lost response and 503, new keys, unavailable assignments and session loss. A compiled React/Express smoke check used jsdom, fake OAuth and no event key. Dropped the first 202 response, retried with the same key and confirmed one record. A new request returned a different ID. Both queued rows survived closing the simulated browser and reconnecting to MongoDB. No external requests were made during the smoke check.
+- `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test` (138/138 in seven files), `npm.cmd run test:integration` (42/42 in six files) and `npm.cmd run build` passed. With `npm.cmd run dev`, direct and proxied health returned 200, unconfigured enqueue returned 503 `AUTH_UNAVAILABLE`, and Vite served the shell and task modules. Stopped the servers and rebound ports 3000 and 5173.
+- No dedicated `test:e2e` script. No real browser, live GitHub, Atlas, hosted Inngest or deployment checks. Acceptance does not confirm execution. GB-05 remains open for F10 and F11. Stopped after F09.
+
 ---
 
 [Guide index](../README.md)

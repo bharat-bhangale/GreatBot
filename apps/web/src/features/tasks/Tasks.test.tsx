@@ -118,3 +118,43 @@ it("offers retry for a failed list and rechecks authorization on session loss", 
   await click("Retry");
   expect(recheck).toHaveBeenCalledOnce();
 });
+
+it("locks Run Now during rapid clicks, retries the same request and renews the key after acceptance", async () => {
+  await render();
+  let fail!: (reason: Error) => void;
+  send.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+  const run = button("Run Now");
+  await act(async () => { run.click(); run.click(); });
+  expect(button("Queueing…").disabled).toBe(true);
+  expect(send).toHaveBeenCalledTimes(2); // List and one POST.
+  const [url, options] = send.mock.calls[1]!;
+  expect(String(url)).toContain(`/api/tasks/${task.id}/runs`);
+  expect(options).toMatchObject({ method: "POST", body: "{}" });
+  expect(new Headers(options?.headers).get("X-CSRF-Token")).toBe(user.csrfToken);
+  const key = (index: number) => new Headers(send.mock.calls[index]?.[1]?.headers).get("Idempotency-Key");
+  expect(key(1)).toMatch(/^[a-f0-9-]{36}$/);
+  await act(async () => fail(new Error("Lost response")));
+  send.mockResolvedValueOnce(new Response(null, { status: 503 }));
+  await click("Retry request");
+  const runId = "6".repeat(24);
+  send.mockResolvedValueOnce(Response.json({ runId, status: "queued" }, { status: 202 }));
+  await click("Retry request");
+  expect(key(2)).toBe(key(1));
+  expect(key(3)).toBe(key(1));
+  expect(document.querySelector("article")?.textContent).toContain(`Run ${runId} · queued`);
+  send.mockResolvedValueOnce(new Response(null, { status: 401 }));
+  await click("Run Now");
+  expect(key(4)).not.toBe(key(1));
+  expect(recheck).toHaveBeenCalledOnce();
+});
+
+it("disables Run Now for unavailable assignments and explains a server-side disable", async () => {
+  await render([{ ...task, repo: "retired/repo" }, { ...task, id: "7".repeat(24), agentId: "3".repeat(24) }, {
+    ...task, id: "8".repeat(24),
+  }]);
+  const buttons = [...document.querySelectorAll("article button.primary")] as HTMLButtonElement[];
+  expect(buttons.map(button => button.disabled)).toEqual([true, true, false]);
+  send.mockResolvedValueOnce(new Response(null, { status: 409 }));
+  await act(async () => buttons[2]!.click());
+  expect(document.body.textContent).toContain("Enable the agent");
+});

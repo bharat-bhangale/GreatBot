@@ -5,6 +5,8 @@ export const runStatusSchema = z.enum([
   "queued", "running", "retry_wait", "succeeded", "partial", "failed", "cancelled",
 ]);
 export type RunStatus = z.infer<typeof runStatusSchema>;
+export const runReceiptSchema = z.strictObject({ runId: objectIdSchema, status: runStatusSchema });
+export type RunReceipt = z.infer<typeof runReceiptSchema>;
 
 const text = (limit: number) => z.string().trim().min(1).max(limit);
 const version = z.int().positive();
