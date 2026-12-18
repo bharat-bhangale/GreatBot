@@ -320,6 +320,13 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - From `c6114fb`, npm run test:e2e passed a mobile sample and authenticated workflow including page closure, two persisted reports, degraded AI, schedule edit/pause, chat, memory removal and logout. Confirmed the production-mode fixture refusal and absence of browser factory markers in the API build. No real OAuth, model or cloud delivery was attempted.
 - Typecheck, lint, 166 fast tests, 82 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F33.
 
+<a id="f33"></a>
+
+### 18 December 2026 · F33 / GB-12 · Performance and free-tier usage checks verified locally
+
+- From `12d9007`, measured 200 tasks, 1,000 runs and 1,100 events twice. Matching the owner history sort reduced examined documents from 1,000 to 21. [Local measurements](15-testing.md#f33-local-query-measurements) include payloads, timings, request counts and an execution estimate. No provider load tests.
+- Typecheck, lint, 167 fast tests, 82 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F34.
+
 ---
 
 [Guide index](../README.md)

@@ -72,7 +72,7 @@ it("creates the documented indexes before exposing any model", async () => {
   expect(tasks).toContainEqual(expect.objectContaining({ key: { "schedule.enabled": 1, "schedule.nextRunAt": 1 } }));
   expect(tasks).toContainEqual(expect.objectContaining({ key: { ownerId: 1, agentId: 1 } }));
   expect(runs).toContainEqual(expect.objectContaining({ key: { ownerId: 1, key: 1 }, unique: true }));
-  expect(runs).toContainEqual(expect.objectContaining({ key: { ownerId: 1, createdAt: -1 } }));
+  expect(runs).toContainEqual(expect.objectContaining({ key: { ownerId: 1, createdAt: -1, _id: -1 } }));
   for (const field of ["leaseUntil", "dispatchAt", "retryAt"]) {
     expect(runs).toContainEqual(expect.objectContaining({ key: { status: 1, [field]: 1 } }));
   }

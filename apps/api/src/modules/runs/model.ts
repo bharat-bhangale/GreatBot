@@ -51,7 +51,7 @@ export const runSchema = new Schema({
 }, { timestamps: true, strict: "throw", versionKey: false });
 
 runSchema.index({ ownerId: 1, key: 1 }, { unique: true });
-runSchema.index({ ownerId: 1, createdAt: -1 });
+runSchema.index({ ownerId: 1, createdAt: -1, _id: -1 });
 runSchema.index({ status: 1, leaseUntil: 1 });
 runSchema.index({ status: 1, dispatchAt: 1 });
 runSchema.index({ status: 1, retryAt: 1 });

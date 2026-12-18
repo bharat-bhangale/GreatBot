@@ -12,6 +12,22 @@ Run `npm run test:e2e` from the root. It builds the frontend and launches Playwr
 
 The suite intercepts only the OAuth consent redirect. It uses the real callback and sessions, injected identity and model providers, stubbed public GitHub data and a recorded queue event. The test invokes the worker after closing the page. It verifies the persisted normal and degraded reports after reopening. Live OAuth, external delivery and cloud uptime require separate checks. On failure, only fixed step names are written to ignored `test-results/browser-steps.json`. Raw Playwright traces, cookies and callback URLs are excluded.
 
+## F33 local query measurements
+
+Run `node --conditions=development apps/api/tests/measure.ts` from the root. The 18 December 2026 Windows run used Node 24.24.0, local MongoDB Community 9.0.4, 200 tasks (three due), 1,000 runs for one owner and 1,100 events. The event cursor starts after sequence 30 in a synthetic 100-event stream. Each operation has one warm-up and 30 sequential reads. The script records MongoDB executionStats, elapsed time including local transport and Mongoose hydration, and UTF-8 bytes of JSON-serialized query rows before DTO conversion. Actual HTTP sizes differ.
+
+| Query | Rows | Docs / keys before | Docs / keys after | Bytes both | Median ms before → after | p95 ms before → after |
+|---|---:|---:|---:|---:|---:|---:|
+| Due, limit 20 | 3 | 3 / 3 | 3 / 3 | 1,153 | 2.736 → 2.713 | 3.198 → 4.086 |
+| History, 20 plus lookahead | 21 | 1,000 / 1,000 | 21 / 21 | 4,810 | 9.334 → 3.554 | 10.800 → 5.547 |
+| Events, limit 50 | 50 | 50 / 50 | 50 / 50 | 16,401 | 4.581 → 4.421 | 6.505 → 6.178 |
+
+The history index now includes descending `_id` to match the cursor tie-breaker. Existing databases retain the old index because startup only adds missing indexes. No shared index was dropped. Treat small timing differences as local variability. These runs do not measure Atlas latency, filtered history plans, concurrency or cold starts.
+
+The [run screen test](../apps/web/src/features/runs/RunView.test.tsx) isolates detail and event calls. A fresh screen reads twice. With instantaneous fixtures a visible running screen adds 40 calls per minute, a hidden screen zero, and terminal reconciliation two on return followed by zero recurring calls. A report adds one read when present. The separate session heartbeat adds one per visible minute. Real request duration, focus, reconnects and rate limits change these counts.
+
+Both [worker functions](../apps/api/src/modules/runs/worker.ts) have one durable step. Using [Inngest pricing](https://www.inngest.com/pricing), allow two executions per successful invocation. For 30 days, 8,640 scans plus 240 worker invocations (three scheduled and five manual per day across the demo) use an estimated 17,760 executions against the listed 50,000 monthly free allowance. This excludes retries, replays and other projects. The cron can still run for recovery when new daily scheduling is disabled. Check actual usage before enabling cloud work.
+
 ## Test layers
 
 | Layer | Tool and isolation | Evidence |

@@ -91,6 +91,28 @@ it("loads directly, pauses while hidden, merges gaps and stops after terminal re
   expect(send).toHaveBeenCalledTimes(6);
 });
 
+it("bounds recurring run-screen traffic over one minute in each visibility and terminal state", async () => {
+  const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+  let status = "running";
+  send.mockImplementation(async url => String(url).includes("/events?") ? page(1) : detail(status));
+  await render();
+  expect(send).toHaveBeenCalledTimes(2);
+  send.mockClear();
+  await tick(60_000);
+  expect(send).toHaveBeenCalledTimes(40);
+  hidden.mockReturnValue(true);
+  send.mockClear();
+  await tick(60_000);
+  expect(send).not.toHaveBeenCalled();
+  hidden.mockReturnValue(false);
+  status = "succeeded";
+  await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+  expect(send).toHaveBeenCalledTimes(2);
+  send.mockClear();
+  await tick(60_000);
+  expect(send).not.toHaveBeenCalled();
+});
+
 it("recovers from disconnect, respects server backoff and stops when access is denied", async () => {
   send.mockRejectedValueOnce(new TypeError()).mockResolvedValueOnce(new Response(null, {
     status: 429, headers: { "Retry-After": "10" },
