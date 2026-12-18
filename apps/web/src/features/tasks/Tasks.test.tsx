@@ -155,6 +155,7 @@ it("locks Run Now during rapid clicks, retries the same request and renews the k
   expect(key(2)).toBe(key(1));
   expect(key(3)).toBe(key(1));
   expect(document.querySelector("article")?.textContent).toContain(`Run ${runId} · queued`);
+  expect(location.hash).toBe("#/runs/" + runId);
   send.mockResolvedValueOnce(new Response(null, { status: 401 }));
   await click("Run Now");
   expect(key(4)).not.toBe(key(1));

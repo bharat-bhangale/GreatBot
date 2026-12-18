@@ -264,6 +264,13 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - From `6171234`, added the public synthetic digest and separated session checks from public routing. Headless Chrome on the production preview at 1280 and 320 px loaded only three static resources before sign-in. Checked every filter by keyboard, empty search, reset, width and simulated unavailable login. Temporary Playwright Core was installed outside the repository.
 - Typecheck, lint, 156 fast tests, 76 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F25.
 
+<a id="f25"></a>
+
+### 18 December 2026 · F25 / GB-09 · Authenticated dashboard verified locally
+
+- From `fc4ffe6`, connected authenticated history and selected-run routing to existing task, schedule and profile controls. A 360 px Chrome preview with synthetic API responses checked two profiles, a history failure, a delayed double click producing one POST, selected run, sign-out and empty onboarding for another account.
+- Typecheck, lint, 157 fast tests, 76 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F26.
+
 ---
 
 [Guide index](../README.md)

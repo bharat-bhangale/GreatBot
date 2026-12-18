@@ -46,6 +46,7 @@ export function RunNow({ user, taskId, disabled, recheck }: Props) {
       const { runId, status } = runReceiptSchema.parse(await response.json());
       setRetryKey(undefined);
       setReceipt(`Run ${runId} · ${status}`);
+      location.hash = "/runs/" + runId;
     } catch {
       setRetryKey(key);
       setError("Couldn’t confirm the run. Retry to check the same request.");

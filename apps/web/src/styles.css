@@ -88,12 +88,18 @@ h2 {
   font-size: 1rem;
 }
 
-.empty {
-  padding: clamp(3rem, 10vw, 6rem) 1.25rem;
-  text-align: center;
+.run-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .7rem;
+  padding: 1rem;
+  justify-content: space-between;
+  color: #173c38;
+  background: #eef7f3;
+  border-radius: .6rem;
 }
-
-.empty svg { color: #397569; }
+.run-link:hover { background: #daf2e6; }
 h3 { margin: 1rem 0 0.4rem; }
 p { max-width: 34ch; margin: auto; color: #566765; line-height: 1.55; }
 
