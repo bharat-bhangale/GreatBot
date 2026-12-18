@@ -27,6 +27,8 @@ The UI accepts exactly `queued | running | retry_wait | succeeded | partial | fa
 
 ## Register two functions
 
+F10 mounts the [signed executor](../apps/api/src/modules/runs/worker.ts) before browser middleware. It uses the app ID `greatbot` and function ID `execute` (combined ID `greatbot-execute`). A signed local fixture verifies HTTP delivery without cloud credentials. The dispatcher below is planned separately.
+
 Use [Inngest TypeScript SDK v4](https://www.inngest.com/docs/reference/typescript/functions/create). The handler below illustrates registration. The application supplies the operations described in this chapter.
 
 ```ts
@@ -42,7 +44,7 @@ export const dispatcher = inngest.createFunction(
 
 export const executor = inngest.createFunction(
   {
-    id: "greatbot-execute",
+    id: "execute",
     triggers: { event: "greatbot/run.requested" },
     concurrency: { limit: 2 },
     retries: 0

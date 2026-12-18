@@ -29,6 +29,12 @@ export const runSchema = new Schema({
   claimId: String,
   startedAt: Date,
   finishedAt: Date,
+  report: { type: new Schema({
+    mode: { type: String, enum: ["fixture"], required: true },
+    markdown: { type: String, required: true, maxlength: 4000 },
+    windowEnd: { type: Date, required: true },
+  }, { _id: false, strict: "throw" }) },
+  errorCode: String,
   expiresAt: { type: Date, required: true, default: () => new Date(Date.now() + 30 * 86_400_000) },
 }, { timestamps: true, strict: "throw", versionKey: false });
 

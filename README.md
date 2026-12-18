@@ -64,7 +64,9 @@ Saving stores the name and instructions in MongoDB. Only the server grants `gith
 
 With the event key blank, select **Run Now** on an approved task with an enabled agent. The card shows **Queueing…**, then the saved run ID and status. Copy the ID before refreshing. **Retry request** reuses the same key in the open page if the response is lost. Choosing **Run Now** again after acceptance creates a new request.
 
-F09 stops at durable acceptance. Closing the page leaves the record in MongoDB. Run history, background execution and automatic recovery are future features. For a credential-free check, run `npm run test:integration`. The enqueue suite also exercises the [Inngest v4 sender](https://www.inngest.com/docs/reference/typescript/events/send) with a local fetch stub.
+Closing the page leaves the record in MongoDB. For a credential-free check, run `npm run test:integration`. The enqueue suite exercises the [Inngest v4 sender](https://www.inngest.com/docs/reference/typescript/events/send) with a local fetch stub. The [worker suite](apps/api/tests/worker.integration.test.ts) signs local requests with a temporary test key and verifies a labeled fixture result, replay and claim protection. An accepted request alone does not guarantee delivery.
+
+The signed worker endpoint is mounted only when sign-in and `INNGEST_SIGNING_KEY` are configured. Signature checks stay on locally. Keep both Inngest keys blank for isolated tests. No cloud registration is required for the tests.
 
 ### Database setup and isolated tests
 

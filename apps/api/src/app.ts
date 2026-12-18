@@ -6,6 +6,7 @@ import { apiErrorHandler, authUnavailable, requestId, routeNotFound } from "./mi
 import { agentRoutes } from "./modules/agents/routes.ts";
 import { browserRoutes } from "./modules/auth/routes.ts";
 import { inngestPublisher, type RunPublisher } from "./modules/runs/publisher.ts";
+import { signedWorker } from "./modules/runs/worker.ts";
 import { taskRoutes } from "./modules/tasks/routes.ts";
 
 export function createApp(
@@ -14,7 +15,10 @@ export function createApp(
 ) {
   const app = express();
   app.disable("x-powered-by");
-  app.use("/api", requestId, express.json({ limit: "16kb" }));
+  app.use("/api", requestId);
+  const worker = signedWorker(settings);
+  if (worker) app.all("/api/inngest", express.json({ limit: "1mb" }), worker);
+  app.use("/api", express.json({ limit: "16kb" }));
   // Process liveness only. No database, model or scheduler checks.
   app.get("/api/health", (_request, response) => {
     response.json(healthSchema.parse({ ok: true }));

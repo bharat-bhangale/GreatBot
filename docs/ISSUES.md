@@ -34,7 +34,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | [F07 · Multiple agent profiles](../ZERO_COST_BUILD_GUIDE.md#f07) | GB-04 | Verified | [17 Dec 2026 · two profiles across reloads, protected edits, schedule pausing, 4 UI and 4 API tests](SESSION_LOG.md#f07) |
 | [F08 · Task creation and assignment](../ZERO_COST_BUILD_GUIDE.md#f08) | GB-04 | Verified | [17 Dec 2026 · refresh, ownership, allowlist, draft recovery, zero runs or provider calls, 4 UI and 5 API tests](SESSION_LOG.md#f08) |
 | [F09 · Run Now and durable enqueue](../ZERO_COST_BUILD_GUIDE.md#f09) | GB-05 | Verified | [18 Dec 2026 · one run per key, lost response, failed insert, timed-out publish and persistence on reconnect](SESSION_LOG.md#f09) |
-| [F10 · Signed background worker](../ZERO_COST_BUILD_GUIDE.md#f10) | GB-05 | Open | — |
+| [F10 · Signed background worker](../ZERO_COST_BUILD_GUIDE.md#f10) | GB-05 | Verified | [18 Dec 2026 · signed delivery, replay, stale claim and deadline](SESSION_LOG.md#f10) |
 | [F11 · Persisted run history and activity](../ZERO_COST_BUILD_GUIDE.md#f11) | GB-05 | Open | — |
 | [F12 · Shared quota enforcement](../ZERO_COST_BUILD_GUIDE.md#f12) | GB-11 | Open | — |
 | [F13 · Public GitHub reader](../ZERO_COST_BUILD_GUIDE.md#f13) | GB-06 | Open | — |

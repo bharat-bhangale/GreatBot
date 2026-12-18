@@ -1,0 +1,58 @@
+import { randomUUID } from "node:crypto";
+import { objectIdSchema } from "@greatbot/shared";
+import type { Config } from "../../config/env.ts";
+import type { Database } from "../../lib/database.ts";
+
+type Claim = ReturnType<Database["Run"]["hydrate"]>;
+export type Runner = (run: Claim, signal: AbortSignal) => Promise<string>;
+const fixture: Runner = async () => "Fixture digest. No GitHub or AI requests were made.";
+
+async function eligible(db: Database, config: Config, run: Claim) {
+  const { ownerId, agentId, taskId, snapshot } = run;
+  if (!snapshot || !config.auth || !config.ALLOWED_REPOS?.includes(snapshot.repo)) return false;
+  const [user, agent, task] = await Promise.all([
+    db.User.exists({ _id: ownerId, githubId: { $in: config.auth.ALLOWED_GITHUB_IDS } }),
+    db.Agent.exists({ _id: agentId, ownerId, enabled: true, tools: "github.read" }),
+    db.Task.exists({ _id: taskId, ownerId, agentId }),
+  ]);
+  return Boolean(user && agent && task);
+}
+
+export async function executeAttempt(db: Database, config: Config, id: string, runner: Runner = fixture) {
+  const now = new Date();
+  const claimId = randomUUID();
+  const run = await db.Run.findOneAndUpdate({
+    _id: objectIdSchema.parse(id), status: "queued", expiresAt: { $gt: now }, attempt: { $lt: 3 },
+  }, {
+    $inc: { attempt: 1 },
+    $set: { status: "running", claimId, startedAt: now, leaseUntil: new Date(now.getTime() + 120_000) },
+  }, { returnDocument: "after" });
+  if (!run) return { status: "ignored" };
+  const { attempt } = run;
+
+  async function finish(status: "succeeded" | "failed" | "cancelled", fields: object = {}) {
+    const finishedAt = new Date();
+    const result = await db.Run.updateOne({
+      _id: id, claimId, attempt, status: "running", leaseUntil: { $gt: finishedAt },
+      expiresAt: { $gt: finishedAt },
+    }, {
+      $set: { status, finishedAt, ...fields }, $unset: { claimId: 1, leaseUntil: 1 },
+    }, { runValidators: true });
+    return { status: result.modifiedCount ? status : "stale" };
+  }
+
+  const signal = AbortSignal.timeout(90_000);
+  try {
+    if (!await eligible(db, config, run)) return finish("cancelled");
+    const deadline = new Promise<never>((_, reject) => {
+      signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+    });
+    signal.throwIfAborted();
+    const markdown = await Promise.race([runner(run, signal), deadline]);
+    if (!await eligible(db, config, run)) return finish("cancelled");
+    signal.throwIfAborted();
+    return finish("succeeded", { report: { mode: "fixture", markdown, windowEnd: run.scheduledFor } });
+  } catch {
+    return finish("failed", { errorCode: signal.aborted ? "DEADLINE" : "EXECUTION_FAILED" });
+  }
+}

@@ -149,6 +149,14 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - Started from develop at `232d475` after authorization for the security prerequisite. MongoDB enforces rolling login and daily manual limits. Each retry shares a reservation. A failed insert reserves its key until reset so retries remain possible.
 - On Node 24.24.0, typecheck, lint, 138 fast tests, 44 isolated integration tests and build passed. Concurrent last-slot requests returned one success and one 429 per limit. Spoofed forwarding headers did not change the login bucket. F12 retains the remaining controls. Next is F10.
 
+<a id="f10"></a>
+
+### 18 December 2026 · F10 / GB-05 · Signed background worker verified locally
+
+- From `552b9e8`, mounted the v4 SDK with signing required. Unsigned production-mode execution was rejected. Concurrent claims, revocation, disabled agents, removed repositories, the 90-second abort signal and stale writes were tested.
+- Closed jsdom after acceptance in the compiled app. Two locally signed deliveries yielded one synthetic result on attempt one after reconnect. No external calls, real browser or hosted worker.
+- Typecheck, lint, 138 fast tests, 48 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F11.
+
 ---
 
 [Guide index](../README.md)
