@@ -50,7 +50,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | [F23 · Scheduler health indicator](../ZERO_COST_BUILD_GUIDE.md#f23) | GB-09 | Verified | [18 Dec 2026 · private scan time and stale warning](SESSION_LOG.md#f23) |
 | [F24 · Public interactive sample](../ZERO_COST_BUILD_GUIDE.md#f24) | GB-01 | Verified | [18 Dec 2026 · Chrome network and keyboard checks](SESSION_LOG.md#f24) |
 | [F25 · Authenticated dashboard](../ZERO_COST_BUILD_GUIDE.md#f25) | GB-09 | Verified | [18 Dec 2026 · isolated history and identity switch](SESSION_LOG.md#f25) |
-| [F26 · Near-live execution timeline](../ZERO_COST_BUILD_GUIDE.md#f26) | GB-09 | Open | — |
+| [F26 · Near-live execution timeline](../ZERO_COST_BUILD_GUIDE.md#f26) | GB-09 | Verified | [18 Dec 2026 · visibility, rate limits and reconciliation](SESSION_LOG.md#f26) |
 | [F27 · Verified report viewer](../ZERO_COST_BUILD_GUIDE.md#f27) | GB-09 | Open | — |
 | [F28 · In-app completion notifications](../ZERO_COST_BUILD_GUIDE.md#f28) | GB-09 | Open | — |
 | [F29 · Responsive and accessible UI](../ZERO_COST_BUILD_GUIDE.md#f29) | GB-09 | Open | — |

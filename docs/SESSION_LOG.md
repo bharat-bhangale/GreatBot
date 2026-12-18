@@ -271,6 +271,13 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - From `fc4ffe6`, connected authenticated history and selected-run routing to existing task, schedule and profile controls. A 360 px Chrome preview with synthetic API responses checked two profiles, a history failure, a delayed double click producing one POST, selected run, sign-out and empty onboarding for another account.
 - Typecheck, lint, 157 fast tests, 76 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F26.
 
+<a id="f26"></a>
+
+### 18 December 2026 · F26 / GB-09 · Near-live execution timeline verified locally
+
+- From `19f3a5b`, added selected-run timing and sequence-based activity with manual refresh. Fake timers verified visibility, 3/15-second cadence, focus, transient errors, 429, denial, gap filling, deduplication and terminal stop. Reloaded the selected run directly in Chrome with local synthetic responses.
+- Typecheck, lint, 159 fast tests, 76 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F27.
+
 ---
 
 [Guide index](../README.md)
