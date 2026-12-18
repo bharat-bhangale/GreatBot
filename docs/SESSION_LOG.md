@@ -229,6 +229,13 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - Tested Kolkata, exact-time rollover, both New York transitions, invalid zones, owner boundaries, slot races, stale edits, pause, manual execution and explicit resume. npm reported zero vulnerabilities and the dependency tree resolved.
 - Typecheck, lint, 154 fast tests, 70 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F20.
 
+<a id="f20"></a>
+
+### 18 December 2026 · F20 / GB-08 · Cloud due-task dispatcher verified locally
+
+- From `afaed71`, registered one five-minute cron function and added a guarded daily upsert and schedule advance. Simulated a crash after insert, overlapping scans, three missed days, disabled scheduling and a pause before execution. Verified one publish with a local spy and independent manual execution.
+- Typecheck, lint, 154 fast tests, 71 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F21.
+
 ---
 
 [Guide index](../README.md)

@@ -5,6 +5,8 @@ import { z } from "zod";
 import type { Config } from "../../config/env.ts";
 import { connectDatabase } from "../../lib/database.ts";
 import { executeAttempt } from "./execute.ts";
+import { dispatchDue } from "./dispatch.ts";
+import { inngestPublisher } from "./publisher.ts";
 
 const payload = z.strictObject({ runId: objectIdSchema });
 
@@ -25,5 +27,15 @@ export function signedWorker(config: Config) {
       }
     });
   });
-  return serve({ client, functions: [executor] });
+  const dispatch = client.createFunction({
+    id: "dispatch", triggers: { cron: "*/5 * * * *" }, retries: 1, concurrency: { limit: 1 },
+  }, async ({ step }) => step.run("scan", async () => {
+    if (!config.SCHEDULES_ENABLED || !config.INNGEST_EVENT_KEY) return 0;
+    try {
+      return await dispatchDue(await connectDatabase(auth.MONGODB_URI), config, inngestPublisher(config.INNGEST_EVENT_KEY));
+    } catch {
+      throw new Error("Dispatch storage unavailable");
+    }
+  }));
+  return serve({ client, functions: [executor, dispatch] });
 }

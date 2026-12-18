@@ -5,6 +5,7 @@ import { createApp } from "../src/app.ts";
 import { loadConfig, type Config } from "../src/config/env.ts";
 import { connectDatabase, disconnectDatabase, type Database } from "../src/lib/database.ts";
 import { executeAttempt } from "../src/modules/runs/execute.ts";
+import { dispatchDue } from "../src/modules/runs/dispatch.ts";
 import { buildReport } from "../src/modules/ai/digest.ts";
 import type { Invoke } from "../src/modules/ai/model.ts";
 import { startIsolatedServer } from "./isolated-mongo.ts";
@@ -42,6 +43,38 @@ async function fixture() {
     snapshot: { taskVersion: 1, repo: task.repo, goal: task.goal, instructions: agent.instructions },
   });
 }
+
+it("coalesces missed days, recovers a failed advance and cancels a paused daily run", async () => {
+  const manual = await fixture();
+  const task = { _id: manual.taskId };
+  const due = new Date("2026-12-15T03:30:00Z");
+  const now = new Date("2026-12-18T03:34:00Z");
+  const enabled = { ...config, SCHEDULES_ENABLED: true };
+  const publish = vi.fn(async () => {});
+  await db.Task.updateOne(task, { $set: { schedule: {
+    time: "09:00", timeZone: "Asia/Kolkata", slot: 0, enabled: true, nextRunAt: due,
+  } } });
+  expect(await dispatchDue(db, config, publish, now)).toBe(0);
+  const scan = () => dispatchDue(db, enabled, publish, now);
+  const advance = vi.spyOn(db.Task, "updateOne").mockRejectedValueOnce(new Error("interrupted"));
+  try {
+    await expect(scan()).rejects.toThrow("interrupted");
+  } finally {
+    advance.mockRestore();
+  }
+  expect(publish).not.toHaveBeenCalled();
+  expect((await Promise.all([scan(), scan()])).sort()).toEqual([0, 1]);
+  const daily = await db.Run.find({ taskId: manual.taskId, trigger: "daily" });
+  expect(daily).toHaveLength(1);
+  const run = daily[0]!;
+  expect(run.key).toBe(`daily:${manual.taskId}:2026-12-18T03:30:00.000Z`);
+  expect(run.skipped).toBe(3);
+  expect(publish).toHaveBeenCalledTimes(1);
+  expect((await db.Task.findOne(task))?.schedule?.nextRunAt).toEqual(new Date("2026-12-19T03:30:00Z"));
+  await db.Task.updateOne(task, { $set: { "schedule.enabled": false }, $inc: { version: 1 } });
+  expect(await executeAttempt(db, enabled, run.id)).toEqual({ status: "cancelled" });
+  expect(await executeAttempt(db, config, manual.id)).toEqual({ status: "succeeded" });
+});
 
 it("verifies signed production HTTP delivery independently of browser sessions and safely replays", async () => {
   const run = await fixture();

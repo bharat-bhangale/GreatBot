@@ -8,6 +8,7 @@ export const runSchema = new Schema({
   key: { type: String, required: true, immutable: true },
   trigger: { type: String, enum: ["manual", "daily"], required: true },
   scheduledFor: { type: Date, required: true },
+  skipped: { type: Number, min: 0 },
   snapshot: {
     taskVersion: { type: Number, required: true, min: 1 },
     repo: { type: String, required: true },

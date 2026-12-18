@@ -27,7 +27,7 @@ The UI accepts exactly `queued | running | retry_wait | succeeded | partial | fa
 
 ## Register two functions
 
-F10 mounts the [signed executor](../apps/api/src/modules/runs/worker.ts) before browser middleware. It uses the app ID `greatbot` and function ID `execute` (combined ID `greatbot-execute`). A signed local fixture verifies HTTP delivery without cloud credentials. The dispatcher below is planned separately.
+The [signed adapter](../apps/api/src/modules/runs/worker.ts) mounts before browser middleware. The app ID `greatbot` prefixes the function IDs `execute` and `dispatch`. A signed local fixture verifies executor delivery without cloud credentials. The [dispatcher](../apps/api/src/modules/runs/dispatch.ts) uses the existing active schedule slots for capacity, persists the skipped local day count in `skipped` and advances only the observed version and due time. Cloud registration requires separate verification.
 
 Use [Inngest TypeScript SDK v4](https://www.inngest.com/docs/reference/typescript/functions/create). The handler below illustrates registration. The application supplies the operations described in this chapter.
 
@@ -38,7 +38,7 @@ import { serve } from "inngest/express"
 export const inngest = new Inngest({ id: "greatbot" })
 
 export const dispatcher = inngest.createFunction(
-  { id: "greatbot-dispatch", triggers: [cron("*/5 * * * *")], retries: 1 },
+  { id: "dispatch", triggers: [cron("*/5 * * * *")], retries: 1, concurrency: { limit: 1 } },
   async ({ step }) => step.run("scan-and-publish", scanAndPublish)
 )
 

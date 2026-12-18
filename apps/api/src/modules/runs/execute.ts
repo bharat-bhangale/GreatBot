@@ -13,10 +13,14 @@ const fixture: Runner = async () => "Fixture digest. No GitHub or AI requests we
 async function eligible(db: Database, config: Config, run: Claim) {
   const { ownerId, agentId, taskId, snapshot } = run;
   if (!snapshot || !config.auth || !config.ALLOWED_REPOS?.includes(snapshot.repo)) return false;
+  const daily = run.trigger === "daily";
+  if (daily && !config.SCHEDULES_ENABLED) return false;
   const [user, agent, task] = await Promise.all([
     db.User.exists({ _id: ownerId, githubId: { $in: config.auth.ALLOWED_GITHUB_IDS } }),
     db.Agent.exists({ _id: agentId, ownerId, enabled: true, tools: "github.read" }),
-    db.Task.exists({ _id: taskId, ownerId, agentId }),
+    db.Task.exists({ _id: taskId, ownerId, agentId, ...(daily && {
+      version: snapshot.taskVersion, "schedule.enabled": true, "schedule.slot": { $in: [0, 1, 2] },
+    }) }),
   ]);
   return Boolean(user && agent && task);
 }
