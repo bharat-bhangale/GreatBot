@@ -15,7 +15,7 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open [localhost:5173](http://localhost:5173) for the empty workspace. **API reachable** means Express responded to the browser. Both the [direct health check](http://localhost:3000/api/health) and the [Vite proxy](http://localhost:5173/api/health) return only `{"ok":true}`. This check does not test the database, AI or scheduler. If it fails, restart the API and select **Retry**. Stop both processes with Ctrl+C and confirm if Windows asks.
+Open the [public sample](http://localhost:5173/#/) to explore a fictional digest without API calls. Select **Sign in** to check workspace availability. **API reachable** means Express responded to the browser. Both the [direct health check](http://localhost:3000/api/health) and the [Vite proxy](http://localhost:5173/api/health) return only `{"ok":true}`. This check does not test the database, AI or scheduler. If it fails, restart the API and select **Retry**. Stop both processes with Ctrl+C and confirm if Windows asks.
 
 ### Optional configuration
 

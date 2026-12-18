@@ -48,7 +48,7 @@ export function Account({ children }: { children: (user: CurrentUser, recheck: (
     try {
       const response = await apiRequest("/api/auth/logout", { method: "POST", session: user });
       if (response.status === 204 || response.status === 401) {
-        history.replaceState(null, "", "/");
+        location.hash = "/";
         setAccount("signed-out");
       } else if (response.status === 403) setAccount("checking");
       else setLogoutFailed(true);

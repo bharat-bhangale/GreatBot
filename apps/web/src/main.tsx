@@ -2,6 +2,7 @@ import { APP_NAME, healthSchema } from "@greatbot/shared";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Account } from "./Account.tsx";
+import { Sample } from "./Sample.tsx";
 import { AgentProfiles } from "./features/agents/AgentProfiles.tsx";
 import { Chat } from "./features/agents/Chat.tsx";
 import { Tasks } from "./features/tasks/Tasks.tsx";
@@ -49,6 +50,7 @@ function Workspace() {
     return () => window.removeEventListener("hashchange", update);
   }, []);
   const chat = /^#\/agents\/([a-f0-9]{24})\/chat$/.exec(hash)?.[1];
+  if (!chat && !/^#\/(dashboard|login)(\/|$)/.test(hash)) return <Sample />;
   return (
     <>
       <header>
@@ -64,6 +66,7 @@ function Workspace() {
       </header>
       <main>
         <h1>Workspace</h1>
+        <a href="#/">Back to sample</a>
         <Account>
           {(user, recheck) => chat ?
             <Chat key={user.id + chat} user={user} agentId={chat} recheck={recheck} /> : (

@@ -257,6 +257,13 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - From `ad87b61`, added one operations document and a private scheduler status check. Verified empty success, redacted failure with timestamp retention, stale and disabled indicators, refresh and minimal public health. Cloud activity remains unverified.
 - Typecheck, lint, 155 fast tests, 76 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F24.
 
+<a id="f24"></a>
+
+### 18 December 2026 · F24 / GB-01 · Public interactive sample verified locally
+
+- From `6171234`, added the public synthetic digest and separated session checks from public routing. Headless Chrome on the production preview at 1280 and 320 px loaded only three static resources before sign-in. Checked every filter by keyboard, empty search, reset, width and simulated unavailable login. Temporary Playwright Core was installed outside the repository.
+- Typecheck, lint, 156 fast tests, 76 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F25.
+
 ---
 
 [Guide index](../README.md)

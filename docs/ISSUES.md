@@ -4,7 +4,7 @@ All application issues begin open. Use **Open**, **In progress**, **Blocked** or
 
 | ID | Work | Status | Required evidence |
 |---|---|---|---|
-| GB-01 | Workspaces and app shell | In progress | F01 and F02 verified. F24 public sample remains open. |
+| GB-01 | Workspaces and app shell | Verified | F01, F02 and [F24 public sample](SESSION_LOG.md#f24) verified locally. |
 | GB-02 | Atlas and typed contracts | Verified | [F03 local MongoDB fixture and indexes](SESSION_LOG.md#f03) and [F04 shared validation and input rejection](SESSION_LOG.md#f04). Atlas connectivity remains untested. |
 | GB-03 | GitHub sign-in | Verified | [F05 sign-in and logout](SESSION_LOG.md#f05) and [F06 two-user isolation and request protection](SESSION_LOG.md#f06) verified locally with fake GitHub and isolated MongoDB. |
 | GB-04 | Agent and task management | Verified | [F07 profile isolation](SESSION_LOG.md#f07) and [F08 assignments, conflicts and saves without execution](SESSION_LOG.md#f08) verified locally. |
@@ -48,7 +48,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | [F21 · Bounded retries](../ZERO_COST_BUILD_GUIDE.md#f21) | GB-08 | Verified | [18 Dec 2026 · backoff, provider reset and exhaustion](SESSION_LOG.md#f21) |
 | [F22 · Lost event and stalled worker recovery](../ZERO_COST_BUILD_GUIDE.md#f22) | GB-08 | Verified | [18 Dec 2026 · lost sends and expired claims](SESSION_LOG.md#f22) |
 | [F23 · Scheduler health indicator](../ZERO_COST_BUILD_GUIDE.md#f23) | GB-09 | Verified | [18 Dec 2026 · private scan time and stale warning](SESSION_LOG.md#f23) |
-| [F24 · Public interactive sample](../ZERO_COST_BUILD_GUIDE.md#f24) | GB-01 | Open | — |
+| [F24 · Public interactive sample](../ZERO_COST_BUILD_GUIDE.md#f24) | GB-01 | Verified | [18 Dec 2026 · Chrome network and keyboard checks](SESSION_LOG.md#f24) |
 | [F25 · Authenticated dashboard](../ZERO_COST_BUILD_GUIDE.md#f25) | GB-09 | Open | — |
 | [F26 · Near-live execution timeline](../ZERO_COST_BUILD_GUIDE.md#f26) | GB-09 | Open | — |
 | [F27 · Verified report viewer](../ZERO_COST_BUILD_GUIDE.md#f27) | GB-09 | Open | — |
