@@ -7,6 +7,7 @@ import { beforeCursor, listQuery, pageOf } from "../../lib/pagination.ts";
 import { workspaceContext } from "../../middleware/workspace.ts";
 import { pauseAgentSchedules } from "../tasks/pause.ts";
 import type { agentProfileSchema } from "./model.ts";
+import { memoryRoutes } from "./memories.ts";
 
 function profile(agent: InferSchemaType<typeof agentProfileSchema> & { _id: Types.ObjectId }) {
   const { _id, name, instructions, enabled, tools } = agent;
@@ -15,6 +16,7 @@ function profile(agent: InferSchemaType<typeof agentProfileSchema> & { _id: Type
 
 export function agentRoutes(db: Database) {
   const router = Router();
+  router.use(memoryRoutes(db));
 
   router.get("/", async (req, res) => {
     const { cursor, limit } = listQuery.parse(req.query);

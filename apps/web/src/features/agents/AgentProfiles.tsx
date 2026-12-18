@@ -5,6 +5,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { apiRequest } from "../../services/api.ts";
 import { usePagedList } from "../../services/usePagedList.ts";
 import { AgentForm } from "./AgentForm.tsx";
+import { Memories } from "./Memories.tsx";
 import "./agents.css";
 
 type Props = {
@@ -18,6 +19,7 @@ export function AgentProfiles({ user, recheck, children }: Props) {
   const { page, setPage, loadState, loadNext } = usePagedList(path, agentPageSchema, recheck);
   const [editing, setEditing] = useState<Agent | "new" | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [memoryId, setMemoryId] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -117,8 +119,12 @@ export function AgentProfiles({ user, recheck, children }: Props) {
                   if (agent.enabled) setConfirmId(agent.id);
                   else void save(agent.id, { enabled: true });
                 }}>{agent.enabled ? "Disable" : "Enable"}</button>
+                <button aria-expanded={memoryId === agent.id} onClick={() => setMemoryId(memoryId === agent.id ? undefined : agent.id)}>
+                  Preferences
+                </button>
               </div>
             )}
+            {memoryId === agent.id && <Memories user={user} agentId={agent.id} recheck={recheck} />}
           </article>
         ))}
       </div>

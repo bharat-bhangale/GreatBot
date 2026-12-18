@@ -40,6 +40,27 @@ async function click(label: string) {
   await act(async () => button(label).click());
 }
 
+it("keeps preference drafts and saved items on failed writes and supports retry", async () => {
+  send.mockResolvedValueOnce(Response.json({ items: [agent], nextCursor: null }))
+    .mockResolvedValueOnce(Response.json({ items: [], nextCursor: null }));
+  await render();
+  await click("Preferences");
+  const input = document.querySelector<HTMLInputElement>(".memory-form input")!;
+  input.value = "Use short bullets.";
+  const saved = { id: "5".repeat(24), text: input.value };
+  send.mockRejectedValueOnce(new Error("offline"));
+  await click("Save preference");
+  expect(input.value).toBe(saved.text);
+  send.mockResolvedValueOnce(Response.json(saved, { status: 201 }));
+  await click("Save preference");
+  send.mockResolvedValueOnce(new Response(null, { status: 503 }));
+  await click("Remove");
+  expect(document.body.textContent).toContain(saved.text);
+  send.mockResolvedValueOnce(new Response(null, { status: 204 }));
+  await click("Remove");
+  expect(document.body.textContent).toContain("No preferences saved");
+});
+
 it("shows an empty state, rejects blank fields and preserves the draft on failed save", async () => {
   send.mockResolvedValueOnce(Response.json({ items: [], nextCursor: null }))
     .mockResolvedValueOnce(new Response("private detail", { status: 503 }));

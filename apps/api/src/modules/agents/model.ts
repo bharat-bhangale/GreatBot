@@ -5,6 +5,7 @@ export const agentProfileSchema = new Schema({
   name: { type: String, required: true, trim: true, maxlength: 60 },
   instructions: { type: String, required: true, trim: true, maxlength: 800 },
   enabled: { type: Boolean, required: true, default: true },
+  memories: [{ text: { type: String, trim: true, required: true, maxlength: 200 } }],
   tools: {
     type: [String], enum: ["github.read"], default: ["github.read"], immutable: true,
     validate: (tools: string[]) => tools.length === 1,

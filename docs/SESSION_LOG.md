@@ -205,6 +205,14 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - Eight injected scenarios verified provider counts, no quota fallback, a maximum of two calls, saved status and redacted failures. GB-06 retains its live-citation check.
 - Typecheck, lint, 146 fast tests, 66 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F17.
 
+<a id="f17"></a>
+
+### 18 December 2026 · F17 / GB-10 · Explicit agent memory verified locally
+
+- From `7c6d5ab`, embedded at most five preferences per owned agent so standalone MongoDB can enforce the cap in one operation. Custom preferences remain local. Approved phrases are read anew before generation.
+- Verified two agents, two users, a race for the fifth slot and UI recovery from failed saves and deletes. Fixed a test that conflated instruction text with preference data. The injected model received the expected list, then an empty list after deletion.
+- Typecheck, lint, 147 fast tests, 67 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F18.
+
 ---
 
 [Guide index](../README.md)

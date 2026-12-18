@@ -18,9 +18,11 @@ export const authUnavailable = Symbol("authUnavailable");
 export const agentDisabled = Symbol("agentDisabled");
 export const versionConflict = Symbol("versionConflict");
 export const reportNotReady = Symbol("reportNotReady");
+export const memoryFull = Symbol("memoryFull");
 
 // Only send fixed public messages. Driver and parser errors can contain entire inputs.
 function describeError(error: unknown) {
+  if (error === memoryFull) return [409, "MEMORY_FULL", "Remove a preference before saving another.", false] as const;
   if (error === serviceDisabled) return [503, "SERVICE_DISABLED", "This service is disabled.", false] as const;
   if (error === reportNotReady) return [409, "REPORT_NOT_READY", "No saved report is available.", false] as const;
   if (error instanceof LimitExceeded) return [429, "RATE_LIMITED", "Request limit reached. Try again later.", true] as const;

@@ -172,7 +172,7 @@ if (!response.ok) throw new Error(result.error.code)
 {"items":[{"role":"user","text":"Which updates should I read first?"},{"role":"assistant","text":"There were no matching updates in the latest report."}]}
 ```
 
-**Save a preference** with `POST /api/agents/:id/memories`. Return the saved item with its new ID. Deletion affects subsequent context construction.
+**Save a preference** with `POST /api/agents/:id/memories`. The response includes the new ID. A full list returns 409 `MEMORY_FULL`. Only approved demo phrases are included in model requests. Other text stays in the application database. Deletion removes the preference from subsequent context construction.
 
 ```json
 {"text":"Keep reports under five bullets."}

@@ -45,6 +45,11 @@ export type RunActivity = z.infer<typeof activitySchema>;
 export type Report = z.infer<typeof reportSchema>;
 
 const text = (limit: number) => z.string().trim().min(1).max(limit);
+export const demoPreference = z.enum(["Keep reports under five bullets.", "Use short bullets.", "Group issues by label."]);
+export const preferenceInput = z.strictObject({ text: text(200) });
+export const preferenceSchema = preferenceInput.extend({ id: objectIdSchema });
+export const preferencePage = z.strictObject({ items: z.array(preferenceSchema).max(5), nextCursor: z.null() });
+export type Preference = z.infer<typeof preferenceSchema>;
 const version = z.int().positive();
 export const createAgentSchema = z.strictObject({
   name: text(60),

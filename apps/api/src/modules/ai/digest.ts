@@ -6,6 +6,7 @@ import { recordStage } from "../runs/activity.ts";
 import { reserveGitHub, reserveModel } from "../usage/allowance.ts";
 import { createWriter, ModelError, type Invoke } from "./model.ts";
 import { sourceReport } from "./policy.ts";
+import { currentPreferences } from "../agents/memories.ts";
 
 type Draft = Awaited<ReturnType<ReturnType<typeof createWriter>>>;
 export type DigestResult = { report: Report; usage: { model?: string; elapsedMs: number } };
@@ -56,7 +57,8 @@ export async function digest(
   const secondary = config.GEMINI_SECONDARY_MODEL;
   const input = { instructions: snapshot.instructions, goal: snapshot.goal, evidence: modelEvidence(evidence) };
   const generate = async (model: typeof primary) => {
-    const draft = await writer(input, signal, model);
+    const preferences = await currentPreferences(db, run.ownerId, run.agentId);
+    const draft = await writer({ ...input, preferences }, signal, model);
     const sample = Boolean(injected.invoke || injected.request);
     return {
       report: buildReport(evidence, draft, sample),

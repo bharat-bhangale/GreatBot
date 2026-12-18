@@ -39,6 +39,31 @@ async function create(name: string, instructions: string) {
   return agentSchema.parse(response.body);
 }
 
+it("guards preferences by owner and agent, including the last available slot", async () => {
+  const first = await create("Prefs", "Group releases.");
+  const second = await create("Other", "List issues.");
+  const endpoint = (id: string) => path + "/" + id + "/memories";
+  const base = endpoint(first.id);
+  const post = (text: string) => alice.client.post(base).set(alice.headers).send({ text });
+  await post(" ").expect(400);
+  await post("a".repeat(201)).expect(400);
+  const saved = await post("  Use short bullets. ").expect(201);
+  expect(saved.body.text).toBe("Use short bullets.");
+  const fresh = await signIn(app, "alice");
+  await fresh.client.get(base).expect(200, { items: [saved.body], nextCursor: null });
+  await alice.client.get(endpoint(second.id)).expect(200, { items: [], nextCursor: null });
+  await bob.client.get(base).expect(404);
+  await bob.client.post(base).set(bob.headers).send({ text: "Other" }).expect(404);
+  await bob.client.delete(base + "/" + saved.body.id).set(bob.headers).expect(404);
+  await alice.client.delete(endpoint(second.id) + "/" + saved.body.id).set(alice.headers).expect(404);
+  for (let i = 0; i < 3; i++) await post("Local " + i).expect(201);
+  const [a, b] = await Promise.all([post("One"), post("Two")]);
+  expect([a.status, b.status].sort()).toEqual([201, 409]);
+  expect((await alice.client.get(base)).body.items).toHaveLength(5);
+  await alice.client.delete(base + "/" + saved.body.id).set(alice.headers).expect(204);
+  expect((await alice.client.get(base)).body.items).toHaveLength(4);
+});
+
 it("persists separate profiles across sessions and edits only the selected profile", async () => {
   const scout = await create(" Release Scout ", " List public releases. ");
   const triage = await create("Issue Triage", "Group public issues by label.");
