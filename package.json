@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "start": "node apps/api/dist/start.js",
     "dev": "concurrently --kill-others --names api,web \"npm run dev -w @greatbot/api\" \"npm run dev -w @greatbot/web\"",
     "typecheck": "npm run typecheck --workspaces",
     "lint": "eslint apps packages --max-warnings 0",

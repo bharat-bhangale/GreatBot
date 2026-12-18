@@ -10,7 +10,7 @@ All application issues begin open. Use **Open**, **In progress**, **Blocked** or
 | GB-04 | Agent and task management | Verified | [F07 profile isolation](SESSION_LOG.md#f07) and [F08 assignments, conflicts and saves without execution](SESSION_LOG.md#f08) verified locally. |
 | GB-05 | Durable fixture execution | Verified | [Enqueue](SESSION_LOG.md#f09), [one result on signed replay](SESSION_LOG.md#f10) and [history after reload](SESSION_LOG.md#f11) verified locally. |
 | GB-06 | GitHub and LangChain | In progress | [Local GitHub reader contract](SESSION_LOG.md#f13). Live citations and fallback remain open. |
-| GB-07 | First cloud deployment | Open | Deployed manual run and timestamp |
+| GB-07 | First cloud deployment | In progress | [Local rehearsal](SESSION_LOG.md#f35). Public URL and deployed manual run pending. |
 | GB-08 | Daily schedules and recovery | In progress | Unattended run, pause and lease recovery |
 | GB-09 | Monitoring and reports | In progress | Reload restores activity and status |
 | GB-10 | Chat and memory | Verified | [Preference deletion](SESSION_LOG.md#f17) and [persisted chat with injected model](SESSION_LOG.md#f18) verified locally. |
@@ -59,7 +59,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | [F32 · End-to-end browser verification](../ZERO_COST_BUILD_GUIDE.md#f32) | GB-12 | Verified | [18 Dec 2026 · Playwright against local Express and MongoDB](SESSION_LOG.md#f32) |
 | [F33 · Performance and free-tier usage checks](../ZERO_COST_BUILD_GUIDE.md#f33) | GB-12 | Verified | [18 Dec 2026 · local query plans and screen request counts](SESSION_LOG.md#f33) |
 | [F34 · Automated quality checks](../ZERO_COST_BUILD_GUIDE.md#f34) | GB-12 | Verified | [18 Dec 2026 · clean install, workflow schema and failure propagation](SESSION_LOG.md#f34) |
-| [F35 · Single-origin cloud deployment](../ZERO_COST_BUILD_GUIDE.md#f35) | GB-07 | Open | — |
+| [F35 · Single-origin cloud deployment](../ZERO_COST_BUILD_GUIDE.md#f35) | GB-07 | Blocked | [18 Dec 2026 · Render package verified locally, cloud authorization pending](SESSION_LOG.md#f35) |
 | [F36 · Cloud worker registration and manual smoke test](../ZERO_COST_BUILD_GUIDE.md#f36) | GB-07 | Open | — |
 | [F37 · Laptop-off acceptance and rollback](../ZERO_COST_BUILD_GUIDE.md#f37) | GB-13 | Open | — |
 | [F38 · Interview portfolio and AI development story](../ZERO_COST_BUILD_GUIDE.md#f38) | GB-14 | Open | — |

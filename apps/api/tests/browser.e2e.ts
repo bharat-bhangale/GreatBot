@@ -3,10 +3,10 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import express from "express";
 import { chromium, type Page } from "playwright";
 import { createApp } from "../src/app.ts";
+import { serveWeb } from "../src/site.ts";
 import { loadConfig } from "../src/config/env.ts";
 import { connectDatabase, disconnectDatabase } from "../src/lib/database.ts";
 import { executeAttempt } from "../src/modules/runs/execute.ts";
@@ -45,9 +45,8 @@ async function startFixture() {
       SCHEDULES_ENABLED: "true", INNGEST_EVENT_KEY: "fixture", INNGEST_SIGNING_KEY: "fixture",
     });
     const recorded: string[] = [];
-    host.use(createApp(config, github, undefined, async event => { recorded.push(event.data.runId); },
-      async () => ({ items: [{ sourceId: "issue-1", summary: "Review the issue." }] })));
-    host.use(express.static(resolve("apps/web/dist")));
+    host.use(serveWeb(createApp(config, github, undefined, async event => { recorded.push(event.data.runId); },
+      async () => ({ items: [{ sourceId: "issue-1", summary: "Review the issue." }] }))));
     async function deliver(degraded: boolean) {
       const id = recorded.shift();
       assert(id);
@@ -100,6 +99,16 @@ async function check() {
       });
       let page = await context.newPage();
       steps.push("mobile sample");
+      const home = await context.request.get(origin);
+      assert.equal(home.status(), 200);
+      const asset = (await home.text()).match(/src="(\/assets\/index-[\w-]+\.js)"/)?.[1];
+      assert(asset);
+      const script = await context.request.get(origin + asset);
+      assert.equal(script.status(), 200);
+      assert.match(script.headers()["cache-control"] ?? "", /immutable/);
+      assert.deepEqual(await (await context.request.get(origin + "/api/health")).json(), { ok: true });
+      assert.equal((await context.request.get(origin + "/api/runs")).status(), 401);
+      assert.equal((await context.request.get(origin + "/api/missing")).status(), 404);
       await page.goto(origin + "/#/");
       await button(page, "Issues");
       await page.getByText("2 of 3 updates").waitFor();

@@ -334,6 +334,14 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - From `4635248`, validated YAML and GitHub workflow schema, pinned action references, minimal permissions and unconditional gates. A temporary clean Windows source copy passed npm ci, all suites and npm run test:e2e with Chrome. A deliberate failing assertion in that copy returned exit 1. The hosted Ubuntu job, its browser install and artifact handling have not run.
 - Typecheck, lint, 167 fast tests, 82 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F35.
 
+<a id="f35"></a>
+
+### 18 December 2026 · F35 / GB-07 · Single-origin package, cloud gate open
+
+- Based on `a4d8e17`. Prepared one Render Free listener and a loopback preview. The production package serves generated assets, applies a dedicated database check and initializes indexes before listening. No Git push, hosted resource, live OAuth app or network change was made.
+- Node 24 passed typecheck, lint, 173 fast tests, 82 integration tests, build and Playwright. The compiled listener served the page, hashed JS and minimal health. It refused unconfigured access with 503 and returned 404 for unknown API paths and dotfiles. Browser fixtures verified anonymous 401, invited callback, logout and two persisted reports using the same web adapter. Live GitHub sign-in remains untested.
+- The [release steps](16-deployment.md#5--build-and-verify-a-single-origin) require explicit publication and provisioning authorization, confirmation of the free plan, a stable HTTPS origin and a separately approved Atlas network policy. Keep AI and schedules disabled for that verification. Do not claim F35 completion or begin F36 until F35 is verified and integrated.
+
 ---
 
 [Guide index](../README.md)

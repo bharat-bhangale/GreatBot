@@ -17,6 +17,10 @@ npm.cmd run dev
 
 Open the [public sample](http://localhost:5173/#/) to explore a fictional digest without API calls. Select **Sign in** to check workspace availability. **API reachable** means Express responded to the browser. Both the [direct health check](http://localhost:3000/api/health) and the [Vite proxy](http://localhost:5173/api/health) return only `{"ok":true}`. This check does not test the database, AI or scheduler. If it fails, restart the API and select **Retry**. Stop both processes with Ctrl+C and confirm if Windows asks.
 
+### Single-origin rehearsal
+
+After `npm ci`, run `npm run build` and `npm start` in a local shell without production settings. The [built sample](http://127.0.0.1:3000/#/) and [health endpoint](http://127.0.0.1:3000/api/health) share one loopback listener. Stop the dev API first if it occupies port 3000. For an isolated signed-in journey, run `npm run test:e2e`. See the [Render preparation and release checks](docs/16-deployment.md#5--build-and-verify-a-single-origin). The cloud deployment remains unverified.
+
 ### Optional configuration
 
 For local overrides, copy [.env.example](.env.example) to `.env.local` in the repository root and restart the dev command. Shell variables take precedence. Never commit secrets or put them in `VITE_*` variables.

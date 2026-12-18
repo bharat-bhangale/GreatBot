@@ -1,10 +1,10 @@
 # 16 · Deploy the free portfolio version
 
-**Target** · One personal, noncommercial Vercel Hobby project serves the React build and Express API. Inngest Cloud wakes the executor through a signed HTTP request. Atlas stores results. The developer machine can be off. There is no resident server process or guaranteed uptime.
+**F35 target** · One [Render Free web service](https://render.com/docs/free) serves the Vite build and Express API. This is a deployment package and local rehearsal. No public URL, cloud OAuth flow or unattended execution has been verified.
 
 ```mermaid
 flowchart LR
-  Dev[GitHub repository] -->|Build| V[Vercel project]
+  Dev[GitHub repository] -->|Build| V[Render web service]
   Browser -->|HTTPS| V
   V -->|TLS| DB[(Atlas Free)]
   V -->|Event| Q[Inngest Cloud]
@@ -13,13 +13,13 @@ flowchart LR
   V --> AI[Gemini unpaid project]
 ```
 
-The [₹0 build guide](../ZERO_COST_BUILD_GUIDE.md#deploy) includes a second free hosting path for restricted Atlas access. Choose one host only. The Vercel-specific examples below describe the original path.
+The [₹0 build guide](../ZERO_COST_BUILD_GUIDE.md#deploy) includes a second free hosting path for restricted Atlas access. Choose one host only. This implementation uses Render so its regional outbound ranges can be reviewed before database access.
 
 ## 1 · Check the free plan boundaries
 
 | Provider | Baseline and decision |
 |---|---|
-| [Vercel Hobby](https://vercel.com/docs/plans/hobby) | Personal noncommercial use under [Vercel terms](https://vercel.com/legal/terms). Review included usage. [Function duration](https://vercel.com/docs/functions/limitations) shows 300 seconds on Hobby with Fluid compute. Keep an attempt below 90 seconds. |
+| [Render Free](https://render.com/docs/free) | Confirm account eligibility and included usage before publishing. A service can sleep after 15 minutes of inactivity. Cold starts may delay or interrupt delivery. |
 | [Inngest Free](https://www.inngest.com/pricing) | 50k monthly executions and five concurrent steps listed. A function and its steps each count. Estimate about 17,280 executions monthly for the dispatcher alone. Monitor actual usage. |
 | [Atlas Free](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) | 0.5 GB total storage, up to 500 connections, automatic pause after 30 days with zero connections. No reliance on paid backup features. |
 | [Gemini](https://ai.google.dev/gemini-api/docs/pricing) | Use only a project without paid billing. Verify the two configured models in the account and check data terms. Never assume a fixed daily allowance. |
@@ -70,7 +70,7 @@ INNGEST_EVENT_KEY=<production-only>
 INNGEST_SIGNING_KEY=<production-only>
 ```
 
-Use actual numeric IDs only after confirming invitations. For production set `NODE_ENV=production`, replace APP_ORIGIN with the HTTPS origin without trailing slash, use production database and OAuth settings, **remove INNGEST_DEV entirely** and supply the two production Inngest keys. Omit local-only PORT on Vercel. Enable AI only after a successful eligibility and smoke check. Enable scheduling after registration and index checks. Missing production secrets must fail closed. No client-side secret variables are needed.
+Keep the development template separate from hosted settings. Omit `INNGEST_DEV` on Render. Use the staged configuration in section 5. Do not copy local credentials or any production secret to a client variable.
 
 ## 4 · Run locally
 
@@ -87,36 +87,21 @@ npx --ignore-scripts=false inngest-cli@latest dev --no-discovery -u http://local
 
 Open `http://localhost:8288` and verify both functions appear. Confirm the health route through port 5173. Use an isolated test DB for automated tests. A local run alone cannot establish cloud availability.
 
-## 5 · Build a single origin
+## 5 · Build and verify a single origin
 
-Use the repository root as Vercel’s project root. Choose the Express framework preset, Node 24.x, install command `npm ci` and build command `npm run build`. Leave framework output detection intact. Vercel’s [Express guide](https://vercel.com/docs/frameworks/backend/express) documents the default export and static assets under root `public/`. Do not depend on `express.static()` for hosted assets.
+Run `npm ci`, `npm run build`, then `npm start` with Node 24 and no production variables. The listener binds only to 127.0.0.1 locally. Open [the sample](http://127.0.0.1:3000/#/) and [health](http://127.0.0.1:3000/api/health). The public sample works without credentials. Unconfigured sign-in returns 503. Run `npm run test:e2e` for a separate isolated rehearsal including OAuth, private denials, session logout and the same static adapter. The local build produces `apps/web/dist` and `apps/api/dist/start.js`. Hash navigation needs no wildcard rewrite.
 
-Root `src/index.ts` should be a small deployment adapter. Use ESM and compatible NodeNext import resolution for server code. Keep the local listener in a separate file.
+### Remaining external steps, only after authorization
 
-```ts
-import { createApp } from "../apps/api/src/app.js"
-export default createApp()
-```
-
-The root build compiles shared contracts, checks the API and runs the web workspace build. From `apps/web/vite.config.ts` configure a dedicated generated output directory. Never put handwritten files in the root public folder when using this example.
-
-```ts
-import { defineConfig } from "vite"
-import react from "@vitejs/plugin-react"
-import tailwindcss from "@tailwindcss/vite"
-
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  server: { port: 5173, strictPort: true, proxy: { "/api": "http://localhost:3000" } },
-  build: { outDir: "../../public", emptyOutDir: true }
-})
-```
-
-Verify `/` and `/index.html` serve the compiled page, a hashed asset loads, `/#/dashboard` refreshes, and `/api/health` returns JSON. If root index resolution differs, add an explicit Express GET for `/` redirecting to `/index.html`. Keep API paths outside SPA fallback rules. Ensure the API imports only shared code and server modules, never Vite bundles.
+1. Confirm personal free eligibility, quotas and absence of paid overages. Choose one [Render web service](https://render.com/docs/web-services) using the repository root and the reviewed commit. Disable automatic deploys until release checks pass. Set [Node 24.x](https://render.com/docs/node-version) and use `npm ci --include=dev && npm run build` and `npm start`. Set health path `/api/health`. Render supplies `RENDER=true` and `PORT`. The listener binds 0.0.0.0 only on Render. It trusts one proxy hop for TLS termination. Verify the platform overwrites forwarding headers and restricts direct access before enabling sessions.
+2. Set `NODE_ENV=production`, `APP_ORIGIN` to the exact assigned HTTPS origin, `AI_ENABLED=false`, `AI_ELIGIBILITY_CONFIRMED=false`, `SCHEDULES_ENABLED=false` and `DIGEST_MODE=github`. Omit model and Inngest keys and all development flags. Verify the sample, hashed assets, JSON health and disabled sign-in. No workspace access is available at this stage.
+3. Review [regional outbound ranges](https://render.com/docs/outbound-ip-addresses) and obtain explicit approval before any Atlas network change. Never open access globally. Provision an authorized Free database named `greatbot_production` with its own least-privilege user and TLS SRV URI. If access cannot be approved, stop here.
+4. Register a separate production GitHub OAuth app with the exact HTTPS origin plus `/api/auth/github/callback`. Set server-only `MONGODB_URI`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `SESSION_SECRET`, `ALLOWED_GITHUB_IDS` and `ALLOWED_REPOS`. Redeploy. Connection and index initialization must complete before listening. Check anonymous 401 responses, invited and denied login, secure cookies, logout, hash reloads and private no-store headers. Do not enqueue live runs before worker registration.
+5. Record the actual URL and commit only after verification. Leave AI and daily schedules disabled until separate provider and delivery checks succeed. The details below are future release steps.
 
 ## 6 · Sync and observe
 
-1. Deploy the production branch. Use the [Inngest Vercel integration](https://www.inngest.com/docs/deploy/vercel) or manually sync `https://<production-host>/api/inngest` from the Inngest dashboard. Resync after changes if manual. Confirm both function IDs and the five-minute trigger. Register one production app only.
+1. Deploy the production branch. Manually sync `https://<production-host>/api/inngest` from the Inngest dashboard. Resync after changes if manual. Confirm both function IDs and the five-minute trigger. Register one production app only.
 2. Check that the hosted endpoint can be reached by Inngest and that production signature verification remains active. Keep session middleware from intercepting this path. Avoid a second scheduler in preview.
 3. Confirm login, create one task, run now and verify a sourced report. Turn on the schedule flag and redeploy. Set a daily time at least ten minutes ahead and turn off the computer. Verify a completed run and the next day’s date when you return.
 4. Review heartbeat age, oldest queued run, retries, terminal failures, model call counts, GitHub remaining quota and Atlas usage. A missing heartbeat for 15 minutes warrants investigation. Check the Inngest dashboard separately because a failed dispatcher cannot report its own outage.
@@ -124,7 +109,7 @@ Verify `/` and `/index.html` serve the compiled page, a hashed asset loads, `/#/
 
 ## Rollback and free-tier recovery
 
-Disable `SCHEDULES_ENABLED` to stop new scheduled work while retaining manual recovery. Disable `AI_ENABLED` to use source lists and turn off model chat. To halt all execution pause both functions in Inngest and revoke affected secrets if needed. Redeploy changed flags, restore the previous tested Vercel deployment and resync its functions. Reconcile pending runs by their original keys before resuming. Avoid destructive database changes during rollback.
+Disable `SCHEDULES_ENABLED` to stop new scheduled work while retaining manual recovery. Disable `AI_ENABLED` to use source lists and turn off model chat. To halt all execution pause both functions in Inngest and revoke affected secrets if needed. Redeploy changed flags, restore the previous tested Render deployment and resync its functions. Reconcile pending runs by their original keys before resuming. Avoid destructive database changes during rollback.
 
 When approaching a free limit, pause new work, reduce the number of enabled schedules or wait for reset. Keep browsing saved results available when possible. Never purchase a worker or silently fail over to a paid provider.
 

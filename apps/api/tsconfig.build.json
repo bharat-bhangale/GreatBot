@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "rootDir": "src" },
-  "include": ["src/app.ts", "src/lib/database.ts"]
+  "include": ["src/app.ts", "src/start.ts", "src/lib/database.ts"]
 }
