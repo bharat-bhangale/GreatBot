@@ -2,6 +2,7 @@ import { taskPageSchema, type AgentPage, type CurrentUser, type Task } from "@gr
 import { useState } from "react";
 import { usePagedList } from "../../services/usePagedList.ts";
 import { RunNow } from "./RunNow.tsx";
+import { Schedule } from "./Schedule.tsx";
 import { TaskForm } from "./TaskForm.tsx";
 import "./tasks.css";
 
@@ -13,7 +14,8 @@ type Props = {
 };
 
 export function Tasks({ user, agents, loadingAgents, recheck }: Props) {
-  const { page, setPage, loadState, loadNext } = usePagedList("/api/tasks", taskPageSchema, recheck);
+  const disabledIds = agents.items.filter(agent => !agent.enabled).map(agent => agent.id).join(",");
+  const { page, setPage, loadState, loadNext } = usePagedList("/api/tasks", taskPageSchema, recheck, disabledIds);
   const loading = loadState === "loading";
   const failed = loadState === "error";
   const [editing, setEditing] = useState<Task | "new" | null>(null);
@@ -61,6 +63,10 @@ export function Tasks({ user, agents, loadingAgents, recheck }: Props) {
               onClick={() => { setNotice(""); setEditing(task); }}>Edit task</button>
             <RunNow user={user} taskId={task.id} recheck={recheck}
               disabled={locked || !agent?.enabled || !user.allowedRepos.includes(task.repo)} />
+            <Schedule key={task.version} user={user} task={task} recheck={recheck}
+              locked={loading || loadingAgents || editing !== null} active={!!agent?.enabled && user.allowedRepos.includes(task.repo)}
+              onSave={saved => setPage(previous => ({ ...previous, items: previous.items.map(item =>
+                item.id === saved.id && item.version <= saved.version ? saved : item) }))} />
           </article>
         );
       })}

@@ -40,7 +40,7 @@ export function createApp(
       resources.use("/agents", agentRoutes(db));
       resources.use("/agents", chatRoutes(db, settings, invoke));
       const publisher = publish ?? (settings.INNGEST_EVENT_KEY ? inngestPublisher(settings.INNGEST_EVENT_KEY) : undefined);
-      resources.use("/tasks", taskRoutes(db, repos, publisher));
+      resources.use("/tasks", taskRoutes(db, settings, publisher));
       resources.use("/runs", runRoutes(db));
       resources.use(workspace);
       browserRouter ??= browserRoutes(db, auth, settings.APP_ORIGIN, repos, githubRequest, resources);

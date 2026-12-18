@@ -3,7 +3,9 @@ import { apiRequest } from "./api.ts";
 
 type Page<T> = { items: T[]; nextCursor: string | null };
 
-export function usePagedList<T>(path: string, schema: { parse(value: unknown): Page<T> }, recheck: () => void) {
+export function usePagedList<T>(
+  path: string, schema: { parse(value: unknown): Page<T> }, recheck: () => void, refreshKey = "",
+) {
   const [page, setPage] = useState<Page<T>>({ items: [], nextCursor: null });
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
 
@@ -29,7 +31,7 @@ export function usePagedList<T>(path: string, schema: { parse(value: unknown): P
     const controller = new AbortController();
     void load(null, controller.signal);
     return () => controller.abort();
-  }, [load]);
+  }, [load, refreshKey]);
 
   return { page, setPage, loadState, loadNext: () => load(page.nextCursor) };
 }

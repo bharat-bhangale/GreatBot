@@ -11,7 +11,7 @@ All application issues begin open. Use **Open**, **In progress**, **Blocked** or
 | GB-05 | Durable fixture execution | Verified | [Enqueue](SESSION_LOG.md#f09), [one result on signed replay](SESSION_LOG.md#f10) and [history after reload](SESSION_LOG.md#f11) verified locally. |
 | GB-06 | GitHub and LangChain | In progress | [Local GitHub reader contract](SESSION_LOG.md#f13). Live citations and fallback remain open. |
 | GB-07 | First cloud deployment | Open | Deployed manual run and timestamp |
-| GB-08 | Daily schedules and recovery | Open | Unattended run, pause and lease recovery |
+| GB-08 | Daily schedules and recovery | In progress | Unattended run, pause and lease recovery |
 | GB-09 | Monitoring and reports | Open | Reload restores activity and status |
 | GB-10 | Chat and memory | Verified | [Preference deletion](SESSION_LOG.md#f17) and [persisted chat with injected model](SESSION_LOG.md#f18) verified locally. |
 | GB-11 | Access and budget controls | In progress | [Login and manual run limits](SESSION_LOG.md#security-limits) verified locally. Further quota and privacy controls remain open. |
@@ -43,7 +43,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | [F16 · Degraded and empty reports](../ZERO_COST_BUILD_GUIDE.md#f16) | GB-06 | Verified | [18 Dec 2026 · empty days, partial coverage, quota and bounded fallback](SESSION_LOG.md#f16) |
 | [F17 · Explicit agent memory](../ZERO_COST_BUILD_GUIDE.md#f17) | GB-10 | Verified | [18 Dec 2026 · atomic five-item cap, privacy and deletion](SESSION_LOG.md#f17) |
 | [F18 · Report-aware AI chat](../ZERO_COST_BUILD_GUIDE.md#f18) | GB-10 | Verified | [18 Dec 2026 · deduplicated exchanges, safe citations and seven-day expiry](SESSION_LOG.md#f18) |
-| [F19 · Daily schedule editor](../ZERO_COST_BUILD_GUIDE.md#f19) | GB-08 | Open | — |
+| [F19 · Daily schedule editor](../ZERO_COST_BUILD_GUIDE.md#f19) | GB-08 | Verified | [18 Dec 2026 · calendar timing, capacity and resume](SESSION_LOG.md#f19) |
 | [F20 · Cloud due-task dispatcher](../ZERO_COST_BUILD_GUIDE.md#f20) | GB-08 | Open | — |
 | [F21 · Bounded retries](../ZERO_COST_BUILD_GUIDE.md#f21) | GB-08 | Open | — |
 | [F22 · Lost event and stalled worker recovery](../ZERO_COST_BUILD_GUIDE.md#f22) | GB-08 | Open | — |

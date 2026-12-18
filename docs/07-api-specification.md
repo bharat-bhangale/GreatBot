@@ -118,6 +118,8 @@ The [run routes](../apps/api/src/modules/runs/routes.ts) check ownership and exc
 
 **Enable daily execution** with `PATCH /api/tasks/694000000000000000000003/schedule`.
 
+The editor defaults to 09:00 Asia/Kolkata. Send an explicit IANA zone and five-minute time. Enabling requires scheduling to be on, a current version, an active profile, an approved repository and capacity (one per owner, three overall). Send only `{"version":2,"enabled":false}` to pause. This releases capacity and retains the time and zone. Resume explicitly with the updated version. Run Now remains available while paused. Reload stale tasks after a 409.
+
 ```json
 {"version":1,"enabled":true,"time":"09:00","timeZone":"Asia/Kolkata"}
 ```

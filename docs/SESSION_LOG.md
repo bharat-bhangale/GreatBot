@@ -221,6 +221,14 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - Verified concurrent and replayed sends, no report, rejected citations, cross-owner denial, six-message context, refresh, expiry, offline model invocation, quota denial and browser draft preservation on a simulated timeout. No live provider calls.
 - Typecheck, lint, 148 fast tests, 69 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F19.
 
+<a id="f19"></a>
+
+### 18 December 2026 · F19 / GB-08 · Daily schedule editor verified locally
+
+- From `0eec21b`, added the authenticated versioned schedule endpoint and task editor. Luxon resolves local days, gaps and folds. The editor displays the server occurrence and refreshes tasks on agent disable.
+- Tested Kolkata, exact-time rollover, both New York transitions, invalid zones, owner boundaries, slot races, stale edits, pause, manual execution and explicit resume. npm reported zero vulnerabilities and the dependency tree resolved.
+- Typecheck, lint, 154 fast tests, 70 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F20.
+
 ---
 
 [Guide index](../README.md)

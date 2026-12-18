@@ -1,4 +1,8 @@
-import { objectIdSchema, runReceiptSchema, taskSchema, taskWriteSchemas } from "@greatbot/shared";
+import { objectIdSchema, runReceiptSchema, taskSchema, taskWriteSchemas, updateScheduleSchema } from "@greatbot/shared";
+import type { Config } from "../../config/env.ts";
+import { enableWithSlot } from "../usage/allowance.ts";
+import { nextDaily } from "./schedule.ts";
+import { pauseAgentSchedules } from "./pause.ts";
 import { Router } from "express";
 import type { InferSchemaType, Types } from "mongoose";
 import { z } from "zod";
@@ -26,9 +30,9 @@ function serialize(task: InferSchemaType<typeof taskModel> & { _id: Types.Object
   });
 }
 
-export function taskRoutes(db: Database, allowedRepos: readonly string[], publish?: RunPublisher) {
+export function taskRoutes(db: Database, settings: Config, publish?: RunPublisher) {
   const router = Router();
-  const writes = taskWriteSchemas(allowedRepos);
+  const writes = taskWriteSchemas(settings.ALLOWED_REPOS ?? []);
 
   async function requireActiveAgent(context: WorkspaceContext, agentId: string) {
     const agent = requireOwned(await db.Agent.findOne(ownedResource(context, agentId)).select("enabled instructions"));
@@ -73,6 +77,37 @@ export function taskRoutes(db: Database, allowedRepos: readonly string[], publis
   router.get("/:id", async (req, res) => {
     const filter = ownedResource(workspaceContext(res), req.params.id);
     res.json(serialize(requireOwned(await db.Task.findOne(filter))));
+  });
+
+  router.patch("/:id/schedule", async (req, res) => {
+    const context = workspaceContext(res);
+    const filter = ownedResource(context, req.params.id);
+    const input = updateScheduleSchema.parse(req.body);
+    const { version } = input;
+    const task = requireOwned(await db.Task.findOne(filter));
+    if (task.version !== version) throw versionConflict;
+    if (!input.enabled) {
+      const paused = await db.Task.findOneAndUpdate({ ...filter, version }, {
+        $set: { "schedule.enabled": false, "schedule.nextRunAt": null },
+        $unset: { "schedule.slot": 1 }, $inc: { version: 1 },
+      }, { runValidators: true, returnDocument: "after" });
+      if (!paused) throw versionConflict;
+      res.json(serialize(paused));
+      return;
+    }
+    const agentId = task.agentId.toHexString();
+    await requireActiveAgent(context, agentId);
+    writes.create.shape.repo.parse(task.repo);
+    const { time, timeZone } = input;
+    const saved = await enableWithSlot(db, settings, context.ownerId, filter._id, version, {
+      time, timeZone, nextRunAt: nextDaily(new Date(), time, timeZone),
+    });
+    if (!saved) throw versionConflict;
+    if (!await db.Agent.exists({ ...ownedResource(context, agentId), enabled: true })) {
+      await pauseAgentSchedules(db, context, agentId);
+      throw agentDisabled;
+    }
+    res.json(serialize(saved));
   });
 
   router.patch("/:id", async (req, res) => {

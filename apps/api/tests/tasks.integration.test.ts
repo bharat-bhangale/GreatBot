@@ -36,7 +36,8 @@ beforeAll(async () => {
   app = createApp(loadConfig({
     APP_ORIGIN: origin, MONGODB_URI: uri, GITHUB_CLIENT_ID: "fixture", GITHUB_CLIENT_SECRET: "fixture",
     SESSION_SECRET: randomUUID(), ALLOWED_GITHUB_IDS: "101,202", ALLOWED_REPOS: "example/repo,example/releases",
-  }), provider);
+    SCHEDULES_ENABLED: "true", INNGEST_EVENT_KEY: "fixture", INNGEST_SIGNING_KEY: "fixture",
+  }), provider, undefined, vi.fn());
   alice = await signIn(app, "alice");
   bob = await signIn(app, "bob");
   input = { agentId: await addAgent(alice), title: "Digest", repo: "example/repo", goal: "List changes." };
@@ -116,6 +117,29 @@ it("commits one concurrent edit and rejects stale retries without overwriting it
   const stale = await edit("Stale").expect(409);
   expect(stale.body.error.code).toBe("VERSION_CONFLICT");
   await alice.client.get(url).expect(200, winner);
+});
+
+it("guards daily edits, pauses on disable, resumes explicitly and allows paused manual runs", async () => {
+  const agentId = await addAgent(alice);
+  const task = await create({ ...input, agentId });
+  const url = path + "/" + task.id;
+  const daily = { version: 1, enabled: true, time: "09:00", timeZone: "Asia/Kolkata" };
+  const patch = (body: object) => alice.client.patch(url + "/schedule").set(alice.headers).send(body);
+  await bob.client.patch(url + "/schedule").set(bob.headers).send(daily).expect(404);
+  await patch({ ...daily, timeZone: "Invalid/Zone" }).expect(400);
+  const result = await patch(daily).expect(200);
+  expect(taskSchema.parse(result.body).schedule.nextRunAt).toMatch(/T03:30:00.000Z$/);
+  await patch(daily).expect(409);
+  const pause = await patch({ version: 2, enabled: false }).expect(200);
+  expect(pause.body.schedule.nextRunAt).toBeNull();
+  await alice.client.post(url + "/runs").set(alice.headers).set("Idempotency-Key", randomUUID()).send({}).expect(202);
+  await patch({ ...daily, version: 3 }).expect(200);
+  const toggle = (enabled: boolean) => alice.client.patch("/api/agents/" + agentId).set(alice.headers).send({ enabled });
+  await toggle(false).expect(200);
+  await patch({ ...daily, version: 5 }).expect(409);
+  await toggle(true).expect(200);
+  expect((await alice.client.get(url)).body.schedule.enabled).toBe(false);
+  expect((await db.Task.findById(task.id))?.schedule?.slot).toBeUndefined();
 });
 
 it("filters and paginates the owner's assignments without leaking other tasks", async () => {

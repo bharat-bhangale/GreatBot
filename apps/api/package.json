@@ -16,12 +16,14 @@
     "express": "^5.3.0",
     "express-session": "^1.19.0",
     "inngest": "^4.28.0",
+    "luxon": "^3.7.2",
     "mongoose": "^9.13.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.19.0",
+    "@types/luxon": "^3.7.6",
     "@types/supertest": "^7.2.1",
     "mongodb-memory-server-core": "^12.0.0",
     "supertest": "^7.3.2"

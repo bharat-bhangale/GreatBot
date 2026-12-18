@@ -47,6 +47,19 @@ async function click(text: string) {
   await act(async () => button(text).click());
 }
 
+it("defaults to Kolkata, preserves a conflicted schedule and shows the server occurrence", async () => {
+  await render();
+  await click("Schedule");
+  send.mockResolvedValueOnce(new Response(null, { status: 409 }));
+  await click("Enable daily");
+  const daily = { enabled: true, time: "09:00", timeZone: "Asia/Kolkata" };
+  expect(JSON.parse(String(send.mock.calls[1]?.[1]?.body))).toEqual({ ...daily, version: 1 });
+  send.mockResolvedValueOnce(Response.json({ ...task, version: 2,
+    schedule: { ...daily, nextRunAt: "2026-12-19T03:30:00.000Z" } }));
+  await click("Reload task");
+  expect(document.body.textContent).toContain("09:00 (Asia/Kolkata)");
+});
+
 it("offers enabled agents and approved repositories and prevents duplicate submissions", async () => {
   await render([]);
   expect(document.body.textContent).toContain("No tasks yet");

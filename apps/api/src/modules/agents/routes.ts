@@ -48,6 +48,8 @@ export function agentRoutes(db: Database) {
     const agent = await db.Agent.findOneAndUpdate(filter, { $set: changes }, {
       runValidators: true, returnDocument: "after",
     });
+    // Catch schedule saves racing the first pause and the profile write.
+    if (changes.enabled === false) await pauseAgentSchedules(db, context, filter._id);
     res.json(profile(requireOwned(agent)));
   });
   return router;
