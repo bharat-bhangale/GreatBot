@@ -5,7 +5,7 @@ import type { Config } from "../../config/env.ts";
 import type { Database } from "../../lib/database.ts";
 import { ownedResource, requireOwned } from "../../lib/ownership.ts";
 import { beforeCursor, listQuery, pageOf } from "../../lib/pagination.ts";
-import { agentDisabled, chatBusy, reportNotReady, routeNotFound } from "../../middleware/errors.ts";
+import { agentDisabled, authForbidden, chatBusy, reportNotReady, routeNotFound } from "../../middleware/errors.ts";
 import { workspaceContext } from "../../middleware/workspace.ts";
 import { currentPreferences } from "../agents/memories.ts";
 import { safeSummary } from "../ai/digest.ts";
@@ -65,12 +65,22 @@ export function chatRoutes(db: Database, config: Config, invoke?: Invoke) {
       $setOnInsert: { expiresAt: new Date(now.getTime() + 7 * 86_400_000) },
     }, { upsert: true, returnDocument: "after" }).orFail();
     const guard = { ...identity, _id: claim._id, claimId };
+    const authorize = async () => {
+      const login = req.session.login;
+      if (!login || login.expiresAt <= Date.now() || !config.auth ||
+          !await db.sessions.findOne({ _id: req.sessionID }, { projection: { _id: 1 } }) ||
+          !await db.User.exists({ _id: owner.ownerId, githubId: { $in: config.auth.ALLOWED_GITHUB_IDS } })) {
+        throw authForbidden;
+      }
+      if (!run.snapshot || !config.ALLOWED_REPOS?.includes(run.snapshot.repo)) throw reportNotReady;
+      if (!await db.Agent.exists({ ...owner, enabled: true })) throw agentDisabled;
+    };
     try {
       const history = await db.Exchange.find({
         ...scope, expiresAt: { $gt: now }, answer: { $exists: true },
       }).sort({ createdAt: -1, _id: -1 }).limit(3);
       const preferences = await currentPreferences(db, agent.ownerId, agent._id);
-      const writer = createWriter(config, () => reserveModel(db, config), invoke);
+      const writer = createWriter(config, () => reserveModel(db, config), invoke, authorize);
       const answer = await writer({
         question: text, preferences,
         report: { mode: report.mode, truncated: report.truncated, missing: report.missing,
@@ -89,8 +99,8 @@ export function chatRoutes(db: Database, config: Config, invoke?: Invoke) {
         sources.push({ id: source.id, url: source.url, timestamp: source.timestamp });
         return summary + " [" + sources.length + "]";
       });
-      if (!await db.Agent.exists({ ...owner, enabled: true })) throw agentDisabled;
-      const saved = await db.Exchange.findOneAndUpdate(guard, {
+      await authorize();
+      const saved = await db.Exchange.findOneAndUpdate({ ...guard, leaseUntil: { $gt: new Date() } }, {
         $set: { answer: lines.join("\n"), sources }, $unset: { claimId: 1, leaseUntil: 1 },
       }, { runValidators: true, returnDocument: "after" });
       if (!saved) throw routeNotFound;

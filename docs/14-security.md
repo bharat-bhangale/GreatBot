@@ -36,6 +36,13 @@ Store only necessary user identity and session metadata. Use [express-session](h
 - [ ] Recheck membership, agent state and allowed repository in background jobs. Stop work on revocation. Scheduled edits before a run starts invalidate the old snapshot.
 - [ ] Apply Helmet headers, restrictive same-origin content policy, no-store on private API responses, and no open cross-origin access.
 
+## F30 local review and residual risks
+
+- [Workspace middleware](../apps/api/src/middleware/workspace.ts) checks active invitations, origin and session-bound tokens. [OAuth routes](../apps/api/src/modules/auth/routes.ts) consume the pending session once and rotate the cookie after login. Resource filters include the authenticated owner and relevant parent identifiers.
+- [Chat](../apps/api/src/modules/chat/routes.ts) rechecks persisted session existence, active membership, enabled profile and repository eligibility before invoking a provider and again before saving. The [digest](../apps/api/src/modules/ai/digest.ts) checks eligibility after reserving each call. A revocation cannot recall an already transmitted request. A rejected call can still consume a reservation. Environment allowlist changes require restarting deployed instances.
+- [Express](../apps/api/src/app.ts) sets security headers and no-store before parsing API requests, including malformed bodies. [Inngest](../apps/api/src/modules/runs/worker.ts) uses its own signed production adapter and separate payload limit. Verify HTML response headers, HTTPS termination, forwarded IP handling and access-log redaction on the actual host before enabling live access. Application tests cannot establish how a host records OAuth query strings.
+- [Report rendering](../apps/web/src/features/runs/ReportView.tsx) uses text and verified source links. The public example is synthetic. Bundle scanning checks known configuration names and fixture markers. It cannot identify every possible sensitive value. No real provider or hosted identity was used in this review.
+
 ## Free AI privacy gate
 
 Read the [Gemini API terms](https://ai.google.dev/gemini-api/terms) before inviting anyone. Use the live workspace only for eligible adult developers in supported locations for professional developer use. The terms require paid services for API clients offered in the EEA, Switzerland or UK. Keep the live invitation list limited to confirmed eligible users. The public sample is static and makes no model requests. If eligibility cannot be established, keep AI disabled and use the source-only workflow.

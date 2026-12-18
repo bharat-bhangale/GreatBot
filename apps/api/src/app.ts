@@ -1,5 +1,6 @@
 import { healthSchema } from "@greatbot/shared";
 import express from "express";
+import helmet from "helmet";
 import { config, type Config } from "./config/env.ts";
 import { connectDatabase } from "./lib/database.ts";
 import { apiErrorHandler, authUnavailable, requestId, routeNotFound } from "./middleware/errors.ts";
@@ -17,8 +18,19 @@ export function createApp(
   publish?: RunPublisher, invoke?: Invoke,
 ) {
   const app = express();
-  app.disable("x-powered-by");
+  app.use(helmet({
+    contentSecurityPolicy: { directives: {
+      defaultSrc: ["'self'"], frameAncestors: ["'none'"], formAction: ["'self'"], objectSrc: ["'none'"],
+      upgradeInsecureRequests: settings.APP_ORIGIN.startsWith("https://") ? [] : null,
+    } },
+    strictTransportSecurity: settings.APP_ORIGIN.startsWith("https://"),
+    xFrameOptions: { action: "deny" },
+  }));
   app.use("/api", requestId);
+  app.use("/api", (_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
   const worker = signedWorker(settings);
   if (worker) app.all("/api/inngest", express.json({ limit: "1mb" }), worker);
   app.use("/api", express.json({ limit: "16kb" }));
@@ -30,7 +42,6 @@ export function createApp(
   app.use("/api", async (req, res, next) => {
     // Only browser API namespaces use sessions. Inngest verifies its own signatures.
     if (!/^\/(auth|agents|tasks|runs)(?:\/|$)/i.test(req.path)) return next();
-    res.set({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
     const auth = settings.auth;
     if (!auth) throw authUnavailable;
     if (!browserRouter) {

@@ -89,6 +89,19 @@ it("keeps health public, signed routes separate and workspace requests authentic
   await request(app).patch(path).set(alice.headers).expect(401);
 });
 
+it("protects private responses including early parser failures", async () => {
+  const result = await alice.client.get("/api/tasks").expect(200);
+  expect(result.headers["cache-control"]).toBe("no-store");
+  expect(result.headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(result.headers["x-content-type-options"]).toBe("nosniff");
+  expect(result.headers["x-frame-options"]).toBe("DENY");
+  expect(result.headers["access-control-allow-origin"]).toBeUndefined();
+  const error = await alice.client.post("/api/tasks").set(alice.headers)
+    .send({ title: "private-marker".repeat(1500) }).expect(413);
+  expect(error.headers["cache-control"]).toBe("no-store");
+  expect(error.text).not.toContain("private-marker");
+});
+
 it("isolates lists and hides inaccessible and mismatched parent records", async () => {
   expect(alice.user.id).not.toBe(bob.user.id);
   expect(alice.user.csrfToken).not.toBe(bob.user.csrfToken);

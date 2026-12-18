@@ -58,7 +58,9 @@ function provider(apiKey: string): Invoke {
   };
 }
 
-export function createWriter(config: Config, reserve: () => Promise<void>, injected?: Invoke) {
+export function createWriter(
+  config: Config, reserve: () => Promise<void>, injected?: Invoke, authorize?: () => Promise<void>,
+) {
   return async (data: unknown, parent: AbortSignal, model = config.GEMINI_MODEL ?? "gemini-3.5-flash-lite") => {
     if (!config.AI_ENABLED) throw new ModelError("AI_DISABLED");
     if (!config.AI_ELIGIBILITY_CONFIRMED || !config.GOOGLE_API_KEY) throw new ModelError("INELIGIBLE");
@@ -73,6 +75,8 @@ export function createWriter(config: Config, reserve: () => Promise<void>, injec
     } catch (error) {
       throw new ModelError(error instanceof LimitExceeded ? "QUOTA" : "RESERVATION_FAILED");
     }
+    // Keep authorization errors distinct from quota or upstream failures.
+    if (authorize) await authorize();
     const signal = AbortSignal.any([parent, AbortSignal.timeout(30_000)]);
     const invoke = injected ?? provider(config.GOOGLE_API_KEY);
     try {

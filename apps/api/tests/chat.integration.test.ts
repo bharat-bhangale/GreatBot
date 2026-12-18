@@ -5,6 +5,7 @@ import { createApp } from "../src/app.ts";
 import { loadConfig } from "../src/config/env.ts";
 import { connectDatabase, disconnectDatabase, type Database } from "../src/lib/database.ts";
 import type { Invoke } from "../src/modules/ai/model.ts";
+import * as memories from "../src/modules/agents/memories.ts";
 import { startIsolatedServer } from "./isolated-mongo.ts";
 import { github, origin, signIn } from "./workspace-client.ts";
 
@@ -91,4 +92,42 @@ it("keeps failed replies out of history, skips unsafe citations and limits recen
   const count = invoke.mock.calls.length;
   await post().expect(429);
   expect(invoke).toHaveBeenCalledTimes(count);
+});
+
+it("blocks a disable during chat preparation before any model call", async () => {
+  const { agent, post, report } = await fixture(alice);
+  await report();
+  const before = invoke.mock.calls.length;
+  const preferences = vi.spyOn(memories, "currentPreferences").mockImplementationOnce(async () => {
+    await agent.updateOne({ enabled: false });
+    return [];
+  });
+  try {
+    await post().expect(409);
+    expect(invoke).toHaveBeenCalledTimes(before);
+    expect(await db.Exchange.countDocuments({ agentId: agent.id })).toBe(0);
+  } finally {
+    preferences.mockRestore();
+  }
+});
+
+it("discards an in-flight reply after logout", async () => {
+  const session = await signIn(app, "alice");
+  const { agent, post, report } = await fixture(session);
+  await report();
+  invoke.mockImplementationOnce(async () => {
+    await session.client.post("/api/auth/logout").set(session.headers).expect(204);
+    return { items: [{ sourceId: "report", summary: "Discard this." }] };
+  });
+  await post().expect(403);
+  expect(await db.Exchange.countDocuments({ agentId: agent.id })).toBe(0);
+});
+
+it("does not send a report from a removed repository", async () => {
+  const { post, report } = await fixture(alice);
+  const run = await report();
+  await run.updateOne({ "snapshot.repo": "removed/repo" });
+  const before = invoke.mock.calls.length;
+  await post().expect(409);
+  expect(invoke).toHaveBeenCalledTimes(before);
 });

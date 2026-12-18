@@ -46,17 +46,16 @@ export async function digest(
   if (!snapshot || !claimId) throw new Error("Incomplete claim");
   await recordStage(db, run.id, attempt, "fetching", claimId);
   const evidence = await readGitHub(config.ALLOWED_REPOS ?? [], snapshot.repo, run.scheduledFor, signal,
-    async () => { await recheck(); await reserveGitHub(db, config); }, injected.request);
+    async () => { await reserveGitHub(db, config); await recheck(); }, injected.request);
   const fallback = (reason?: string) => ({
     report: sourceReport(evidence, reason), usage: { elapsedMs: Date.now() - started },
   });
   if (evidence.issues.failure || evidence.releases.failure ||
       !evidence.releases.items.length && !evidence.issues.items.length) return fallback();
   const writer = createWriter(config, async () => {
-    await recheck();
     await reserveModel(db, config);
     await recordStage(db, run.id, attempt, "summarizing", claimId);
-  }, injected.invoke);
+  }, injected.invoke, recheck);
   const primary = config.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
   const secondary = config.GEMINI_SECONDARY_MODEL;
   const input = { instructions: snapshot.instructions, goal: snapshot.goal, evidence: modelEvidence(evidence) };

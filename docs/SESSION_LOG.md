@@ -299,6 +299,13 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - From `d8ff46c`, shared branding, added responsive navigation, reduced motion, status labels and a native confirmation dialog. Chrome checked 360/1280 px, 100%/200% CSS zoom, a 100-character repo name, history error, keyboard-only dialog/Escape focus, execution, report reload and logout with fixtures. Updated the temporary browser test to expect the long fixture URL and tab to the sign-in link. Native browser zoom and screen readers remain unverified.
 - Typecheck, lint, 164 fast tests, 77 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F30.
 
+<a id="f30"></a>
+
+### 18 December 2026 · F30 / GB-11 · Security and privacy review verified locally
+
+- From `7612472`, closed the chat authorization gap and moved provider checks to the call boundary. Tested disable during preparation, logout during generation, removed repositories, private cache policy and parser denial. Three built assets had zero known server or fixture markers. npm reported zero vulnerabilities and the dependency tree resolved. Host and in-flight limitations are in [the security review](14-security.md#f30-local-review-and-residual-risks).
+- Typecheck, lint, 164 fast tests, 81 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F31.
+
 ---
 
 [Guide index](../README.md)
