@@ -93,6 +93,10 @@ sequenceDiagram
 
 ## Retry ownership and execution limits
 
+Recovery runs before new daily inserts on the same trigger. It examines up to 20 records, including expired worker leases and missing or stale delivery acknowledgements. A conditional update reserves a new generation for two minutes. Only a successful send sets `dispatchAt`. An acknowledged but unclaimed run becomes eligible again after ten minutes. The daily switch stops new occurrences. Accepted work still recovers with the event and signing keys present, subject to current invitation, profile, repository and task checks.
+
+A crash after an external read or model response can repeat that call. Three claims with up to two source reads and two model calls each bound a run to six of each, subject to tighter allowances. The claim and lease guards protect the final report from stale writers.
+
 The [retry scan](../apps/api/src/modules/runs/retry.ts) runs on the same five-minute trigger when an event key is configured. Manual retries remain independent of the daily scheduling switch. Each due retry returns to `queued` with a new delivery generation and the original first start and source window. Clients can inspect `retryAt` and `errorCode` in the run detail. Permanent source denials take precedence over transient errors when both endpoints fail.
 
 The run record owns the retry count. The executor disables SDK function retries and model SDK retries to avoid multiplying calls. Inngest delivers the event and checkpoints the attempt. MongoDB stores application-visible progress and retry deadlines. The scanner dispatches due retries. The dispatcher itself can repeat its idempotent scan once.

@@ -243,6 +243,13 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - From `1127e55`, added retry deadlines, status reasons and guarded redispatch. Advanced a fake clock through fetch failure, a 429 with a longer reset and success. Verified no fourth claim, no repeat AI calls, permanent denial and terminal expiry.
 - Typecheck, lint, 154 fast tests, 73 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F22.
 
+<a id="f22"></a>
+
+### 18 December 2026 · F22 / GB-08 · Lost event and stalled worker recovery verified locally
+
+- From `867fb5e`, extended the shared scan to handle missing and old sends, overlapping generation reservations and expired leases. A simulated worker crash repeated generation twice in total and yielded one final report. Verified rejection of stale progress and completion. External reads can repeat after a crash.
+- Typecheck, lint, 154 fast tests, 75 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F23.
+
 ---
 
 [Guide index](../README.md)

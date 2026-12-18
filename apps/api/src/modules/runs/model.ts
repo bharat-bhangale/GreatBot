@@ -26,6 +26,7 @@ export const runSchema = new Schema({
   eventSeq: { type: Number, default: 0, min: 0 },
   stage: { type: String, enum: runStageSchema.options },
   dispatchAt: Date,
+  dispatchReservedAt: Date,
   retryAt: Date,
   leaseUntil: Date,
   claimId: String,

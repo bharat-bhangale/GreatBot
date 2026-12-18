@@ -7,6 +7,8 @@ import { connectDatabase, disconnectDatabase, type Database } from "../src/lib/d
 import { executeAttempt } from "../src/modules/runs/execute.ts";
 import { dispatchDue } from "../src/modules/runs/dispatch.ts";
 import { dispatchRetries } from "../src/modules/runs/retry.ts";
+import { recordStage } from "../src/modules/runs/activity.ts";
+import type { RunPublisher } from "../src/modules/runs/publisher.ts";
 import { buildReport } from "../src/modules/ai/digest.ts";
 import type { Invoke } from "../src/modules/ai/model.ts";
 import { startIsolatedServer } from "./isolated-mongo.ts";
@@ -75,6 +77,51 @@ it("coalesces missed days, recovers a failed advance and cancels a paused daily 
   await db.Task.updateOne(task, { $set: { "schedule.enabled": false }, $inc: { version: 1 } });
   expect(await executeAttempt(db, enabled, run.id)).toEqual({ status: "cancelled" });
   expect(await executeAttempt(db, config, manual.id)).toEqual({ status: "succeeded" });
+});
+
+it("reserves one recovery generation across scans and recovers missing, failed and stale sends", async () => {
+  const run = await fixture();
+  const now = new Date();
+  const send = vi.fn<RunPublisher>().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(undefined);
+  await Promise.all([dispatchRetries(db, send, now), dispatchRetries(db, send, now)]);
+  expect(send).toHaveBeenCalledTimes(1);
+  expect((await db.Run.findById(run.id))?.dispatchAt).toBeUndefined();
+  await dispatchRetries(db, send, new Date(now.getTime() + 300_000));
+  expect(send.mock.calls.map(([event]) => event.id)).toEqual([`run:${run.id}:1`, `run:${run.id}:2`]);
+  const saved = await db.Run.findById(run.id).orFail();
+  expect(saved.dispatchAt).toBeInstanceOf(Date);
+  await dispatchRetries(db, send, now);
+  expect(send).toHaveBeenCalledTimes(2);
+  await dispatchRetries(db, send, new Date(saved.dispatchAt!.getTime() + 600_001));
+  expect(send).toHaveBeenCalledTimes(3);
+  expect(await executeAttempt(db, config, run.id)).toEqual({ status: "succeeded" });
+});
+
+it("fences a worker stalled after generation, including its late progress and report", async () => {
+  const run = await fixture();
+  const generated = vi.fn(() => "fresh");
+  let oldClaim: string | null | undefined;
+  let newClaim: string | null | undefined;
+  const result = await executeAttempt(db, config, run.id, async old => {
+    oldClaim = old.claimId;
+    generated();
+    await old.updateOne({ leaseUntil: new Date(Date.now() - 1) });
+    await dispatchRetries(db, vi.fn());
+    await executeAttempt(db, config, run.id, async next => {
+      newClaim = next.claimId;
+      await recordStage(db, run.id, old.attempt, "summarizing", old.claimId!);
+      return generated();
+    });
+    return "stale";
+  });
+  expect(result.status).toBe("stale");
+  expect(oldClaim).toBeTruthy();
+  expect(newClaim).not.toEqual(oldClaim);
+  expect(generated).toHaveBeenCalledTimes(2);
+  expect(await db.Event.exists({ runId: run.id, stage: "summarizing" })).toBeNull();
+  expect(await db.Run.findById(run.id)).toMatchObject({
+    attempt: 2, status: "succeeded", report: { markdown: "fresh" },
+  });
 });
 
 it("verifies signed production HTTP delivery independently of browser sessions and safely replays", async () => {
