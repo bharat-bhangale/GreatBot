@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./sample.css";
+import { Brand } from "./Brand.tsx";
 
 const entries = [
   { kind: "Release", id: "v2.4.0", title: "Faster incremental builds",
@@ -18,19 +19,14 @@ export function Sample() {
     [item.title, item.text, item.id].join(" ").toLowerCase().includes(search.trim().toLowerCase()));
 
   return <div className="sample">
-    <header><div className="brand">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-        <rect width="34" height="34" rx="10" fill="#173c38" />
-        <path d="M8 10h18v13H15l-5 4v-4H8Z" fill="#92efbf" />
-        <path d="M14 15v4m6-4v4" stroke="#173c38" strokeWidth="2.5" />
-      </svg>
-      GreatBot <span className="sample-tag">Sample data</span>
+    <Brand>
+      <span className="sample-tag">Sample data</span>
       <a href="#/login">Sign in <span>· Invite only</span></a>
-    </div></header>
+    </Brand>
     <main>
       <div className="sample-hero">
         <small>REPOSITORY MONITOR</small>
-        <h1>What changed overnight?</h1>
+        <h1 tabIndex={-1}>What changed overnight?</h1>
         <p>GreatBot checks public repositories on a schedule and saves a digest of releases
           and issues, even when your browser is closed.</p>
         <svg viewBox="0 0 210 110" aria-hidden="true">

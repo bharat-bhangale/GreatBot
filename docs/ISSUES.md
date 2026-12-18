@@ -53,7 +53,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | [F26 · Near-live execution timeline](../ZERO_COST_BUILD_GUIDE.md#f26) | GB-09 | Verified | [18 Dec 2026 · visibility, rate limits and reconciliation](SESSION_LOG.md#f26) |
 | [F27 · Verified report viewer](../ZERO_COST_BUILD_GUIDE.md#f27) | GB-09 | Verified | [18 Dec 2026 · escaped report, approved GitHub links and copy fallback](SESSION_LOG.md#f27) |
 | [F28 · In-app completion notifications](../ZERO_COST_BUILD_GUIDE.md#f28) | GB-09 | Verified | [18 Dec 2026 · session-bound polling and per-account seen IDs](SESSION_LOG.md#f28) |
-| [F29 · Responsive and accessible UI](../ZERO_COST_BUILD_GUIDE.md#f29) | GB-09 | Open | — |
+| [F29 · Responsive and accessible UI](../ZERO_COST_BUILD_GUIDE.md#f29) | GB-09 | Verified | [18 Dec 2026 · responsive navigation, keyboard and focus](SESSION_LOG.md#f29) |
 | [F30 · Security and privacy review](../ZERO_COST_BUILD_GUIDE.md#f30) | GB-11 | Open | — |
 | [F31 · Deterministic workflow tests](../ZERO_COST_BUILD_GUIDE.md#f31) | GB-12 | Open | — |
 | [F32 · End-to-end browser verification](../ZERO_COST_BUILD_GUIDE.md#f32) | GB-12 | Open | — |

@@ -292,6 +292,13 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - From `13a3b26`, added an accessible terminal result list and ID-only acknowledgments. Addressed the stale-tab risk by binding browser reads to the original session, rejecting replaced cookies without clearing the new session. Verified two isolated clients, repeated polls, reload, out-of-order results, blocked storage, account changes and Chrome mobile sign-out using fixtures.
 - Typecheck, lint, 164 fast tests, 77 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F29.
 
+<a id="f29"></a>
+
+### 18 December 2026 · F29 / GB-09 · Responsive and accessible UI verified locally
+
+- From `d8ff46c`, shared branding, added responsive navigation, reduced motion, status labels and a native confirmation dialog. Chrome checked 360/1280 px, 100%/200% CSS zoom, a 100-character repo name, history error, keyboard-only dialog/Escape focus, execution, report reload and logout with fixtures. Updated the temporary browser test to expect the long fixture URL and tab to the sign-in link. Native browser zoom and screen readers remain unverified.
+- Typecheck, lint, 164 fast tests, 77 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F30.
+
 ---
 
 [Guide index](../README.md)

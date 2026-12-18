@@ -148,6 +148,10 @@ it("edits, confirms disable and explains that enabling leaves schedules paused",
   expect(document.querySelector("h3")?.textContent).toBe(edited.name);
   expect(JSON.parse(String(send.mock.calls[1]?.[1]?.body))).toEqual({ name: edited.name });
   await click("Disable");
+  expect(document.querySelector("dialog")?.getAttribute("aria-labelledby")).toBe("disable-title");
+  await click("Cancel");
+  expect(document.activeElement).toBe(button("Disable"));
+  await click("Disable");
   expect(document.body.textContent).toContain("pause its schedules");
   expect(send).toHaveBeenCalledTimes(2);
   await click("Confirm disable");

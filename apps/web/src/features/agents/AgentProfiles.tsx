@@ -1,7 +1,7 @@
 import {
   agentPageSchema, agentSchema, type Agent, type AgentPage, type CreateAgent, type CurrentUser, type UpdateAgent,
 } from "@greatbot/shared";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { apiRequest } from "../../services/api.ts";
 import { usePagedList } from "../../services/usePagedList.ts";
 import { AgentForm } from "./AgentForm.tsx";
@@ -24,6 +24,16 @@ export function AgentProfiles({ user, recheck, children }: Props) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const submitting = useRef(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (confirmId) {
+      dialog.current?.showModal?.();
+    } else if (trigger.current) {
+      trigger.current.focus();
+      trigger.current = null;
+    }
+  }, [confirmId]);
 
   function closeEditor() {
     setEditing(null);
@@ -81,13 +91,13 @@ export function AgentProfiles({ user, recheck, children }: Props) {
   const profiles = (
     <section className="workspace-panel agents" aria-labelledby="profiles">
       <div className="agent-heading">
-        <h2 id="profiles">Agent profiles</h2>
+        <h2 id="profiles" tabIndex={-1}>Agent profiles</h2>
         {!editing && <button className="primary" disabled={locked || loadState === "error"}
           onClick={() => { closeEditor(); setEditing("new"); }}>+ New agent</button>}
       </div>
       {editing && <AgentForm agent={editing === "new" ? undefined : editing} saving={saving}
         onCancel={closeEditor} onSave={submitProfile} />}
-      {error && <p role="alert">{error}</p>}
+      {error && !confirmId && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       {loadState === "ready" && !page.items.length && !editing && (
         <p>No agents yet. Create a profile to save your GitHub digest instructions.</p>
@@ -102,29 +112,36 @@ export function AgentProfiles({ user, recheck, children }: Props) {
             <p className="instructions">{agent.instructions}</p>
             <small>Read-only tool · {agent.tools.join(", ")}</small>
             <a href={`#/agents/${agent.id}/chat`}>Open chat</a>
-            {confirmId === agent.id ? (
-              <>
+            {confirmId === agent.id && (
+              <dialog ref={dialog} aria-labelledby="disable-title" onCancel={event => {
+                event.preventDefault();
+                if (!saving) closeEditor();
+              }}>
+                <h3 id="disable-title">Disable {agent.name}?</h3>
                 <p>Disable this agent and pause its schedules? Enabling it later won’t restart them.</p>
+                {error && <p role="alert">{error}</p>}
                 <div className="agent-actions">
+                  <button disabled={saving} onClick={closeEditor}>Cancel</button>
                   <button disabled={saving} onClick={() => void save(agent.id, { enabled: false })}>
                     {saving ? "Disabling…" : "Confirm disable"}
                   </button>
-                  <button disabled={saving} onClick={closeEditor}>Cancel</button>
                 </div>
-              </>
-            ) : (
+              </dialog>
+            )}
               <div className="agent-actions">
                 <button disabled={locked} onClick={() => { closeEditor(); setEditing(agent); }}>Edit</button>
-                <button disabled={locked} onClick={() => {
+                <button disabled={locked} onClick={event => {
                   closeEditor();
-                  if (agent.enabled) setConfirmId(agent.id);
+                  if (agent.enabled) {
+                    trigger.current = event.currentTarget;
+                    setConfirmId(agent.id);
+                  }
                   else void save(agent.id, { enabled: true });
                 }}>{agent.enabled ? "Disable" : "Enable"}</button>
                 <button aria-expanded={memoryId === agent.id} onClick={() => setMemoryId(memoryId === agent.id ? undefined : agent.id)}>
                   Preferences
                 </button>
               </div>
-            )}
             {memoryId === agent.id && <Memories user={user} agentId={agent.id} recheck={recheck} />}
           </article>
         ))}

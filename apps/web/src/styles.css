@@ -146,3 +146,42 @@ p { max-width: 34ch; margin: auto; color: #566765; line-height: 1.55; }
 }
 .workspace-panel form textarea { resize: vertical; }
 .workspace-panel form [aria-invalid="true"] { border-color: #a12828; }
+
+* { box-sizing: border-box; }
+:focus-visible { outline: 3px solid #095fb2; outline-offset: 3px; }
+:is(button, summary, input, select) { min-height: 2.75rem; }
+summary { cursor: pointer; padding-block: .6rem; font-weight: 650; }
+.workspace { width: min(72rem, 92%); padding-bottom: 3rem; }
+.workspace-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin: 2rem 0 1rem; }
+.workspace-title h1 { margin: 0; }
+.workspace a { color: #125847; text-underline-offset: .2em; }
+.workspace .account a { color: white; }
+.workspace > p { margin: 0 0 1.5rem; max-width: none; }
+.workspace-layout { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1.5rem; }
+.workspace-nav { display: grid; align-self: start; position: sticky; top: 1rem; background: #173c38; border-radius: 1rem; padding: .6rem; }
+.workspace-nav button { color: white; text-align: left; font: 600 1rem system-ui; border: none; padding: .65rem; background: none; cursor: pointer; border-radius: .5rem; }
+.workspace-nav button:is(:hover, :focus-visible) { background: #d9f7e8; color: #173c38; }
+.workspace-panel :is(h2, h3) { scroll-margin-top: 2rem; }
+.workspace-panel h2 { font-size: 1.25rem; letter-spacing: -.025em; }
+.workspace-panel, .workspace-panel :is(form, article, div, select, input, textarea, label, ol, li) { min-width: 0; max-width: 100%; }
+.workspace-panel { grid-template-columns: minmax(0, 1fr); box-shadow: 0 3px 8px #163e3810; }
+.workspace-panel :is(ol, p, time) { line-height: 1.6; font-variant-numeric: tabular-nums; }
+.workspace-panel li { padding-block: .4rem; }
+.workspace-panel time { color: #36594e; }
+.workspace-panel details .run-link { margin-top: .6rem; }
+.workspace-panel dialog { width: min(26rem, 92%); border: 0; border-radius: 1rem; padding: 1.5rem; color: inherit; }
+.workspace-panel dialog::backdrop { background: #102823a8; }
+.workspace-panel dialog p { margin-block: 1rem; }
+.workspace-panel dialog button:last-child { color: white; background: #9a2128; }
+.workspace-panel .enabled::before { content: "✓ "; }
+.workspace-panel .disabled::before { content: "Ⅱ "; }
+@media (max-width: 50rem) {
+  .workspace-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .workspace-nav { position: static; display: flex; flex-wrap: wrap; justify-content: space-around; padding: .3rem; }
+  .workspace-nav button { font-size: .9rem; }
+  .workspace-panel form :is(input, select, textarea) { width: 100%; }
+  .workspace-panel ol { padding-left: 1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto; animation: none; transition: none; }
+}

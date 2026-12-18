@@ -37,7 +37,7 @@ export function Tasks({ user, agents, loadingAgents, recheck }: Props) {
   return (
     <section className="workspace-panel tasks" aria-labelledby="tasks-title">
       <div className="task-heading">
-        <h2 id="tasks-title">Tasks</h2>
+        <h2 id="tasks-title" tabIndex={-1}>Tasks</h2>
         <button className="primary" disabled={locked || !hasAgent || failed}
           onClick={() => { setNotice(""); setEditing("new"); }}>+ New task</button>
       </div>

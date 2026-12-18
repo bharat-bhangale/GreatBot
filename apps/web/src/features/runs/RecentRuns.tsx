@@ -46,7 +46,7 @@ export function RecentRuns({ owner, recheck }: { owner: string; recheck: () => v
     };
   }, [loadState, recheck, setPage, session]);
   return <section className="workspace-panel" aria-labelledby="runs">
-    <h2 id="runs">Recent runs</h2>
+    <h2 id="runs" tabIndex={-1}>Recent runs</h2>
     {loadState === "ready" && <Notifications key={owner} owner={owner} runs={page.items} />}
     {stale && <p role="alert">Updates interrupted. Retrying automatically.</p>}
     {loadState === "loading" && <p role="status">Loading run history…</p>}
