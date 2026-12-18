@@ -71,7 +71,7 @@ function Workspace() {
         <h1>Workspace</h1>
         <a href="#/">Back to sample</a>
         <Account>
-          {(user, recheck) => run ? <RunView key={user.id + run} id={run} recheck={recheck} /> : chat ?
+          {(user, recheck) => run ? <RunView key={user.id + run} id={run} recheck={recheck} repos={user.allowedRepos} /> : chat ?
             <Chat key={user.id + chat} user={user} agentId={chat} recheck={recheck} /> : (
             <>
               <AgentProfiles key={user.id} user={user} recheck={recheck}>

@@ -1,8 +1,9 @@
 import { useRun } from "./useRun.ts";
+import { ReportView } from "./ReportView.tsx";
 
 const local = (date: string | null) => date ? new Date(date).toLocaleString() : "—";
 
-export function RunView({ id, recheck }: { id: string; recheck: () => void }) {
+export function RunView({ id, recheck, repos = [] }: { id: string; recheck: () => void; repos?: string[] }) {
   const { run, events, error, busy, refresh } = useRun(id, recheck);
   const duration = run?.startedAt ? Math.max(0,
     (run.finishedAt ? Date.parse(run.finishedAt) : Date.now()) - Date.parse(run.startedAt)) : null;
@@ -16,6 +17,8 @@ export function RunView({ id, recheck }: { id: string; recheck: () => void }) {
       <p>Scheduled {local(run.scheduledFor)} · Started {local(run.startedAt)}</p>
       <p>Duration {duration === null ? "—" : Math.floor(duration / 1000) + " s"}
         {run.retryAt && " · Retry " + local(run.retryAt)} {run.errorCode}</p>
+      {run.reportAvailable ? <ReportView id={id} repos={repos} recheck={recheck} /> :
+        ["failed", "cancelled"].includes(run.status) && <p>No report · {run.errorCode ?? run.status}</p>}
       <h3>Activity</h3>
       {!events.length && <p>No activity recorded yet.</p>}
       <ol>{events.map(item => <li key={item.seq}>

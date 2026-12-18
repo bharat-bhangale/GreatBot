@@ -278,6 +278,13 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - From `19f3a5b`, added selected-run timing and sequence-based activity with manual refresh. Fake timers verified visibility, 3/15-second cadence, focus, transient errors, 429, denial, gap filling, deduplication and terminal stop. Reloaded the selected run directly in Chrome with local synthetic responses.
 - Typecheck, lint, 159 fast tests, 76 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F27.
 
+<a id="f27"></a>
+
+### 18 December 2026 · F27 / GB-09 · Verified report viewer verified locally
+
+- From `00082ef`, added gated report retrieval and escaped display for generated, source-only, sample and empty results. Verified failed and not-ready states, inert markup, repository and issue checks, selectable Markdown without clipboard access and a synthetic partial report on mobile Chrome.
+- Typecheck, lint, 163 fast tests, 76 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F28.
+
 ---
 
 [Guide index](../README.md)

@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { RunView } from "./RunView.tsx";
+import { ReportView } from "./ReportView.tsx";
 
 const id = "a".repeat(24);
 const at = new Date().toISOString();
@@ -31,6 +32,42 @@ afterEach(async () => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.useRealTimers();
+});
+
+const renderReport = () => act(async () => root.render(<ReportView id={id} repos={["example/repo"]} recheck={check} />));
+const report = { mode: "ai", markdown: "<script>alert(1)</script> [bad](https://invalid.example)",
+  windowEnd: at, sources: [], truncated: false };
+
+it("links only to mapped GitHub records and provides selectable text without clipboard access", async () => {
+  const url = "https://github.com/example/repo/issues/3";
+  send.mockResolvedValueOnce(Response.json({ ...report, sources: [
+    { id: "issue-3", timestamp: at, url },
+    { id: "issue-4", timestamp: at, url: "https://github.com/other/repo/issues/4" },
+    { id: "issue-5", timestamp: at, url },
+  ] }));
+  await renderReport();
+  expect(document.querySelectorAll("a")).toHaveLength(1);
+  expect(document.querySelector("a")?.href).toBe(url);
+  expect(document.querySelector("script")).toBeNull();
+  expect(document.body.textContent).toContain(report.markdown);
+  await act(async () => document.querySelector("button")!.click());
+  expect(document.querySelector("textarea")?.value).toContain(url);
+});
+
+it.each([["empty", "No matching activity"], ["source_list", "Source list only"]])("labels %s after retry", async (mode, title) => {
+  send.mockResolvedValueOnce(new Response(null, { status: 409 }))
+    .mockResolvedValueOnce(Response.json({ ...report, mode, markdown: "Example" }));
+  await renderReport();
+  expect(document.body.textContent).toContain("Report not ready");
+  await act(async () => document.querySelector("button")!.click());
+  expect(document.body.textContent).toContain(title);
+});
+
+it("shows the failure without requesting a missing report", async () => {
+  send.mockResolvedValueOnce(detail("failed")).mockResolvedValueOnce(page());
+  await render();
+  expect(document.body.textContent).toContain("No report");
+  expect(send).toHaveBeenCalledTimes(2);
 });
 
 it("loads directly, pauses while hidden, merges gaps and stops after terminal reconciliation", async () => {
