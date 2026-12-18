@@ -6,6 +6,7 @@ import type { WorkspaceContext } from "../../middleware/workspace.ts";
 import type { runSchema } from "./model.ts";
 import { publishRun, type RunPublisher } from "./publisher.ts";
 import { reserveDaily } from "../usage/allowance.ts";
+import { recordStage } from "./activity.ts";
 
 type ManualRun = {
   taskId: string;
@@ -41,6 +42,7 @@ export async function enqueueManualRun(
   const run = result.value;
   if (!run) throw new Error("Missing run after upsert");
   const runId = run._id.toHexString();
+  if (result.lastErrorObject?.upserted) await recordStage(db, runId, 0, "queued");
   if (result.lastErrorObject?.upserted && publish) {
     try {
       await publishRun(publish, runId, run.dispatchGeneration);

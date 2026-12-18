@@ -94,6 +94,10 @@ The [enqueue service](../apps/api/src/modules/runs/enqueue.ts) uses the unique o
 
 Only the inserting request attempts an [Inngest event](https://www.inngest.com/docs/reference/typescript/events/send). Its data is `{runId}` and its delivery ID includes the dispatch generation. A successful send records `dispatchAt`. An absent key, failed send or 1.5-second send timeout leaves the queued record available for later recovery. HTTP 202 confirms database acceptance. It makes no promise about delivery or execution.
 
+## Run history
+
+The [run routes](../apps/api/src/modules/runs/routes.ts) check ownership and exclude expired records before MongoDB removes them. Lists default to 20 rows and cap at 50. Use the returned cursor unchanged. Activity pages return up to 50 entries in sequence order. Pass `nextAfter` as `after` even when there are gaps. Re-read the run for terminal status if activity is incomplete. A missing report returns 409 `REPORT_NOT_READY`. The local synthetic report has mode `fixture` with an empty sources array.
+
 ## Representative requests and responses
 
 **Create a profile** with `POST /api/agents`.

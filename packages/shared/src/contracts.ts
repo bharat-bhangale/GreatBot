@@ -7,6 +7,34 @@ export const runStatusSchema = z.enum([
 export type RunStatus = z.infer<typeof runStatusSchema>;
 export const runReceiptSchema = z.strictObject({ runId: objectIdSchema, status: runStatusSchema });
 export type RunReceipt = z.infer<typeof runReceiptSchema>;
+export const runStageSchema = z.enum(["queued", "claimed", "fetching", "summarizing", "completed",
+  "partial", "cancelled", "failed", "retry_wait"]);
+export type RunStage = z.infer<typeof runStageSchema>;
+export const runSummarySchema = z.strictObject({
+  id: objectIdSchema, taskId: objectIdSchema, agentId: objectIdSchema,
+  trigger: z.enum(["manual", "daily"]), status: runStatusSchema, scheduledFor: z.iso.datetime(),
+});
+export const runPageSchema = z.strictObject({
+  items: z.array(runSummarySchema), nextCursor: z.string().min(1).max(128).nullable(),
+});
+export const runDetailSchema = runSummarySchema.extend({
+  stage: runStageSchema, attempt: z.int().nonnegative(), reportAvailable: z.boolean(),
+  startedAt: z.iso.datetime().nullable(), finishedAt: z.iso.datetime().nullable(),
+  retryAt: z.iso.datetime().nullable(), errorCode: z.string().regex(/^[A-Z_]{1,60}$/).nullable(),
+});
+export const activitySchema = z.strictObject({
+  seq: z.int().positive(), stage: runStageSchema, level: z.enum(["info", "warn", "error"]),
+  message: z.string().max(500), attempt: z.int().nonnegative(), createdAt: z.iso.datetime(),
+});
+export const activityPageSchema = z.strictObject({ items: z.array(activitySchema), nextAfter: z.int().nonnegative() });
+export const reportSchema = z.strictObject({
+  mode: z.literal("fixture"), markdown: z.string().min(1).max(4000), windowEnd: z.iso.datetime(),
+  sources: z.array(z.never()), truncated: z.literal(false),
+});
+export type RunDetail = z.infer<typeof runDetailSchema>;
+export type RunSummary = z.infer<typeof runSummarySchema>;
+export type RunActivity = z.infer<typeof activitySchema>;
+export type Report = z.infer<typeof reportSchema>;
 
 const text = (limit: number) => z.string().trim().min(1).max(limit);
 const version = z.int().positive();

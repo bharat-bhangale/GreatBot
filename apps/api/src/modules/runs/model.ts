@@ -1,4 +1,4 @@
-import { runStatusSchema } from "@greatbot/shared";
+import { runStageSchema, runStatusSchema } from "@greatbot/shared";
 import { Schema } from "mongoose";
 
 export const runSchema = new Schema({
@@ -23,6 +23,7 @@ export const runSchema = new Schema({
   attempt: { type: Number, default: 0, min: 0 },
   dispatchGeneration: { type: Number, default: 0, min: 0 },
   eventSeq: { type: Number, default: 0, min: 0 },
+  stage: { type: String, enum: runStageSchema.options },
   dispatchAt: Date,
   retryAt: Date,
   leaseUntil: Date,

@@ -157,6 +157,14 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - Closed jsdom after acceptance in the compiled app. Two locally signed deliveries yielded one synthetic result on attempt one after reconnect. No external calls, real browser or hosted worker.
 - Typecheck, lint, 138 fast tests, 48 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F11.
 
+<a id="f11"></a>
+
+### 18 December 2026 · F11 / GB-05 · Persisted run history and activity verified locally
+
+- From `5da69fb`, added strict public DTOs, per-attempt deduplicated activity and owner-scoped run, event and report reads. Raw input, credentials and lease identifiers are excluded.
+- Reloaded the fixture report after a sequence gap, missing terminal event and repeated queued stage. Verified 409 before report availability, 404 for foreign and expired resources, filtered pagination and safe projections.
+- Typecheck, lint, 138 fast tests, 50 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F12.
+
 ---
 
 [Guide index](../README.md)

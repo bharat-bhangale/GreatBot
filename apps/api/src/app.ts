@@ -7,6 +7,7 @@ import { agentRoutes } from "./modules/agents/routes.ts";
 import { browserRoutes } from "./modules/auth/routes.ts";
 import { inngestPublisher, type RunPublisher } from "./modules/runs/publisher.ts";
 import { signedWorker } from "./modules/runs/worker.ts";
+import { runRoutes } from "./modules/runs/routes.ts";
 import { taskRoutes } from "./modules/tasks/routes.ts";
 
 export function createApp(
@@ -37,6 +38,7 @@ export function createApp(
       resources.use("/agents", agentRoutes(db));
       const publisher = publish ?? (settings.INNGEST_EVENT_KEY ? inngestPublisher(settings.INNGEST_EVENT_KEY) : undefined);
       resources.use("/tasks", taskRoutes(db, repos, publisher));
+      resources.use("/runs", runRoutes(db));
       resources.use(workspace);
       browserRouter ??= browserRoutes(db, auth, settings.APP_ORIGIN, repos, githubRequest, resources);
     }

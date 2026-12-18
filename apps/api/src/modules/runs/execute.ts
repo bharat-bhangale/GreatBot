@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { objectIdSchema } from "@greatbot/shared";
 import type { Config } from "../../config/env.ts";
 import type { Database } from "../../lib/database.ts";
+import { recordStage } from "./activity.ts";
 
 type Claim = ReturnType<Database["Run"]["hydrate"]>;
 export type Runner = (run: Claim, signal: AbortSignal) => Promise<string>;
@@ -25,10 +26,11 @@ export async function executeAttempt(db: Database, config: Config, id: string, r
     _id: objectIdSchema.parse(id), status: "queued", expiresAt: { $gt: now }, attempt: { $lt: 3 },
   }, {
     $inc: { attempt: 1 },
-    $set: { status: "running", claimId, startedAt: now, leaseUntil: new Date(now.getTime() + 120_000) },
+    $set: { status: "running", stage: "claimed", claimId, startedAt: now, leaseUntil: new Date(now.getTime() + 120_000) },
   }, { returnDocument: "after" });
   if (!run) return { status: "ignored" };
   const { attempt } = run;
+  await recordStage(db, id, attempt, "claimed", claimId);
 
   async function finish(status: "succeeded" | "failed" | "cancelled", fields: object = {}) {
     const finishedAt = new Date();
@@ -38,7 +40,9 @@ export async function executeAttempt(db: Database, config: Config, id: string, r
     }, {
       $set: { status, finishedAt, ...fields }, $unset: { claimId: 1, leaseUntil: 1 },
     }, { runValidators: true });
-    return { status: result.modifiedCount ? status : "stale" };
+    if (!result.modifiedCount) return { status: "stale" };
+    await recordStage(db, id, attempt, status === "succeeded" ? "completed" : status);
+    return { status };
   }
 
   const signal = AbortSignal.timeout(90_000);

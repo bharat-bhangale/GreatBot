@@ -8,7 +8,7 @@ All application issues begin open. Use **Open**, **In progress**, **Blocked** or
 | GB-02 | Atlas and typed contracts | Verified | [F03 local MongoDB fixture and indexes](SESSION_LOG.md#f03) and [F04 shared validation and input rejection](SESSION_LOG.md#f04). Atlas connectivity remains untested. |
 | GB-03 | GitHub sign-in | Verified | [F05 sign-in and logout](SESSION_LOG.md#f05) and [F06 two-user isolation and request protection](SESSION_LOG.md#f06) verified locally with fake GitHub and isolated MongoDB. |
 | GB-04 | Agent and task management | Verified | [F07 profile isolation](SESSION_LOG.md#f07) and [F08 assignments, conflicts and saves without execution](SESSION_LOG.md#f08) verified locally. |
-| GB-05 | Durable fixture execution | In progress | [F09 durable manual enqueue verified locally](SESSION_LOG.md#f09). F10 and F11 remain open. Duplicate delivery must produce one report. |
+| GB-05 | Durable fixture execution | Verified | [Enqueue](SESSION_LOG.md#f09), [one result on signed replay](SESSION_LOG.md#f10) and [history after reload](SESSION_LOG.md#f11) verified locally. |
 | GB-06 | GitHub and LangChain | Open | Real citations and simulated fallback |
 | GB-07 | First cloud deployment | Open | Deployed manual run and timestamp |
 | GB-08 | Daily schedules and recovery | Open | Unattended run, pause and lease recovery |
@@ -35,7 +35,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | [F08 · Task creation and assignment](../ZERO_COST_BUILD_GUIDE.md#f08) | GB-04 | Verified | [17 Dec 2026 · refresh, ownership, allowlist, draft recovery, zero runs or provider calls, 4 UI and 5 API tests](SESSION_LOG.md#f08) |
 | [F09 · Run Now and durable enqueue](../ZERO_COST_BUILD_GUIDE.md#f09) | GB-05 | Verified | [18 Dec 2026 · one run per key, lost response, failed insert, timed-out publish and persistence on reconnect](SESSION_LOG.md#f09) |
 | [F10 · Signed background worker](../ZERO_COST_BUILD_GUIDE.md#f10) | GB-05 | Verified | [18 Dec 2026 · signed delivery, replay, stale claim and deadline](SESSION_LOG.md#f10) |
-| [F11 · Persisted run history and activity](../ZERO_COST_BUILD_GUIDE.md#f11) | GB-05 | Open | — |
+| [F11 · Persisted run history and activity](../ZERO_COST_BUILD_GUIDE.md#f11) | GB-05 | Verified | [18 Dec 2026 · owner isolation, pagination, expiry and gap recovery](SESSION_LOG.md#f11) |
 | [F12 · Shared quota enforcement](../ZERO_COST_BUILD_GUIDE.md#f12) | GB-11 | Open | — |
 | [F13 · Public GitHub reader](../ZERO_COST_BUILD_GUIDE.md#f13) | GB-06 | Open | — |
 | [F14 · Free model adapter](../ZERO_COST_BUILD_GUIDE.md#f14) | GB-06 | Open | — |

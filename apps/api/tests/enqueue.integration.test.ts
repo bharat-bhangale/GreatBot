@@ -7,6 +7,8 @@ import { createApp } from "../src/app.ts";
 import { loadConfig } from "../src/config/env.ts";
 import { connectDatabase, disconnectDatabase, type Database } from "../src/lib/database.ts";
 import { inngestPublisher, type RunPublisher } from "../src/modules/runs/publisher.ts";
+import { appendStage } from "../src/modules/runs/activity.ts";
+import { executeAttempt } from "../src/modules/runs/execute.ts";
 import { startIsolatedServer } from "./isolated-mongo.ts";
 import { github, origin, signIn } from "./workspace-client.ts";
 
@@ -14,6 +16,7 @@ const name = `enqueue_${randomUUID()}_test`;
 const publish = vi.fn<RunPublisher>();
 let server: Awaited<ReturnType<typeof startIsolatedServer>>;
 let db: Database;
+let config: ReturnType<typeof loadConfig>;
 let app: ReturnType<typeof createApp>;
 let alice: Awaited<ReturnType<typeof signIn>>;
 let bob: typeof alice;
@@ -22,10 +25,11 @@ beforeAll(async () => {
   server = await startIsolatedServer(name);
   const uri = server.getUri(name);
   db = await connectDatabase(uri);
-  app = createApp(loadConfig({
+  config = loadConfig({
     APP_ORIGIN: origin, MONGODB_URI: uri, GITHUB_CLIENT_ID: "fixture", GITHUB_CLIENT_SECRET: "fixture",
     SESSION_SECRET: randomUUID(), ALLOWED_GITHUB_IDS: "101,202", ALLOWED_REPOS: "example/repo",
-  }), github, undefined, publish);
+  });
+  app = createApp(config, github, undefined, publish);
   alice = await signIn(app, "alice");
   bob = await signIn(app, "bob");
 }, 120_000);
@@ -89,6 +93,50 @@ it("persists one snapshot before publishing and replays the same key after edits
   const second = await fixture();
   const other = await second.post(key).expect(202);
   expect(other.body.runId).not.toBe(receipt.runId);
+});
+
+it("reloads safe history after replay, event gaps and loss of a terminal marker", async () => {
+  const { post } = await fixture();
+  const { runId } = runReceiptSchema.parse((await post(randomUUID()).expect(202)).body);
+  const path = "/api/runs/" + runId;
+  const get = (suffix: string) => alice.client.get(path + suffix);
+  await get("/report").expect(409);
+  await appendStage(db, runId, 0, "queued");
+  await db.Run.updateOne({ _id: runId }, { $inc: { eventSeq: 1 } });
+  expect(await executeAttempt(db, config, runId)).toEqual({ status: "succeeded" });
+  const timeline = await get("/events").expect(200);
+  expect(timeline.body.items.map((e: { stage: string }) => e.stage)).toEqual(["queued", "claimed", "completed"]);
+  const page = await get("/events?after=1").expect(200);
+  expect(page.body.items.map((e: { seq: number }) => e.seq)).toEqual([3, 4]);
+  expect(page.body.nextAfter).toBe(4);
+  await get("/events?after=4").expect(200, { items: [], nextAfter: 4 });
+  await get("/events?after=-1").expect(400);
+  const report = await get("/report").expect(200);
+  expect(report.body.mode).toBe("fixture");
+  await db.Event.updateOne({ runId, stage: "completed" }, { expiresAt: new Date(0) });
+  expect((await get("/events").expect(200)).body.items).toHaveLength(2);
+  const detail = await get("").expect(200);
+  expect(detail.body).toMatchObject({ stage: "completed", reportAvailable: true, attempt: 1 });
+  expect(detail.text + report.text + timeline.text).not.toMatch(/claimId|ownerId|snapshot|instructions|List changes/);
+  for (const suffix of ["", "/report", "/events"]) await bob.client.get(path + suffix).expect(404);
+  await db.Run.updateOne({ _id: runId }, { expiresAt: new Date(0) });
+  for (const suffix of ["", "/report", "/events"]) await get(suffix).expect(404);
+});
+
+it("paginates filtered history and hides expired or foreign rows", async () => {
+  const { task, post } = await fixture();
+  const ids: string[] = [];
+  for (let i = 0; i < 3; i++) ids.push((await post(randomUUID()).expect(202)).body.runId);
+  await db.Run.updateOne({ _id: ids[0] }, { expiresAt: new Date(0) });
+  const path = "/api/runs?limit=1&status=queued&taskId=" + task.id;
+  const first = await alice.client.get(path).expect(200);
+  expect(first.body.items[0].id).toBe(ids[2]);
+  const second = await alice.client.get(path + "&cursor=" + first.body.nextCursor).expect(200);
+  expect(second.body.items[0].id).toBe(ids[1]);
+  expect(second.body.nextCursor).toBeNull();
+  await alice.client.get("/api/runs?limit=51").expect(400);
+  await bob.client.get(path).expect(404);
+  await bob.client.get("/api/runs").expect(200, { items: [], nextCursor: null });
 });
 
 it("rejects invalid input, unapproved repositories, foreign and disabled assignments before insertion", async () => {

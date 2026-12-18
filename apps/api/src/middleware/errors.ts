@@ -17,9 +17,11 @@ export const authForbidden = Symbol("authForbidden");
 export const authUnavailable = Symbol("authUnavailable");
 export const agentDisabled = Symbol("agentDisabled");
 export const versionConflict = Symbol("versionConflict");
+export const reportNotReady = Symbol("reportNotReady");
 
 // Only send fixed public messages. Driver and parser errors can contain entire inputs.
 function describeError(error: unknown) {
+  if (error === reportNotReady) return [409, "REPORT_NOT_READY", "No saved report is available.", false] as const;
   if (error instanceof LimitExceeded) return [429, "RATE_LIMITED", "Request limit reached. Try again later.", true] as const;
   if (error === agentDisabled) return [409, "AGENT_DISABLED", "This agent is disabled.", false] as const;
   if (error === versionConflict) return [409, "VERSION_CONFLICT", "Reload the latest task before editing.", false] as const;
