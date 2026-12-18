@@ -1,6 +1,10 @@
 # 15 · Test strategy and release evidence
 
-Tests in this guide are a specification for the application. They have not run against a built GreatBot service. Use synthetic fixtures and a disposable database by default. Never run cleanup against a development or production database.
+The matrix below lists test goals. See the [session log](SESSION_LOG.md#f31) for executed checks and limitations. Use synthetic fixtures and a disposable database by default. Never run cleanup against a development or production database.
+
+Run `npm test` and `npm run test:integration` twice from the root on Node 24. The [isolated server](../apps/api/tests/isolated-mongo.ts) uses a new loopback MongoDB process and a unique database ending in `_test`. Set `MONGOMS_SYSTEM_BINARY` to a local MongoDB Community binary for offline execution. The suites use fake OAuth and recorded events. No live provider credentials are needed.
+
+The [enqueue tests](../apps/api/tests/enqueue.integration.test.ts) cover the boundary between accepting a request and claiming work after a tool grant changes. The [worker tests](../apps/api/tests/worker.integration.test.ts) cover overlapping delivery, retry deadlines and failed sends. [Schedule cases](../apps/api/tests/schedule.test.ts) include a half-hour DST change and an India year boundary.
 
 ## Test layers
 

@@ -15,7 +15,7 @@ All application issues begin open. Use **Open**, **In progress**, **Blocked** or
 | GB-09 | Monitoring and reports | In progress | Reload restores activity and status |
 | GB-10 | Chat and memory | Verified | [Preference deletion](SESSION_LOG.md#f17) and [persisted chat with injected model](SESSION_LOG.md#f18) verified locally. |
 | GB-11 | Access and budget controls | In progress | [Login and manual run limits](SESSION_LOG.md#security-limits) verified locally. Further quota and privacy controls remain open. |
-| GB-12 | Automated quality gates | Open | CI or command outcomes |
+| GB-12 | Automated quality gates | In progress | Local results tracked by feature below. |
 | GB-13 | Release verification | Open | Production checks and rollback target |
 | GB-14 | Portfolio | Open | Sanitized public sample and accurate demo |
 
@@ -55,7 +55,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | [F28 · In-app completion notifications](../ZERO_COST_BUILD_GUIDE.md#f28) | GB-09 | Verified | [18 Dec 2026 · session-bound polling and per-account seen IDs](SESSION_LOG.md#f28) |
 | [F29 · Responsive and accessible UI](../ZERO_COST_BUILD_GUIDE.md#f29) | GB-09 | Verified | [18 Dec 2026 · responsive navigation, keyboard and focus](SESSION_LOG.md#f29) |
 | [F30 · Security and privacy review](../ZERO_COST_BUILD_GUIDE.md#f30) | GB-11 | Verified | [18 Dec 2026 · chat revocation and early response protections](SESSION_LOG.md#f30) |
-| [F31 · Deterministic workflow tests](../ZERO_COST_BUILD_GUIDE.md#f31) | GB-12 | Open | — |
+| [F31 · Deterministic workflow tests](../ZERO_COST_BUILD_GUIDE.md#f31) | GB-12 | Verified | [18 Dec 2026 · two reproducible runs with indexed MongoDB](SESSION_LOG.md#f31) |
 | [F32 · End-to-end browser verification](../ZERO_COST_BUILD_GUIDE.md#f32) | GB-12 | Open | — |
 | [F33 · Performance and free-tier usage checks](../ZERO_COST_BUILD_GUIDE.md#f33) | GB-12 | Open | — |
 | [F34 · Automated quality checks](../ZERO_COST_BUILD_GUIDE.md#f34) | GB-12 | Open | — |

@@ -306,6 +306,13 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - From `7612472`, closed the chat authorization gap and moved provider checks to the call boundary. Tested disable during preparation, logout during generation, removed repositories, private cache policy and parser denial. Three built assets had zero known server or fixture markers. npm reported zero vulnerabilities and the dependency tree resolved. Host and in-flight limitations are in [the security review](14-security.md#f30-local-review-and-residual-risks).
 - Typecheck, lint, 164 fast tests, 81 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F31.
 
+<a id="f31"></a>
+
+### 18 December 2026 · F31 / GB-12 · Deterministic workflow tests verified locally
+
+- From `a02d04b`, extended scheduling edge cases and tested revoking a tool after recorded acceptance, duplicate delivery, exact activity order, foreign denial and safe invalid UUID errors. Both runs returned 166 fast and 82 integration tests with zero failures or skips. No live provider tests ran.
+- Typecheck, lint, 166 fast tests, 82 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F32.
+
 ---
 
 [Guide index](../README.md)

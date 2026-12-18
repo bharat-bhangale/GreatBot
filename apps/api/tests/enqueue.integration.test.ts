@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { runReceiptSchema } from "@greatbot/shared";
+import { apiErrorSchema, runReceiptSchema } from "@greatbot/shared";
 import { mongo } from "mongoose";
 import request from "supertest";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
@@ -139,13 +139,38 @@ it("paginates filtered history and hides expired or foreign rows", async () => {
   await bob.client.get("/api/runs").expect(200, { items: [], nextCursor: null });
 });
 
+it("cancels recorded work when tool access disappears between acceptance and delivery", async () => {
+  const { agent, post } = await fixture();
+  const response = await post(randomUUID()).expect(202);
+  const receipt = runReceiptSchema.parse(response.body);
+  const event = publish.mock.calls[0]![0];
+  expect(event.data).toEqual({ runId: receipt.runId });
+  // The public agent API never permits tool edits. Simulate a policy change only in this fixture.
+  if (db.connection.name !== name || !name.endsWith("_test")) throw new Error("Expected isolated fixture");
+  await db.Agent.collection.updateOne({ _id: agent._id }, { $set: { tools: [] } });
+  const request = vi.fn<typeof fetch>().mockRejectedValue(new Error("Unexpected provider call"));
+  const deliver = () => executeAttempt(db, { ...config, DIGEST_MODE: "github" }, event.data.runId, undefined, { request });
+  const results = await Promise.all([deliver(), deliver()]);
+  expect(results.map(result => result.status).sort()).toEqual(["cancelled", "ignored"]);
+  expect(request).not.toHaveBeenCalled();
+  const url = "/api/runs/" + receipt.runId;
+  await bob.client.get(url).expect(404);
+  const detail = await alice.client.get(url).expect(200);
+  expect(detail.body).toMatchObject({ status: "cancelled", attempt: 1, reportAvailable: false });
+  const events = await alice.client.get(url + "/events?after=0").expect(200);
+  expect(events.body.items.map((item: { seq: number; stage: string }) => [item.seq, item.stage]))
+    .toEqual([[1, "queued"], [2, "claimed"], [3, "cancelled"]]);
+});
+
 it("rejects invalid input, unapproved repositories, foreign and disabled assignments before insertion", async () => {
   const { agent, task, path, post } = await fixture();
   const key = randomUUID();
   await request(app).post(path).send({}).expect(401);
   await alice.client.post(path).send({}).expect(403);
   await alice.client.post(path).set(alice.headers).send({}).expect(400);
-  await post("invalid").expect(400);
+  const invalid = await post("invalid-private-marker").expect(400);
+  expect(apiErrorSchema.parse(invalid.body).error).toMatchObject({ code: "VALIDATION_ERROR", retryable: false });
+  expect(invalid.text).not.toContain("invalid-private-marker");
   await alice.client.post(path).set(alice.headers).set("Idempotency-Key", key).send({ status: "queued" }).expect(400);
   await alice.client.post("/api/tasks/bad/runs").set(alice.headers).set("Idempotency-Key", key).send({}).expect(400);
   await post(key, bob).expect(404);
