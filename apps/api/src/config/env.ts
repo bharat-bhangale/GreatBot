@@ -31,6 +31,7 @@ const schema = z.object({
   SCHEDULES_ENABLED: flag,
   GOOGLE_API_KEY: z.string().trim().optional(),
   GEMINI_MODEL: supportedModel.optional(),
+  GEMINI_SECONDARY_MODEL: supportedModel.optional(),
   AI_ELIGIBILITY_CONFIRMED: z.enum(["true", "false"]).optional().transform(value =>
     value === undefined ? undefined : value === "true"),
   INNGEST_EVENT_KEY: z.string().trim().optional(),

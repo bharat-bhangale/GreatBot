@@ -40,7 +40,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | [F13 · Public GitHub reader](../ZERO_COST_BUILD_GUIDE.md#f13) | GB-06 | Verified | [18 Dec 2026 · anonymous request limits and safe metadata](SESSION_LOG.md#f13) |
 | [F14 · Free model adapter](../ZERO_COST_BUILD_GUIDE.md#f14) | GB-06 | Verified | [18 Dec 2026 · eligibility, input privacy, cancellation and quota](SESSION_LOG.md#f14) |
 | [F15 · Sourced AI digest](../ZERO_COST_BUILD_GUIDE.md#f15) | GB-06 | Verified | [18 Dec 2026 · grounded fixture citations and rejection checks](SESSION_LOG.md#f15) |
-| [F16 · Degraded and empty reports](../ZERO_COST_BUILD_GUIDE.md#f16) | GB-06 | Open | — |
+| [F16 · Degraded and empty reports](../ZERO_COST_BUILD_GUIDE.md#f16) | GB-06 | Verified | [18 Dec 2026 · empty days, partial coverage, quota and bounded fallback](SESSION_LOG.md#f16) |
 | [F17 · Explicit agent memory](../ZERO_COST_BUILD_GUIDE.md#f17) | GB-10 | Open | — |
 | [F18 · Report-aware AI chat](../ZERO_COST_BUILD_GUIDE.md#f18) | GB-10 | Open | — |
 | [F19 · Daily schedule editor](../ZERO_COST_BUILD_GUIDE.md#f19) | GB-08 | Open | — |

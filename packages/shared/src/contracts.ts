@@ -33,7 +33,9 @@ export const reportSourceSchema = z.strictObject({
   url: z.string().max(300).regex(/^https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9._-]+\/(?:issues\/[1-9]\d*|releases\/tag\/v?\d[.a-z0-9-]*)$/),
 });
 export const reportSchema = z.strictObject({
-  mode: z.enum(["fixture", "ai"]), markdown: z.string().min(1).max(4000),
+  mode: z.enum(["fixture", "ai", "empty", "source_list"]), markdown: z.string().min(1).max(4000),
+  reason: z.string().regex(/^[A-Z_]{1,60}$/).optional(),
+  missing: z.enum(["releases", "issues"]).optional(),
   windowStart: z.iso.datetime().optional(), windowEnd: z.iso.datetime(),
   sources: z.array(reportSourceSchema).max(8), truncated: z.boolean(),
 });

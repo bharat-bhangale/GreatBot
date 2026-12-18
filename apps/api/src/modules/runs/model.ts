@@ -31,7 +31,9 @@ export const runSchema = new Schema({
   startedAt: Date,
   finishedAt: Date,
   report: { type: new Schema({
-    mode: { type: String, enum: ["fixture", "ai"], required: true },
+    mode: { type: String, enum: ["fixture", "ai", "empty", "source_list"], required: true },
+    reason: String,
+    missing: { type: String, enum: ["issues", "releases"] },
     markdown: { type: String, required: true, maxlength: 4000 },
     windowStart: Date,
     windowEnd: { type: Date, required: true },

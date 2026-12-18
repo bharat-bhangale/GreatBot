@@ -75,7 +75,9 @@ export function createWriter(config: Config, reserve: () => Promise<void>, injec
       if (status === 429) throw new ModelError("QUOTA");
       if (status === 404) throw new ModelError("UNSUPPORTED_MODEL");
       if (status === 401 || status === 403) throw new ModelError("INELIGIBLE");
-      throw new ModelError(status === 503 ? "MODEL_UNAVAILABLE" : "INVALID_OUTPUT");
+      const modelSpecific = error instanceof Error && "model" in error && error.model === model;
+      if (status === 503 && modelSpecific) throw new ModelError("MODEL_UNAVAILABLE");
+      throw new ModelError("INVALID_OUTPUT");
     }
   };
 }

@@ -5,6 +5,7 @@ import { modelEvidence, readGitHub, type Evidence } from "../github/reader.ts";
 import { recordStage } from "../runs/activity.ts";
 import { reserveGitHub, reserveModel } from "../usage/allowance.ts";
 import { createWriter, ModelError, type Invoke } from "./model.ts";
+import { sourceReport } from "./policy.ts";
 
 type Draft = Awaited<ReturnType<ReturnType<typeof createWriter>>>;
 export type DigestResult = { report: Report; usage: { model?: string; elapsedMs: number } };
@@ -41,19 +42,39 @@ export async function digest(
   await recordStage(db, run.id, attempt, "fetching", claimId);
   const evidence = await readGitHub(config.ALLOWED_REPOS ?? [], snapshot.repo, run.scheduledFor, signal,
     async () => { await recheck(); await reserveGitHub(db, config); }, injected.request);
-  if (evidence.issues.failure || evidence.releases.failure) throw new Error("Incomplete evidence");
+  const fallback = (reason?: string) => ({
+    report: sourceReport(evidence, reason), usage: { elapsedMs: Date.now() - started },
+  });
+  if (evidence.issues.failure || evidence.releases.failure ||
+      !evidence.releases.items.length && !evidence.issues.items.length) return fallback();
   const writer = createWriter(config, async () => {
     await recheck();
     await reserveModel(db, config);
     await recordStage(db, run.id, attempt, "summarizing", claimId);
   }, injected.invoke);
-  const model = config.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
-  const draft = await writer({
-    instructions: snapshot.instructions, goal: snapshot.goal, evidence: modelEvidence(evidence),
-  }, signal, model);
-  const sample = Boolean(injected.invoke || injected.request);
-  return {
-    report: buildReport(evidence, draft, sample),
-    usage: { model: sample ? "fixture" : model, elapsedMs: Date.now() - started },
+  const primary = config.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
+  const secondary = config.GEMINI_SECONDARY_MODEL;
+  const input = { instructions: snapshot.instructions, goal: snapshot.goal, evidence: modelEvidence(evidence) };
+  const generate = async (model: typeof primary) => {
+    const draft = await writer(input, signal, model);
+    const sample = Boolean(injected.invoke || injected.request);
+    return {
+      report: buildReport(evidence, draft, sample),
+      usage: { model: sample ? "fixture" : model, elapsedMs: Date.now() - started },
+    };
   };
+  try {
+    try {
+      return await generate(primary);
+    } catch (error) {
+      if (!(error instanceof ModelError) || error.code !== "MODEL_UNAVAILABLE" || !secondary || secondary === primary) {
+        throw error;
+      }
+      return await generate(secondary);
+    }
+  } catch (error) {
+    signal.throwIfAborted();
+    if (!(error instanceof ModelError)) throw error;
+    return fallback(error.code);
+  }
 }

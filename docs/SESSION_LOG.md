@@ -197,6 +197,14 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - Injected release and bug fixtures produced two canonical links, deduplicated repeated references and rejected unknown IDs, invented links and HTML. Fixed an initial lint failure and reran the suite. Live accuracy review remains unavailable without a confirmed eligible provider.
 - Typecheck, lint, 146 fast tests, 58 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F16.
 
+<a id="f16"></a>
+
+### 18 December 2026 · F16 / GB-06 · Degraded and empty reports verified locally
+
+- From `b4c395a`, added source-only reports with explicit reasons and category gaps, complete empty windows, typed total failure and optional same-provider fallback. Secondary calls require an explicit model-specific outage and a new allowance.
+- Eight injected scenarios verified provider counts, no quota fallback, a maximum of two calls, saved status and redacted failures. GB-06 retains its live-citation check.
+- Typecheck, lint, 146 fast tests, 66 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F17.
+
 ---
 
 [Guide index](../README.md)

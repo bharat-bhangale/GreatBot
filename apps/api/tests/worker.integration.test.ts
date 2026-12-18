@@ -6,6 +6,7 @@ import { loadConfig, type Config } from "../src/config/env.ts";
 import { connectDatabase, disconnectDatabase, type Database } from "../src/lib/database.ts";
 import { executeAttempt } from "../src/modules/runs/execute.ts";
 import { buildReport } from "../src/modules/ai/digest.ts";
+import type { Invoke } from "../src/modules/ai/model.ts";
 import { startIsolatedServer } from "./isolated-mongo.ts";
 
 const name = `worker_${randomUUID()}_test`;
@@ -75,6 +76,45 @@ it("claims only once and rejects a stale completion", async () => {
   expect(results.map(r => r.status).sort()).toEqual(["ignored", "stale"]);
   expect(runner).toHaveBeenCalledOnce();
   expect((await db.Run.findById(run.id))?.report).toBeUndefined();
+});
+
+it.each([
+  ["empty", "succeeded", "empty", 0, undefined],
+  ["disabled", "partial", "source_list", 0, "AI_DISABLED"],
+  ["missing", "partial", "source_list", 0, "INCOMPLETE_SOURCES"],
+  ["invalid", "partial", "source_list", 1, "INVALID_OUTPUT"],
+  ["quota", "partial", "source_list", 1, "QUOTA"],
+  ["outage", "succeeded", "fixture", 2, undefined],
+  ["both models fail", "partial", "source_list", 2, "MODEL_UNAVAILABLE"],
+  ["total", "failed", undefined, 0, undefined],
+] as const)("handles %s with bounded model calls and safe output", async (scenario, status, mode, calls, reason) => {
+  const run = await fixture();
+  await run.updateOne({ "snapshot.goal": "List changes.", "snapshot.instructions": "Use short bullets. Separate releases and issues." });
+  const settings = {
+    ...config, DIGEST_MODE: "github" as const, AI_ENABLED: scenario !== "disabled", AI_ELIGIBILITY_CONFIRMED: true,
+    GOOGLE_API_KEY: "fixture-only", GEMINI_SECONDARY_MODEL: "gemini-3.1-flash-lite" as const,
+  };
+  const request = vi.fn<typeof fetch>(async url => {
+    const releases = String(url).includes("/releases?");
+    if (scenario === "total" || (releases && scenario === "missing")) return new Response("private", { status: 503 });
+    if (releases || scenario === "empty") return Response.json([]);
+    return Response.json([{ number: 10, updated_at: run.scheduledFor.toISOString(), html_url: "https://github.com/example/repo/issues/10" }]);
+  });
+  const invoke = vi.fn<Invoke>(async ({ model }) => {
+    if (scenario === "invalid") return { items: [{ sourceId: "issue-10", summary: "<script>" }] };
+    if (scenario === "outage" && model === settings.GEMINI_SECONDARY_MODEL) {
+      return { items: [{ sourceId: "issue-10", summary: "An issue was updated." }] };
+    }
+    throw Object.assign(new Error("private upstream detail"), { model, status: scenario === "quota" ? 429 : 503 });
+  });
+  expect(await executeAttempt(db, settings, run.id, undefined, { request, invoke })).toEqual({ status });
+  expect(invoke).toHaveBeenCalledTimes(calls);
+  const saved = await db.Run.findById(run.id).orFail();
+  expect(saved.report?.mode).toBe(mode);
+  expect(saved.report?.reason).toBe(reason);
+  if (scenario === "missing") expect(saved.report?.missing).toBe("releases");
+  if (scenario === "total") expect(saved.errorCode).toBe("GITHUB_UNAVAILABLE");
+  expect(JSON.stringify(saved.report ?? saved.errorCode)).not.toMatch(/private|fixture-only|script/i);
 });
 
 it("grounds an injected digest in canonical GitHub links, dedupes and preserves the fixture label", async () => {

@@ -49,7 +49,7 @@ it("rejects disabled, unconfirmed, private or over-quota requests before invocat
 it("maps errors without echoing provider bodies and aborts even if an adapter hangs", async () => {
   const invoke = vi.fn<Invoke>().mockResolvedValueOnce({ items: [] })
     .mockRejectedValueOnce(Object.assign(new Error("fixture-marker"), { status: 429 }))
-    .mockRejectedValueOnce(Object.assign(new Error("fixture-marker"), { status: 503 }))
+    .mockRejectedValueOnce(Object.assign(new Error("fixture-marker"), { status: 503, model: "gemini-3.5-flash-lite" }))
     .mockImplementationOnce(() => new Promise(() => {}));
   const writer = createWriter(config, async () => {}, invoke);
   for (const code of ["INVALID_OUTPUT", "QUOTA", "MODEL_UNAVAILABLE"]) {

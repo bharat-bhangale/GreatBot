@@ -4,6 +4,7 @@ import type { Config } from "../../config/env.ts";
 import type { Database } from "../../lib/database.ts";
 import { recordStage } from "./activity.ts";
 import { digest, type DigestInputs } from "../ai/digest.ts";
+import { SourceError } from "../ai/policy.ts";
 
 type Claim = ReturnType<Database["Run"]["hydrate"]>;
 export type Runner = (run: Claim, signal: AbortSignal) => Promise<string>;
@@ -33,7 +34,7 @@ export async function executeAttempt(db: Database, config: Config, id: string, r
   const { attempt } = run;
   await recordStage(db, id, attempt, "claimed", claimId);
 
-  async function finish(status: "succeeded" | "failed" | "cancelled", fields: object = {}) {
+  async function finish(status: "succeeded" | "partial" | "failed" | "cancelled", fields: object = {}) {
     const finishedAt = new Date();
     const result = await db.Run.updateOne({
       _id: id, claimId, attempt, status: "running", leaseUntil: { $gt: finishedAt },
@@ -63,8 +64,9 @@ export async function executeAttempt(db: Database, config: Config, id: string, r
     const result = await Promise.race([work, deadline]);
     if (!await eligible(db, config, run)) return finish("cancelled");
     signal.throwIfAborted();
-    return finish("succeeded", result);
-  } catch {
+    return finish(result.report.mode === "source_list" ? "partial" : "succeeded", result);
+  } catch (error) {
+    if (error instanceof SourceError) return finish("failed", { errorCode: error.code });
     return finish("failed", { errorCode: signal.aborted ? "DEADLINE" : "EXECUTION_FAILED" });
   }
 }

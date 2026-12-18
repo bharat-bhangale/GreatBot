@@ -72,7 +72,7 @@ A suitable summary is “Release v1.2.0 was published” linked to R1, followed 
 
 ## 3. Finish with code
 
-Build Markdown and links from the verified item map. Save `mode` as `ai`, `source_list` or `empty`. Record model ID, prompt revision, source count, latency and available usage metadata. A failed endpoint with a successful peer yields a partial report including the missing category. If both endpoints fail, return a safe error. An empty complete window costs no model call.
+The [report policy](../apps/api/src/modules/ai/policy.ts) distinguishes `ai`, `fixture`, `source_list` and `empty`. Empty complete windows skip generation. Missing categories and unavailable AI produce partial source lists with a reason. Two unavailable endpoints yield a safe failure code. Source lists show at most eight items and flag truncation. The optional `GEMINI_SECONDARY_MODEL` requires a separate free-tier check. Only an explicit model-specific 503 allows one additional reserved call. Generic outages and shared quota errors never trigger it.
 
 ## 4. Keep chat and memory small
 
