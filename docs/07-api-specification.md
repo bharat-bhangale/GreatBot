@@ -162,7 +162,7 @@ if (!response.ok) throw new Error(result.error.code)
 {"mode":"empty","markdown":"No matching activity in this 24-hour window.","sources":[],"truncated":false,"windowEnd":"2026-12-20T03:30:00.000Z"}
 ```
 
-**Ask a question** with `POST /api/agents/:id/messages`. Use a 1–1,000 character input. Check eligibility and budget before generation.
+**Ask a question** with `POST /api/agents/:id/messages`. Use a 1–1,000 character input matching an approved demo question. Reuse the UUID on retry. The server returns the existing pair for a completed request and 409 for an in-flight duplicate or missing report. An unavailable model returns a safe error. GET pages contain newest pairs first with the question before the answer. Only completed exchanges from the last seven days appear.
 
 ```json
 {"text":"Which updates should I read first?","requestKey":"25e1deaa-7446-4a25-a763-508410066628"}

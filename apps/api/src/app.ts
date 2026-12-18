@@ -7,12 +7,14 @@ import { agentRoutes } from "./modules/agents/routes.ts";
 import { browserRoutes } from "./modules/auth/routes.ts";
 import { inngestPublisher, type RunPublisher } from "./modules/runs/publisher.ts";
 import { signedWorker } from "./modules/runs/worker.ts";
+import { chatRoutes } from "./modules/chat/routes.ts";
+import type { Invoke } from "./modules/ai/model.ts";
 import { runRoutes } from "./modules/runs/routes.ts";
 import { taskRoutes } from "./modules/tasks/routes.ts";
 
 export function createApp(
   settings: Config = config, githubRequest: typeof fetch = fetch, workspace = express.Router(),
-  publish?: RunPublisher,
+  publish?: RunPublisher, invoke?: Invoke,
 ) {
   const app = express();
   app.disable("x-powered-by");
@@ -36,6 +38,7 @@ export function createApp(
       const resources = express.Router();
       const repos = settings.ALLOWED_REPOS ?? [];
       resources.use("/agents", agentRoutes(db));
+      resources.use("/agents", chatRoutes(db, settings, invoke));
       const publisher = publish ?? (settings.INNGEST_EVENT_KEY ? inngestPublisher(settings.INNGEST_EVENT_KEY) : undefined);
       resources.use("/tasks", taskRoutes(db, repos, publisher));
       resources.use("/runs", runRoutes(db));

@@ -13,7 +13,7 @@ All application issues begin open. Use **Open**, **In progress**, **Blocked** or
 | GB-07 | First cloud deployment | Open | Deployed manual run and timestamp |
 | GB-08 | Daily schedules and recovery | Open | Unattended run, pause and lease recovery |
 | GB-09 | Monitoring and reports | Open | Reload restores activity and status |
-| GB-10 | Chat and memory | In progress | [Preference removal from the next model input](SESSION_LOG.md#f17). Chat remains open. |
+| GB-10 | Chat and memory | Verified | [Preference deletion](SESSION_LOG.md#f17) and [persisted chat with injected model](SESSION_LOG.md#f18) verified locally. |
 | GB-11 | Access and budget controls | In progress | [Login and manual run limits](SESSION_LOG.md#security-limits) verified locally. Further quota and privacy controls remain open. |
 | GB-12 | Automated quality gates | Open | CI or command outcomes |
 | GB-13 | Release verification | Open | Production checks and rollback target |
@@ -42,7 +42,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | [F15 · Sourced AI digest](../ZERO_COST_BUILD_GUIDE.md#f15) | GB-06 | Verified | [18 Dec 2026 · grounded fixture citations and rejection checks](SESSION_LOG.md#f15) |
 | [F16 · Degraded and empty reports](../ZERO_COST_BUILD_GUIDE.md#f16) | GB-06 | Verified | [18 Dec 2026 · empty days, partial coverage, quota and bounded fallback](SESSION_LOG.md#f16) |
 | [F17 · Explicit agent memory](../ZERO_COST_BUILD_GUIDE.md#f17) | GB-10 | Verified | [18 Dec 2026 · atomic five-item cap, privacy and deletion](SESSION_LOG.md#f17) |
-| [F18 · Report-aware AI chat](../ZERO_COST_BUILD_GUIDE.md#f18) | GB-10 | Open | — |
+| [F18 · Report-aware AI chat](../ZERO_COST_BUILD_GUIDE.md#f18) | GB-10 | Verified | [18 Dec 2026 · deduplicated exchanges, safe citations and seven-day expiry](SESSION_LOG.md#f18) |
 | [F19 · Daily schedule editor](../ZERO_COST_BUILD_GUIDE.md#f19) | GB-08 | Open | — |
 | [F20 · Cloud due-task dispatcher](../ZERO_COST_BUILD_GUIDE.md#f20) | GB-08 | Open | — |
 | [F21 · Bounded retries](../ZERO_COST_BUILD_GUIDE.md#f21) | GB-08 | Open | — |

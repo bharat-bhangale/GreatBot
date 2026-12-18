@@ -4,6 +4,7 @@ import type { ErrorRequestHandler, RequestHandler } from "express";
 import { Error as MongooseError, mongo } from "mongoose";
 import { ZodError } from "zod";
 import { LimitExceeded, serviceDisabled } from "../modules/usage/allowance.ts";
+import { ModelError } from "../modules/ai/model.ts";
 
 export const requestId: RequestHandler = (_request, response, next) => {
   response.locals.requestId = randomUUID();
@@ -19,9 +20,14 @@ export const agentDisabled = Symbol("agentDisabled");
 export const versionConflict = Symbol("versionConflict");
 export const reportNotReady = Symbol("reportNotReady");
 export const memoryFull = Symbol("memoryFull");
+export const chatBusy = Symbol("chatBusy");
 
 // Only send fixed public messages. Driver and parser errors can contain entire inputs.
 function describeError(error: unknown) {
+  if (error === chatBusy) return [409, "CHAT_BUSY", "This request is already in use.", true] as const;
+  if (error instanceof ModelError) {
+    return [error.code === "QUOTA" ? 429 : 503, error.code, "Chat is temporarily unavailable.", true] as const;
+  }
   if (error === memoryFull) return [409, "MEMORY_FULL", "Remove a preference before saving another.", false] as const;
   if (error === serviceDisabled) return [503, "SERVICE_DISABLED", "This service is disabled.", false] as const;
   if (error === reportNotReady) return [409, "REPORT_NOT_READY", "No saved report is available.", false] as const;

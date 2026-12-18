@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Account } from "./Account.tsx";
 import { AgentProfiles } from "./features/agents/AgentProfiles.tsx";
+import { Chat } from "./features/agents/Chat.tsx";
 import { Tasks } from "./features/tasks/Tasks.tsx";
 import { apiRequest } from "./services/api.ts";
 import "./styles.css";
@@ -41,6 +42,13 @@ function ApiStatus() {
 }
 
 function Workspace() {
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const update = () => setHash(location.hash);
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
+  const chat = /^#\/agents\/([a-f0-9]{24})\/chat$/.exec(hash)?.[1];
   return (
     <>
       <header>
@@ -57,13 +65,14 @@ function Workspace() {
       <main>
         <h1>Workspace</h1>
         <Account>
-          {(user, recheck) => (
+          {(user, recheck) => chat ?
+            <Chat key={user.id + chat} user={user} agentId={chat} recheck={recheck} /> : (
             <AgentProfiles key={user.id} user={user} recheck={recheck}>
               {(agents, loading) => <Tasks user={user} recheck={recheck} agents={agents} loadingAgents={loading} />}
             </AgentProfiles>
           )}
         </Account>
-        <section aria-labelledby="runs">
+        {!chat && <section aria-labelledby="runs">
           <h2 id="runs">Recent runs</h2>
           <div className="empty">
             <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
@@ -75,7 +84,7 @@ function Workspace() {
             <h3>Run history isn’t available yet</h3>
             <p>Run Now queues a task and shows its run ID on the task card. Background execution is still pending.</p>
           </div>
-        </section>
+        </section>}
       </main>
     </>
   );

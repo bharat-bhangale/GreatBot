@@ -101,6 +101,7 @@ export function AgentProfiles({ user, recheck, children }: Props) {
             </div>
             <p className="instructions">{agent.instructions}</p>
             <small>Read-only tool · {agent.tools.join(", ")}</small>
+            <a href={`#/agents/${agent.id}/chat`}>Open chat</a>
             {confirmId === agent.id ? (
               <>
                 <p>Disable this agent and pause its schedules? Enabling it later won’t restart them.</p>

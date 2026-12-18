@@ -12,13 +12,17 @@ type Draft = Awaited<ReturnType<ReturnType<typeof createWriter>>>;
 export type DigestResult = { report: Report; usage: { model?: string; elapsedMs: number } };
 export type DigestInputs = { request?: typeof fetch; invoke?: Invoke };
 
+export function safeSummary(summary: string) {
+  return !/[<>[\]\r\n]|\/\/|(?:data|javascript|mailto):|www\.|\b[a-z0-9-]+\.[a-z]{2,}\b/i.test(summary);
+}
+
 export function buildReport(evidence: Evidence, draft: Draft, sample: boolean): Report {
   const known = new Map([...evidence.releases.items, ...evidence.issues.items].map(item => [item.id, item]));
   const sources: Report["sources"] = [];
   const lines: string[] = [];
   for (const { sourceId, summary } of draft.items) {
     const source = known.get(sourceId);
-    if (!source || /[<>[\]\r\n]|\/\/|(?:data|javascript|mailto):|www\.|\b[a-z0-9-]+\.[a-z]{2,}\b/i.test(summary)) {
+    if (!source || !safeSummary(summary)) {
       throw new ModelError("INVALID_OUTPUT");
     }
     if (sources.some(item => item.id === sourceId)) continue;

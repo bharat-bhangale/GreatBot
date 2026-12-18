@@ -213,6 +213,14 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - Verified two agents, two users, a race for the fifth slot and UI recovery from failed saves and deletes. Fixed a test that conflated instruction text with preference data. The injected model received the expected list, then an empty list after deletion.
 - Typecheck, lint, 147 fast tests, 67 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F18.
 
+<a id="f18"></a>
+
+### 18 December 2026 · F18 / GB-10 · Report-aware AI chat verified locally
+
+- From `46b610b`, added per-agent chat with approved questions and bounded report metadata. Each request key owns one atomic pair. Pending exchanges stay hidden. No tools are enabled.
+- Verified concurrent and replayed sends, no report, rejected citations, cross-owner denial, six-message context, refresh, expiry, offline model invocation, quota denial and browser draft preservation on a simulated timeout. No live provider calls.
+- Typecheck, lint, 148 fast tests, 69 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F19.
+
 ---
 
 [Guide index](../README.md)

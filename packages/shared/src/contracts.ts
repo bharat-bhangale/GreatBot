@@ -43,6 +43,19 @@ export type RunDetail = z.infer<typeof runDetailSchema>;
 export type RunSummary = z.infer<typeof runSummarySchema>;
 export type RunActivity = z.infer<typeof activitySchema>;
 export type Report = z.infer<typeof reportSchema>;
+export const demoQuestion = z.enum([
+  "Which updates should I read first?", "Summarize the latest report.", "Which issues were updated?",
+]);
+export const messageInput = z.strictObject({
+  text: z.string().trim().min(1).max(1000), requestKey: z.uuid().toLowerCase(),
+});
+export const messageSchema = z.strictObject({
+  role: z.enum(["user", "assistant"]), text: z.string().min(1).max(2500),
+  sources: z.array(reportSourceSchema).max(8).optional(),
+});
+export const messagePage = z.strictObject({ items: z.array(messageSchema), nextCursor: z.string().nullable() });
+export const messagePair = z.strictObject({ items: z.tuple([messageSchema, messageSchema]) });
+export type Message = z.infer<typeof messageSchema>;
 
 const text = (limit: number) => z.string().trim().min(1).max(limit);
 export const demoPreference = z.enum(["Keep reports under five bullets.", "Use short bullets.", "Group issues by label."]);

@@ -76,6 +76,8 @@ The [report policy](../apps/api/src/modules/ai/policy.ts) distinguishes `ai`, `f
 
 ## 4. Keep chat and memory small
 
+The chat page at `/#/agents/:id/chat` offers approved questions. It uses the latest saved report's coverage and source metadata. The model receives up to three preceding pairs as approved questions and assistant citation IDs. It does not receive raw prior answers, URLs, names or private agent text. Structured JSON output disables tool calling. Unsupported questions are rejected before reservation.
+
 - Load the authenticated owner’s agent, up to five explicit preferences, the latest accessible report for that agent and the last six messages. Exclude deleted or expired content. Trim to a conservative 12,000-character input cap.
 - Use non-sensitive demonstration text only. Apply the [privacy gate](14-security.md) to instructions, goals, preferences and chat. Treat all user text as lower priority than application policy. Never send session or identity fields.
 - The chat model has no tools. Cite only approved sources in the report. Say when the report has insufficient evidence. Save messages by request key so resubmission cannot duplicate a conversation turn.

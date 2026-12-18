@@ -5,6 +5,7 @@ import { eventSchema } from "../modules/runs/event.model.ts";
 import { runSchema } from "../modules/runs/model.ts";
 import { taskSchema } from "../modules/tasks/model.ts";
 import type { UsageBucket } from "../modules/usage/allowance.ts";
+import { exchangeSchema } from "../modules/chat/model.ts";
 
 async function openDatabase(uri: string) {
   const connection = createConnection();
@@ -21,14 +22,15 @@ async function openDatabase(uri: string) {
     const Task = connection.model("Task", taskSchema);
     const Run = connection.model("Run", runSchema);
     const Event = connection.model("Event", eventSchema);
+    const Exchange = connection.model("Exchange", exchangeSchema);
 
     // Only add missing indexes. Never drop an existing index during startup.
-    for (const model of [User, Agent, Task, Run, Event]) await model.createIndexes();
+    for (const model of [User, Agent, Task, Run, Event, Exchange]) await model.createIndexes();
     const sessions = connection.getClient().db(connection.name).collection<{ _id: string }>("sessions");
     await sessions.createIndex({ expires: 1 }, { expireAfterSeconds: 0 });
     const usage = connection.getClient().db(connection.name).collection<UsageBucket>("usageBuckets");
     await usage.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-    return { connection, User, sessions, usage, Agent, Task, Run, Event };
+    return { connection, User, sessions, usage, Agent, Task, Run, Event, Exchange };
   } catch {
     const connected = connection.readyState === 1;
     await connection.destroy();

@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AgentProfiles } from "./AgentProfiles.tsx";
+import { Chat } from "./Chat.tsx";
 
 const user = {
   id: "1".repeat(24), displayName: "Scout", csrfToken: "t".repeat(43), allowedRepos: [], lastDispatchAt: null,
@@ -39,6 +40,32 @@ function button(label: string) {
 async function click(label: string) {
   await act(async () => button(label).click());
 }
+
+it("preserves a chat draft and request key on timeout and prevents double submit", async () => {
+  send.mockResolvedValueOnce(Response.json({ items: [], nextCursor: null }))
+    .mockResolvedValueOnce(Response.json({ items: [], nextCursor: null }));
+  await act(async () => root.render(<Chat user={user} agentId={agent.id} recheck={recheck} />));
+  const input = document.querySelector<HTMLInputElement>("#question")!;
+  const question = "Which updates should I read first?";
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, question);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  send.mockResolvedValueOnce(Response.json({ error: {
+    code: "TIMEOUT", message: "Unavailable", retryable: true, requestId: "local",
+  } }, { status: 503 }));
+  await act(async () => { input.form!.requestSubmit(); input.form!.requestSubmit(); });
+  expect(send).toHaveBeenCalledTimes(3);
+  expect(document.body.textContent).toContain("timed out");
+  expect(input.value).toBe(question);
+  send.mockResolvedValueOnce(Response.json({ items: [
+    { role: "user", text: question }, { role: "assistant", text: "Fixture response." },
+  ] }, { status: 201 }));
+  await click("Ask");
+  expect(send.mock.calls[2]![1]?.body).toBe(send.mock.calls[3]![1]?.body);
+  expect(input.value).toBe("");
+  expect(document.body.textContent).toContain("Fixture response.");
+});
 
 it("keeps preference drafts and saved items on failed writes and supports retry", async () => {
   send.mockResolvedValueOnce(Response.json({ items: [agent], nextCursor: null }))

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { demoPreference } from "@greatbot/shared";
+import { demoPreference, demoQuestion } from "@greatbot/shared";
 import { supportedModel, type Config } from "../../config/env.ts";
 import { approvedLabel, safeTag } from "../github/reader.ts";
 import { LimitExceeded } from "../usage/allowance.ts";
@@ -8,7 +8,7 @@ const sourceId = z.string().regex(/^(?:release|issue)-[1-9]\d{0,15}$/);
 const item = z.strictObject({
   id: sourceId, timestamp: z.iso.datetime(), tag: safeTag.optional(), labels: z.array(approvedLabel).max(5).optional(),
 });
-const prompt = z.strictObject({
+const digestPrompt = z.strictObject({
   preferences: z.array(demoPreference).max(5).optional(),
   instructions: z.enum([
     "Summarize public releases in three bullets. Highlight breaking changes.",
@@ -18,6 +18,18 @@ const prompt = z.strictObject({
   goal: z.enum(["Group public changes by release.", "Group updates by release and issue.", "List changes."]),
   evidence: z.strictObject({ releases: z.int().min(0).max(20), issues: z.int().min(0).max(30), items: z.array(item).max(50) }),
 });
+const prompt = z.union([digestPrompt, z.strictObject({
+  question: demoQuestion,
+  preferences: z.array(demoPreference).max(5),
+  report: z.strictObject({
+    mode: z.enum(["fixture", "ai", "source_list", "empty"]), items: z.array(item).max(8),
+    windowEnd: z.iso.datetime(), truncated: z.boolean(), missing: z.enum(["releases", "issues"]).optional(),
+  }),
+  history: z.array(z.union([
+    z.strictObject({ role: z.literal("user"), question: demoQuestion }),
+    z.strictObject({ role: z.literal("assistant"), sourceIds: z.array(sourceId).max(8) }),
+  ])).max(6),
+})]);
 const result = z.object({
   items: z.array(z.object({ sourceId: z.string().max(24), summary: z.string().trim().min(1).max(240) })).min(1).max(8),
 });
@@ -40,7 +52,9 @@ function provider(apiKey: string): Invoke {
     const { ChatGoogle } = await import("@langchain/google");
     signal.throwIfAborted();
     const model = new ChatGoogle({ ...options, apiKey, platformType: "gai", vertexai: false, streaming: false });
-    return model.withStructuredOutput(result).invoke([["system", policy], ["human", input]], { signal });
+    const instruction = "If a question is supplied, answer from the current report only. Use sourceId 'report' for coverage facts.";
+    return model.withStructuredOutput(result, { method: "jsonSchema" })
+      .invoke([["system", policy + " " + instruction], ["human", input]], { signal });
   };
 }
 

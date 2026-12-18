@@ -27,13 +27,15 @@ All application models have `_id` and timestamps. Use strict schemas and validat
 | tasks | ownerId, agentId, title 1–100, repo, goal 1–400, schedule, version integer | ownerId + agentId, ownerId + createdAt descending + _id descending, schedule.enabled + schedule.nextRunAt |
 | runs | ownerId, taskId, agentId, key, trigger, scheduledFor, snapshot, status, attempt, dispatchAt?, dispatchGeneration, retryAt?, eventSeq, leaseUntil?, claimId?, startedAt?, finishedAt?, report?, error?, usage?, expiresAt | unique ownerId + key, ownerId + createdAt descending, status + leaseUntil, status + dispatchAt, status + retryAt, TTL expiresAt |
 | events | ownerId, runId, seq integer, stage, ordinal, level, safe message, attempt, expiresAt | ownerId + runId + seq, unique runId + seq, unique runId + attempt + stage + ordinal, TTL expiresAt |
-| messages | ownerId, agentId, role user/assistant, text, runId?, requestKey, expiresAt | ownerId + agentId + createdAt, unique ownerId + agentId + requestKey + role, TTL expiresAt |
+| exchanges | ownerId, agentId, runId, requestKey, question, answer?, verified sources, claimId?, leaseUntil?, expiresAt | ownerId + agentId + createdAt descending + _id descending, unique ownerId + agentId + requestKey, TTL expiresAt |
 | agents.memories | Up to five embedded preferences with ObjectId and trimmed text of 1–200 characters | Parent owner and agent filter, atomic push while the fifth element is absent |
 | usageBuckets | _id (scope plus UTC day for daily buckets), bounded request keys or recent timestamps, expiresAt | unique _id, TTL expiresAt |
 
 Maintain a small operational heartbeat document with last successful dispatcher time, last scan count and last error code. Keep it free of user content. Create indexes before enabling triggers. Test index definitions in a disposable database. Unique indexes enforce constraints even under concurrent writers. [MongoDB unique indexes](https://www.mongodb.com/docs/manual/core/index-unique/) and [TTL behavior](https://www.mongodb.com/docs/manual/core/index-ttl/) describe the guarantees. Keep this single `operations` document keyed by `dispatcher` and update it at the end of every scan. Use stage ordinals of zero for one-off events. Increment the ordinal only when a stage intentionally emits more than one distinct event per attempt.
 
 ## Example task
+
+Chat stores the user and assistant roles as two fields in a single exchange to publish the pair atomically on standalone MongoDB. A short claim guards generation. History excludes unfinished and expired exchanges. Each request key permits only one question and one answer per owner and agent.
 
 The schedule helper allocates an integer slot from 0 through 2 in the same conditional write as enablement. Unique partial indexes on slot and owner apply to enabled tasks with a slot. No application route enabled schedules before this helper existed. Pause or migrate any manually seeded active schedules without a slot before enabling the scheduler.
 
