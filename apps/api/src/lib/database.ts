@@ -1,4 +1,5 @@
 import { createConnection } from "mongoose";
+import type { Heartbeat } from "../modules/runs/heartbeat.ts";
 import { agentProfileSchema } from "../modules/agents/model.ts";
 import { userSchema } from "../modules/auth/model.ts";
 import { eventSchema } from "../modules/runs/event.model.ts";
@@ -30,7 +31,8 @@ async function openDatabase(uri: string) {
     await sessions.createIndex({ expires: 1 }, { expireAfterSeconds: 0 });
     const usage = connection.getClient().db(connection.name).collection<UsageBucket>("usageBuckets");
     await usage.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-    return { connection, User, sessions, usage, Agent, Task, Run, Event, Exchange };
+    const operations = connection.getClient().db(connection.name).collection<Heartbeat>("operations");
+    return { connection, User, sessions, usage, operations, Agent, Task, Run, Event, Exchange };
   } catch {
     const connected = connection.readyState === 1;
     await connection.destroy();

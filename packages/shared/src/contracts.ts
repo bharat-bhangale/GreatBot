@@ -152,6 +152,7 @@ export const currentUserSchema = z.strictObject({
   csrfToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
   allowedRepos: z.array(repositorySchema),
   lastDispatchAt: z.iso.datetime().nullable(),
+  schedulesEnabled: z.boolean().optional(),
 });
 export type CurrentUser = z.infer<typeof currentUserSchema>;
 export const apiErrorSchema = z.strictObject({

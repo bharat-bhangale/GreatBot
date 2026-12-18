@@ -250,6 +250,13 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - From `867fb5e`, extended the shared scan to handle missing and old sends, overlapping generation reservations and expired leases. A simulated worker crash repeated generation twice in total and yielded one final report. Verified rejection of stale progress and completion. External reads can repeat after a crash.
 - Typecheck, lint, 154 fast tests, 75 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F23.
 
+<a id="f23"></a>
+
+### 18 December 2026 · F23 / GB-09 · Scheduler health indicator verified locally
+
+- From `ad87b61`, added one operations document and a private scheduler status check. Verified empty success, redacted failure with timestamp retention, stale and disabled indicators, refresh and minimal public health. Cloud activity remains unverified.
+- Typecheck, lint, 155 fast tests, 76 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F24.
+
 ---
 
 [Guide index](../README.md)

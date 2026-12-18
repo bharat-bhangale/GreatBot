@@ -1,6 +1,7 @@
 import { apiErrorSchema, currentUserSchema, type CurrentUser } from "@greatbot/shared";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { apiRequest } from "./services/api.ts";
+import { SchedulerStatus } from "./SchedulerStatus.tsx";
 
 type AccountState = "checking" | "disabled" | "signed-out" | "unavailable" | CurrentUser;
 
@@ -79,5 +80,8 @@ export function Account({ children }: { children: (user: CurrentUser, recheck: (
       )}
     </div>
   );
-  return <>{controls}{typeof account === "object" && children(account, recheck)}</>;
+  return <>{controls}{typeof account === "object" && <>
+    <SchedulerStatus key={account.id} initial={account} recheck={recheck} />
+    {children(account, recheck)}
+  </>}</>;
 }

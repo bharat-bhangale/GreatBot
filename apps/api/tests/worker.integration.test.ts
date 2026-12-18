@@ -7,6 +7,7 @@ import { connectDatabase, disconnectDatabase, type Database } from "../src/lib/d
 import { executeAttempt } from "../src/modules/runs/execute.ts";
 import { dispatchDue } from "../src/modules/runs/dispatch.ts";
 import { dispatchRetries } from "../src/modules/runs/retry.ts";
+import { trackScan } from "../src/modules/runs/heartbeat.ts";
 import { recordStage } from "../src/modules/runs/activity.ts";
 import type { RunPublisher } from "../src/modules/runs/publisher.ts";
 import { buildReport } from "../src/modules/ai/digest.ts";
@@ -122,6 +123,19 @@ it("fences a worker stalled after generation, including its late progress and re
   expect(await db.Run.findById(run.id)).toMatchObject({
     attempt: 2, status: "succeeded", report: { markdown: "fresh" },
   });
+});
+
+it("records an empty successful scan, retains its time on failure and keeps health public and minimal", async () => {
+  const read = () => db.operations.findOne({ _id: "dispatcher" });
+  expect(await read()).toBeNull();
+  const first = new Date();
+  await trackScan(db, () => dispatchDue(db, { ...config, SCHEDULES_ENABLED: true }, vi.fn()), () => first);
+  await expect(trackScan(db, async () => { throw new Error("private"); })).rejects.toThrow("Dispatch scan failed");
+  expect(await read()).toEqual({ _id: "dispatcher", lastDispatchAt: first, lastScanCount: 0, errorCode: "SCAN_FAILED" });
+  const later = new Date(first.getTime() + 960_000);
+  await trackScan(db, async () => 0, () => later);
+  expect(await read()).toEqual({ _id: "dispatcher", lastDispatchAt: later, lastScanCount: 0 });
+  await request(createApp(config)).get("/api/health").expect(200, { ok: true });
 });
 
 it("verifies signed production HTTP delivery independently of browser sessions and safely replays", async () => {

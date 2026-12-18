@@ -20,7 +20,7 @@ F04 exports [Zod schemas and inferred DTOs](../packages/shared/src/contracts.ts)
 | GET `/api/health` | Public | 200 `{"ok":true}`, no secrets or user data |
 | GET `/api/auth/github` | Public sign-in | 302 to GitHub |
 | GET `/api/auth/github/callback` | OAuth code and state | 302 to `/#/dashboard` or a safe error page |
-| GET `/api/auth/me` | Session | 200 user ID, display name, csrfToken, allowedRepos, lastDispatchAt or 401 |
+| GET `/api/auth/me` | Session | 200 user ID, display name, csrfToken, allowedRepos, schedulesEnabled, lastDispatchAt or 401 |
 | POST `/api/auth/logout` | Session | 204 after destroying the session |
 | GET / POST `/api/agents` | List or name and instructions | 200 list / 201 profile with enabled and tools |
 | GET / PATCH `/api/agents/:id` | Read or change name, instructions, enabled | 200 profile |
@@ -45,7 +45,7 @@ The four auth routes return `503 AUTH_UNAVAILABLE` when sign-in is unconfigured 
 
 1. Navigate to `GET /api/auth/github`. An active login returns to the dashboard. Otherwise the server saves a fresh state and S256 verifier in a ten-minute MongoDB session. It redirects to [GitHub OAuth](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) with an empty scope and a callback derived from `APP_ORIGIN`.
 2. The callback checks session-bound state and atomically deletes the pending record before exchange. The server reads GitHub's authenticated user once, then retains only the ID and login name from the profile. It compares the numeric ID as a string, creates or updates an invited user and rotates the session. Redirects stay on the configured origin at `/#/dashboard`, `/#/login/cancelled`, `/#/login/denied` or `/#/login/failed`.
-3. `GET /api/auth/me` rechecks membership and returns the local user ID, display name, CSRF token and allowed repositories. `lastDispatchAt` is null until dispatcher health is implemented. A missing or expired login returns 401. Revocation clears the session and returns 403.
+3. `GET /api/auth/me` rechecks membership and returns the local user ID, display name, CSRF token and allowed repositories. `lastDispatchAt` is null until the first successful scan. It reflects dispatcher activity even when `schedulesEnabled` is false and only recovery runs. A visible workspace checks each minute and warns when the last successful scan is more than 15 minutes old. A missing or expired login returns 401. Revocation clears the session and returns 403.
 4. Send `POST /api/auth/logout` from the configured origin with the current `X-CSRF-Token`. Missing or mismatched protection returns 403. Success destroys the stored session and clears the host-only `greatbot.sid` cookie. The cookie has a 24-hour authenticated lifetime, HttpOnly, SameSite=Lax and Secure for HTTPS.
 
 ## Workspace protection
@@ -191,6 +191,7 @@ The following objects illustrate separate calls in one signed-in session. Their 
     "displayName": "Demo developer",
     "csrfToken": "<session-bound-token>",
     "allowedRepos": ["langchain-ai/langchainjs"],
+    "schedulesEnabled": true,
     "lastDispatchAt": "2026-12-20T03:30:20.000Z"
   },
   "GET /api/agents": {

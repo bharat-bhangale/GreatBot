@@ -23,6 +23,7 @@ declare module "express-session" {
 
 export function browserRoutes(
   db: Database, auth: AuthConfig, origin: string, repos: string[], request: typeof fetch, workspace: Router,
+  schedulesEnabled: boolean,
 ) {
   const router = Router();
   const github = githubOAuth(auth, origin, request);
@@ -95,11 +96,12 @@ export function browserRoutes(
 
   router.use(protectWorkspace(db, auth, origin, clear));
 
-  router.get("/auth/me", (_req, res) => {
+  router.get("/auth/me", async (_req, res) => {
     const { ownerId, displayName, csrfToken } = workspaceContext(res);
+    const heartbeat = await db.operations.findOne({ _id: "dispatcher" });
     res.json(currentUserSchema.parse({
       id: ownerId, displayName, csrfToken,
-      allowedRepos: repos, lastDispatchAt: null,
+      allowedRepos: repos, schedulesEnabled, lastDispatchAt: heartbeat?.lastDispatchAt?.toISOString() ?? null,
     }));
   });
 

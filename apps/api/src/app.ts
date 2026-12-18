@@ -43,7 +43,7 @@ export function createApp(
       resources.use("/tasks", taskRoutes(db, settings, publisher));
       resources.use("/runs", runRoutes(db));
       resources.use(workspace);
-      browserRouter ??= browserRoutes(db, auth, settings.APP_ORIGIN, repos, githubRequest, resources);
+      browserRouter ??= browserRoutes(db, auth, settings.APP_ORIGIN, repos, githubRequest, resources, settings.SCHEDULES_ENABLED);
     }
     browserRouter(req, res, next);
   });

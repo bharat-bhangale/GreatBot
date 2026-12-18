@@ -7,6 +7,7 @@ import { connectDatabase } from "../../lib/database.ts";
 import { executeAttempt } from "./execute.ts";
 import { dispatchDue } from "./dispatch.ts";
 import { dispatchRetries } from "./retry.ts";
+import { trackScan } from "./heartbeat.ts";
 import { inngestPublisher } from "./publisher.ts";
 
 const payload = z.strictObject({ runId: objectIdSchema });
@@ -35,8 +36,10 @@ export function signedWorker(config: Config) {
     try {
       const db = await connectDatabase(auth.MONGODB_URI);
       const publish = inngestPublisher(config.INNGEST_EVENT_KEY);
-      await dispatchRetries(db, publish);
-      return await dispatchDue(db, config, publish);
+      return await trackScan(db, async () => {
+        await dispatchRetries(db, publish);
+        return dispatchDue(db, config, publish);
+      });
     } catch {
       throw new Error("Dispatch storage unavailable");
     }

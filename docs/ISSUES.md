@@ -12,7 +12,7 @@ All application issues begin open. Use **Open**, **In progress**, **Blocked** or
 | GB-06 | GitHub and LangChain | In progress | [Local GitHub reader contract](SESSION_LOG.md#f13). Live citations and fallback remain open. |
 | GB-07 | First cloud deployment | Open | Deployed manual run and timestamp |
 | GB-08 | Daily schedules and recovery | In progress | Unattended run, pause and lease recovery |
-| GB-09 | Monitoring and reports | Open | Reload restores activity and status |
+| GB-09 | Monitoring and reports | In progress | Reload restores activity and status |
 | GB-10 | Chat and memory | Verified | [Preference deletion](SESSION_LOG.md#f17) and [persisted chat with injected model](SESSION_LOG.md#f18) verified locally. |
 | GB-11 | Access and budget controls | In progress | [Login and manual run limits](SESSION_LOG.md#security-limits) verified locally. Further quota and privacy controls remain open. |
 | GB-12 | Automated quality gates | Open | CI or command outcomes |
@@ -47,7 +47,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | [F20 · Cloud due-task dispatcher](../ZERO_COST_BUILD_GUIDE.md#f20) | GB-08 | Verified | [18 Dec 2026 · crash recovery and overlapping scans](SESSION_LOG.md#f20) |
 | [F21 · Bounded retries](../ZERO_COST_BUILD_GUIDE.md#f21) | GB-08 | Verified | [18 Dec 2026 · backoff, provider reset and exhaustion](SESSION_LOG.md#f21) |
 | [F22 · Lost event and stalled worker recovery](../ZERO_COST_BUILD_GUIDE.md#f22) | GB-08 | Verified | [18 Dec 2026 · lost sends and expired claims](SESSION_LOG.md#f22) |
-| [F23 · Scheduler health indicator](../ZERO_COST_BUILD_GUIDE.md#f23) | GB-09 | Open | — |
+| [F23 · Scheduler health indicator](../ZERO_COST_BUILD_GUIDE.md#f23) | GB-09 | Verified | [18 Dec 2026 · private scan time and stale warning](SESSION_LOG.md#f23) |
 | [F24 · Public interactive sample](../ZERO_COST_BUILD_GUIDE.md#f24) | GB-01 | Open | — |
 | [F25 · Authenticated dashboard](../ZERO_COST_BUILD_GUIDE.md#f25) | GB-09 | Open | — |
 | [F26 · Near-live execution timeline](../ZERO_COST_BUILD_GUIDE.md#f26) | GB-09 | Open | — |
