@@ -173,6 +173,14 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - Deterministic times and competing writes verified reset, retry delay, replay, final-slot concurrency, disabled switches, report access and failure before work. Provider tests used no external calls.
 - Typecheck, lint, 138 fast tests, 54 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F13.
 
+<a id="f13"></a>
+
+### 18 December 2026 · F13 / GB-06 · Public GitHub reader verified locally
+
+- From `3cb6c06`, added the public-only reader and separate evidence projection. Verified the GitHub API version and endpoint parameters against the linked official references in the orchestration guide.
+- Local fetch fixtures covered dates, empty pages, truncation, unsupported links, credential-free requests, timeout and rate-limit behavior. No live GitHub reads. The worker remains a fixture until F15.
+- Typecheck, lint, 142 fast tests, 54 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F14.
+
 ---
 
 [Guide index](../README.md)
