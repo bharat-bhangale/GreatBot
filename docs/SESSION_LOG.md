@@ -327,6 +327,13 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - From `12d9007`, measured 200 tasks, 1,000 runs and 1,100 events twice. Matching the owner history sort reduced examined documents from 1,000 to 21. [Local measurements](15-testing.md#f33-local-query-measurements) include payloads, timings, request counts and an execution estimate. No provider load tests.
 - Typecheck, lint, 167 fast tests, 82 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F34.
 
+<a id="f34"></a>
+
+### 18 December 2026 · F34 / GB-12 · Automated quality checks verified locally
+
+- From `4635248`, validated YAML and GitHub workflow schema, pinned action references, minimal permissions and unconditional gates. A temporary clean Windows source copy passed npm ci, all suites and npm run test:e2e with Chrome. A deliberate failing assertion in that copy returned exit 1. The hosted Ubuntu job, its browser install and artifact handling have not run.
+- Typecheck, lint, 167 fast tests, 82 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F35.
+
 ---
 
 [Guide index](../README.md)

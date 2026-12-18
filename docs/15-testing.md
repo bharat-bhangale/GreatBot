@@ -80,7 +80,7 @@ For integration tests, start two Supertest cookie agents. Create one profile per
 
 ## Script contract and CI
 
-Define these root npm scripts during GB-01. Avoid placeholder scripts that report success before a test exists.
+The [quality workflow](../.github/workflows/quality.yml) runs on pushes and pull requests with read-only contents access. It uses a standard Ubuntu runner, Node 24, a 25-minute timeout and the lockfile. Each integration suite and the browser fixture starts its own MongoDB service on loopback. CI downloads MongoDB Community 8.0.16 and checks its archive checksum. No shared MongoDB URI or deployment credentials are required.
 
 ```powershell
 npm ci
@@ -93,7 +93,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Use GitHub Actions on pull requests and pushes. Run Node 24 on Linux with read-only repository permissions and an isolated MongoDB service. Provide synthetic configuration and a test-only provider at app construction time. Never expose a login shortcut in production. Install Chromium with its Linux dependencies in CI. Save redacted traces only on failure. Keep paid and live provider tests out of routine CI. [Playwright CI guide](https://playwright.dev/docs/ci) and [GitHub service containers](https://docs.github.com/en/actions/tutorials/use-containerized-services/create-postgresql-service-containers) explain the runner setup pattern.
+CI installs Chromium with Linux dependencies just before the browser check. Only a failed browser step uploads the fixed step markers, retained for one day. All required commands propagate failures. For private repositories, check [included GitHub Actions usage](https://docs.github.com/en/billing/concepts/product-billing/github-actions) and keep paid overages disabled. The workflow cannot enforce account billing settings. Use the local sequence if hosted minutes are unavailable. See the [Playwright CI guide](https://playwright.dev/docs/ci).
 
 ## Release record
 
