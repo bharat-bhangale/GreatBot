@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@greatbot/shared": "*",
+    "@langchain/core": "^1.5.6",
+    "@langchain/google": "^0.2.22",
     "connect-mongo": "^6.0.0",
     "express": "^5.3.0",
     "express-session": "^1.19.0",

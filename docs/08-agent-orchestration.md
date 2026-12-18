@@ -21,6 +21,10 @@ Retain source ID, kind, number or safe tag, timestamp, safe labels and a canonic
 
 ## 2. Build a bounded digest
 
+The [model adapter](../apps/api/src/modules/ai/model.ts) restricts generation to approved demo instructions, goals and minimized evidence. Use the default Release Scout instructions and “Group public changes by release.” for the demo. The API key stays in the Google AI Studio adapter. `AI_ENABLED` and `AI_ELIGIBILITY_CONFIRMED` must both be true. The operator must verify all invitees, unpaid access and [data terms](https://ai.google.dev/gemini-api/terms). Leave both flags false if uncertain. No model was called to verify account-specific access.
+
+On 18 December 2026 the [Google pricing table](https://ai.google.dev/gemini-api/docs/pricing) listed free standard input and output for `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`. Availability and allowances may change. The example below illustrates the LangChain call. Application code must go through the eligibility and quota checks in the adapter.
+
 Use [ChatGoogle](https://docs.langchain.com/oss/javascript/integrations/chat/google) and [structured output](https://docs.langchain.com/oss/javascript/langchain/structured-output). This example assumes validated configuration and an already minimized evidence array.
 
 ```ts

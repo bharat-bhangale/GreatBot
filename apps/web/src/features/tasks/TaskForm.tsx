@@ -103,7 +103,8 @@ export function TaskForm({ user, agents, task, recheck, onCancel, onResult }: Pr
       <textarea id="task-goal" name="goal" rows={3} required disabled={pending} maxLength={400}
         defaultValue={task?.goal} placeholder="Group public changes by release." aria-invalid={invalid.includes("goal")} />
       {invalid.includes("goal") && <span role="alert">Enter a goal of 1–400 characters.</span>}
-      <p>Saving does not start a run. A future AI run may send this goal to a model. Keep private data out.</p>
+      <p>Saving does not start a run. Use “Group public changes by release.” for an approved demo goal.
+        Unpaid Gemini inputs may be reviewed. Keep private data out.</p>
       {conflict && <p role="alert">This task changed elsewhere. Your draft is preserved. Reloading replaces it with the latest saved version.</p>}
       {error && <p role="alert">{error}</p>}
       <div className="task-actions">

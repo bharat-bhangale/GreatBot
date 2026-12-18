@@ -181,6 +181,14 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - Local fetch fixtures covered dates, empty pages, truncation, unsupported links, credential-free requests, timeout and rate-limit behavior. No live GitHub reads. The worker remains a fixture until F15.
 - Typecheck, lint, 142 fast tests, 54 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F14.
 
+<a id="f14"></a>
+
+### 18 December 2026 · F14 / GB-06 · Free model adapter verified locally
+
+- From `a103557`, added a server-only LangChain ChatGoogle boundary. Official pricing and model links are in the orchestration guide. No account eligibility was assumed and no live provider request was made.
+- Injected calls verified sanitized inputs, no retries, the output cap and deadline, and quota and eligibility denial. npm reported zero vulnerabilities for the resolved dependency tree. The production client contained no test secret or server key markers.
+- Typecheck, lint, 146 fast tests, 54 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F15.
+
 ---
 
 [Guide index](../README.md)

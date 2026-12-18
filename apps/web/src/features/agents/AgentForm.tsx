@@ -36,8 +36,9 @@ export function AgentForm({ agent, saving, onSave, onCancel }: Props) {
         aria-invalid={invalid.includes("instructions")} aria-describedby="agent-privacy"
         defaultValue={agent?.instructions ?? "Summarize public releases in three bullets. Highlight breaking changes."} />
       {invalid.includes("instructions") && <span role="alert">Enter instructions of 1–800 characters.</span>}
-      <p id="agent-privacy">Future AI runs may send these instructions, the task goal and public GitHub excerpts
-        to a model. Keep secrets and personal data out. Saving only stores the profile.</p>
+      <p id="agent-privacy">AI runs may send approved demo text and public metadata to a model.
+        Google may review unpaid Gemini inputs or use them to improve its services.
+        Keep secrets and personal data out. Saving only stores the profile.</p>
       <div className="agent-actions">
         <button className="primary" type="submit" disabled={saving}>
           {saving ? "Saving…" : agent ? "Save changes" : "Create agent"}

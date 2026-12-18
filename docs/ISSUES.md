@@ -38,7 +38,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | [F11 · Persisted run history and activity](../ZERO_COST_BUILD_GUIDE.md#f11) | GB-05 | Verified | [18 Dec 2026 · owner isolation, pagination, expiry and gap recovery](SESSION_LOG.md#f11) |
 | [F12 · Shared quota enforcement](../ZERO_COST_BUILD_GUIDE.md#f12) | GB-11 | Verified | [18 Dec 2026 · rolling and UTC limits, concurrent slots and fail-closed storage](SESSION_LOG.md#f12) |
 | [F13 · Public GitHub reader](../ZERO_COST_BUILD_GUIDE.md#f13) | GB-06 | Verified | [18 Dec 2026 · anonymous request limits and safe metadata](SESSION_LOG.md#f13) |
-| [F14 · Free model adapter](../ZERO_COST_BUILD_GUIDE.md#f14) | GB-06 | Open | — |
+| [F14 · Free model adapter](../ZERO_COST_BUILD_GUIDE.md#f14) | GB-06 | Verified | [18 Dec 2026 · eligibility, input privacy, cancellation and quota](SESSION_LOG.md#f14) |
 | [F15 · Sourced AI digest](../ZERO_COST_BUILD_GUIDE.md#f15) | GB-06 | Open | — |
 | [F16 · Degraded and empty reports](../ZERO_COST_BUILD_GUIDE.md#f16) | GB-06 | Open | — |
 | [F17 · Explicit agent memory](../ZERO_COST_BUILD_GUIDE.md#f17) | GB-10 | Open | — |

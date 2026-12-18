@@ -2,6 +2,7 @@ import { repositorySchema } from "@greatbot/shared";
 import { z } from "zod";
 
 const flag = z.enum(["true", "false"]).default("false").transform(value => value === "true");
+export const supportedModel = z.enum(["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]);
 const limit = (max: number) => z.string().regex(/^[1-9]\d*$/).transform(Number).pipe(z.int().max(max)).optional();
 const authSchema = z.object({
   GITHUB_CLIENT_ID: z.string().trim().min(1),
@@ -28,6 +29,9 @@ const schema = z.object({
   GITHUB_HOURLY_LIMIT: limit(30),
   SCHEDULES_ENABLED: flag,
   GOOGLE_API_KEY: z.string().trim().optional(),
+  GEMINI_MODEL: supportedModel.optional(),
+  AI_ELIGIBILITY_CONFIRMED: z.enum(["true", "false"]).optional().transform(value =>
+    value === undefined ? undefined : value === "true"),
   INNGEST_EVENT_KEY: z.string().trim().optional(),
   INNGEST_SIGNING_KEY: z.string().trim().optional(),
 }).superRefine((config, ctx) => {

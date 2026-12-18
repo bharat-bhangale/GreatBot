@@ -3,8 +3,8 @@ import { z } from "zod";
 import { LimitExceeded } from "../usage/allowance.ts";
 
 const maximumBytes = 1_048_576;
-const version = /^v?\d{1,6}(?:\.\d{1,6}){0,3}(?:-(?:alpha|beta|rc)\.?\d{0,4})?$/;
-const labels = new Set(["bug", "enhancement", "documentation", "good first issue", "help wanted"]);
+export const safeTag = z.string().regex(/^v?\d{1,6}(?:\.\d{1,6}){0,3}(?:-(?:alpha|beta|rc)\.?\d{0,4})?$/);
+export const approvedLabel = z.enum(["bug", "enhancement", "documentation", "good first issue", "help wanted"]);
 const release = z.object({
   id: z.int().positive(), draft: z.boolean(), published_at: z.iso.datetime().nullable(),
   html_url: z.string(), tag_name: z.string(),
@@ -42,12 +42,12 @@ function source(kind: Category, raw: unknown, repo: string): Source | null {
     if (item.pull_request !== undefined) return null;
     const url = prefix + "/issues/" + item.number;
     if (item.html_url.toLowerCase() !== url) throw new Error("Untrusted issue link");
-    const approved = item.labels.map(label => label.name).filter(label => labels.has(label));
+    const approved = item.labels.map(label => label.name).filter(label => approvedLabel.safeParse(label).success);
     return { id: "issue-" + item.number, url, timestamp: item.updated_at, labels: [...new Set(approved)] };
   }
   const item = release.parse(raw);
   if (item.draft || !item.published_at) return null;
-  const tag = z.string().regex(version).parse(item.tag_name);
+  const tag = safeTag.parse(item.tag_name);
   const slug = "/releases/tag/" + tag;
   if (!item.html_url.endsWith(slug) || item.html_url.slice(0, -slug.length).toLowerCase() !== prefix) {
     throw new Error("Untrusted release link");
