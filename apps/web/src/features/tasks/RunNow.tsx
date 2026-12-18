@@ -33,6 +33,10 @@ export function RunNow({ user, taskId, disabled, recheck }: Props) {
         headers: { "Content-Type": "application/json", "Idempotency-Key": key },
       });
       if (response.status === 401 || response.status === 403) return recheck();
+      if (response.status === 429) {
+        setError("Daily run limit reached. Try again after midnight UTC.");
+        return;
+      }
       if ([400, 404, 409].includes(response.status)) {
         setError(response.status === 409 ? "Enable the agent before running this task." :
           "Check that the task and its repository are still available. Refresh to try again.");

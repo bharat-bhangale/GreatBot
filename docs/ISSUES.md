@@ -14,7 +14,7 @@ All application issues begin open. Use **Open**, **In progress**, **Blocked** or
 | GB-08 | Daily schedules and recovery | Open | Unattended run, pause and lease recovery |
 | GB-09 | Monitoring and reports | Open | Reload restores activity and status |
 | GB-10 | Chat and memory | Open | Persisted chat and deleted preference test |
-| GB-11 | Access and budget controls | Open | Redaction, ownership and quota results |
+| GB-11 | Access and budget controls | In progress | [Login and manual run limits](SESSION_LOG.md#security-limits) verified locally. Further quota and privacy controls remain open. |
 | GB-12 | Automated quality gates | Open | CI or command outcomes |
 | GB-13 | Release verification | Open | Production checks and rollback target |
 | GB-14 | Portfolio | Open | Sanitized public sample and accurate demo |

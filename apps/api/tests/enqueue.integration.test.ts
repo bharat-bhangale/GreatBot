@@ -30,10 +30,12 @@ beforeAll(async () => {
   bob = await signIn(app, "bob");
 }, 120_000);
 
-afterEach(() => {
+afterEach(async () => {
   publish.mockReset();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  if (!db.connection.name.endsWith("_test")) throw new Error("Expected isolated database");
+  await db.usage.deleteMany({});
 });
 
 afterAll(async () => {
@@ -116,11 +118,25 @@ it("reloads the winning run on a duplicate-key race without republishing", async
   const key = randomUUID();
   const first = await post(key).expect(202);
   await db.Run.updateOne({ _id: first.body.runId }, { status: "running" });
+  vi.spyOn(db.Run.collection, "findOne").mockResolvedValueOnce(null);
   vi.spyOn(db.Run.collection, "findOneAndUpdate").mockRejectedValueOnce(
     new mongo.MongoServerError({ code: 11000, message: "duplicate" }),
   );
   await post(key).expect(202, { runId: first.body.runId, status: "running" });
   expect(publish).toHaveBeenCalledOnce();
+});
+
+it("allows five unique manual keys across tasks, including concurrent requests and free replays", async () => {
+  const first = await fixture();
+  const second = await fixture();
+  const key = randomUUID();
+  const receipt = await first.post(key).expect(202);
+  for (let i = 0; i < 3; i++) await second.post(randomUUID()).expect(202);
+  const results = await Promise.all([first.post(randomUUID()), second.post(randomUUID())]);
+  expect(results.map(r => r.status).sort()).toEqual([202, 429]);
+  expect(Number(results.find(r => r.status === 429)?.headers["retry-after"])).toBeGreaterThan(0);
+  await first.post(key).expect(202, receipt.body);
+  expect(publish).toHaveBeenCalledTimes(5);
 });
 
 it("never sends on a failed insert and safely retries the original request", async () => {

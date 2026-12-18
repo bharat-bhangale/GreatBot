@@ -49,6 +49,8 @@ A future write requires a recorded, expiring approval bound to the actual action
 
 ## Initial operating limits
 
+Login starts use a rolling MongoDB bucket keyed by an HMAC of the Express client IP. Trust only verified proxy hops. Manual runs reserve a distinct task and request key per owner per UTC day. A failed insert keeps its reservation so the same UUID can retry safely. These checks fail closed on storage errors and return 429 with `Retry-After` on exhaustion.
+
 These are local policy defaults for a tiny demo, distinct from provider quotas. Lower them if the provider dashboard reports less capacity.
 
 | Control | Default |

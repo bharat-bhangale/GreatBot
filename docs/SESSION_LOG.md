@@ -142,6 +142,13 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test` (138/138 in seven files), `npm.cmd run test:integration` (42/42 in six files) and `npm.cmd run build` passed. With `npm.cmd run dev`, direct and proxied health returned 200, unconfigured enqueue returned 503 `AUTH_UNAVAILABLE`, and Vite served the shell and task modules. Stopped the servers and rebound ports 3000 and 5173.
 - No dedicated `test:e2e` script. No real browser, live GitHub, Atlas, hosted Inngest or deployment checks. Acceptance does not confirm execution. GB-05 remains open for F10 and F11. Stopped after F09.
 
+<a id="security-limits"></a>
+
+### 18 December 2026 · GB-11 · Login and manual enqueue safeguards
+
+- Started from develop at `232d475` after authorization for the security prerequisite. MongoDB enforces rolling login and daily manual limits. Each retry shares a reservation. A failed insert reserves its key until reset so retries remain possible.
+- On Node 24.24.0, typecheck, lint, 138 fast tests, 44 isolated integration tests and build passed. Concurrent last-slot requests returned one success and one 429 per limit. Spoofed forwarding headers did not change the login bucket. F12 retains the remaining controls. Next is F10.
+
 ---
 
 [Guide index](../README.md)

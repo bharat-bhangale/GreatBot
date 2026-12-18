@@ -47,12 +47,23 @@ async function listen(secure = false, allowed = "123") {
 }
 
 beforeEach(async () => {
+  if (!db.connection.name.endsWith("_test")) throw new Error("Expected isolated database");
+  await db.usage.deleteMany({});
   github.mockReset().mockImplementation(async url => {
     if (url === "https://github.com/login/oauth/access_token") return Response.json({ access_token: token, scope: "" });
     if (url === "https://api.github.com/user") return Response.json({ id: 123, login: "scout", email: "private-email" });
     throw new Error("Unexpected request");
   });
   await listen();
+});
+
+it("limits new login sessions before storage and ignores untrusted forwarded addresses", async () => {
+  const starts = () => call("/github", "", { "X-Forwarded-For": "192.0.2.12" });
+  for (let i = 0; i < 9; i++) expect((await starts()).status).toBe(302);
+  const results = await Promise.all([starts(), call("/github", "", { "X-Forwarded-For": "192.0.2.13" })]);
+  expect(results.map(r => r.status).sort()).toEqual([302, 429]);
+  expect(results.find(r => r.status === 429)?.setCookie).toBe("");
+  expect(JSON.stringify(await db.usage.findOne({}))).not.toContain("127.0.0.1");
 });
 
 afterEach(async () => {

@@ -8,6 +8,7 @@ import type { Database } from "../../lib/database.ts";
 import { authUnavailable } from "../../middleware/errors.ts";
 import { matches, protectWorkspace, workspaceContext } from "../../middleware/workspace.ts";
 import { githubOAuth, nonce } from "./github.ts";
+import { reserveLogin } from "../usage/allowance.ts";
 
 const tenMinutes = 10 * 60 * 1000;
 const day = 24 * 60 * 60 * 1000;
@@ -51,6 +52,8 @@ export function browserRoutes(
     if (req.session.login && req.session.login.expiresAt > Date.now()) {
       return res.redirect(origin + "/#/dashboard");
     }
+    if (!req.ip) throw authUnavailable;
+    await reserveLogin(db, req.ip, auth.SESSION_SECRET);
     await promisify(req.session.regenerate.bind(req.session))();
     const state = nonce();
     const verifier = nonce();
