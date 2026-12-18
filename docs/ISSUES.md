@@ -36,7 +36,7 @@ Start with [F01](../ZERO_COST_BUILD_GUIDE.md#f01). Each link opens a single-feat
 | [F09 · Run Now and durable enqueue](../ZERO_COST_BUILD_GUIDE.md#f09) | GB-05 | Verified | [18 Dec 2026 · one run per key, lost response, failed insert, timed-out publish and persistence on reconnect](SESSION_LOG.md#f09) |
 | [F10 · Signed background worker](../ZERO_COST_BUILD_GUIDE.md#f10) | GB-05 | Verified | [18 Dec 2026 · signed delivery, replay, stale claim and deadline](SESSION_LOG.md#f10) |
 | [F11 · Persisted run history and activity](../ZERO_COST_BUILD_GUIDE.md#f11) | GB-05 | Verified | [18 Dec 2026 · owner isolation, pagination, expiry and gap recovery](SESSION_LOG.md#f11) |
-| [F12 · Shared quota enforcement](../ZERO_COST_BUILD_GUIDE.md#f12) | GB-11 | Open | — |
+| [F12 · Shared quota enforcement](../ZERO_COST_BUILD_GUIDE.md#f12) | GB-11 | Verified | [18 Dec 2026 · rolling and UTC limits, concurrent slots and fail-closed storage](SESSION_LOG.md#f12) |
 | [F13 · Public GitHub reader](../ZERO_COST_BUILD_GUIDE.md#f13) | GB-06 | Open | — |
 | [F14 · Free model adapter](../ZERO_COST_BUILD_GUIDE.md#f14) | GB-06 | Open | — |
 | [F15 · Sourced AI digest](../ZERO_COST_BUILD_GUIDE.md#f15) | GB-06 | Open | — |

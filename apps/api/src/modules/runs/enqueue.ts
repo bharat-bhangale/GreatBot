@@ -5,7 +5,7 @@ import { ownedScope } from "../../lib/ownership.ts";
 import type { WorkspaceContext } from "../../middleware/workspace.ts";
 import type { runSchema } from "./model.ts";
 import { publishRun, type RunPublisher } from "./publisher.ts";
-import { reserveDaily } from "../usage/allowance.ts";
+import { reserveManual } from "../usage/allowance.ts";
 import { recordStage } from "./activity.ts";
 
 type ManualRun = {
@@ -24,7 +24,7 @@ export async function enqueueManualRun(
   // Replays from earlier UTC days should still return their original receipt.
   const prior = await db.Run.findOne(filter).select("status");
   if (prior) return { runId: prior._id.toHexString(), status: prior.status };
-  await reserveDaily(db, "manual:" + context.ownerId, 5, filter.key, now.getTime());
+  await reserveManual(db, context.ownerId, filter.key, now.getTime());
   const result = await db.Run.findOneAndUpdate(filter, {
     $setOnInsert: {
       trigger: "manual", scheduledFor: now, status: "queued", snapshot,

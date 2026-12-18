@@ -65,7 +65,7 @@ These are local policy defaults for a tiny demo, distinct from provider quotas. 
 | Execution | 2 concurrent handlers, 3 claims per run, 90 seconds per attempt |
 | Model | 30 seconds per call, 1,200 output tokens, maximum 2 calls per digest |
 
-Use shared atomic counters in MongoDB. For a rolling GitHub limit keep a bounded list of recent call times on a single quota document, prune and reserve atomically. For fixed windows use an indexed scoped bucket. Reserve capacity before calls and reject when unavailable. Do not count a replayed manual request twice. Use atomic schedule slots or a transaction for concurrent enables. Allow report reads when generation is disabled.
+The [allowance service](../apps/api/src/modules/usage/allowance.ts) stores bounded request keys for UTC days and descending timestamp arrays for rolling windows. Reserve before calls. Deny the operation if storage fails. Generation budgets do not affect report reads. Lower `AI_DAILY_LIMIT` (1–20) or `GITHUB_HOURLY_LIMIT` (1–30) to match a smaller provider allowance. These local ceilings cannot guarantee a provider's free-tier availability. Keep paid billing disabled. Schedule capacity uses [atomic slots](06-database-design.md#example-task).
 
 ## Secrets and incident response
 

@@ -3,6 +3,7 @@ import type { Request, RequestHandler, Response } from "express";
 import type { AuthConfig } from "../config/env.ts";
 import type { Database } from "../lib/database.ts";
 import { authForbidden, authRequired } from "./errors.ts";
+import { reserveRead } from "../modules/usage/allowance.ts";
 
 export function matches(value: unknown, expected: string) {
   return typeof value === "string" && Buffer.byteLength(value) === expected.length &&
@@ -38,6 +39,7 @@ export function protectWorkspace(
       await clear(req, res);
       throw authForbidden;
     }
+    if (req.method === "GET" || req.method === "HEAD") await reserveRead(db, login.userId);
     if (!["GET", "HEAD", "OPTIONS"].includes(req.method) &&
         (req.get("Origin") !== origin || !matches(req.get("X-CSRF-Token"), login.csrfToken))) {
       throw authForbidden;

@@ -2,6 +2,7 @@ import { repositorySchema } from "@greatbot/shared";
 import { z } from "zod";
 
 const flag = z.enum(["true", "false"]).default("false").transform(value => value === "true");
+const limit = (max: number) => z.string().regex(/^[1-9]\d*$/).transform(Number).pipe(z.int().max(max)).optional();
 const authSchema = z.object({
   GITHUB_CLIENT_ID: z.string().trim().min(1),
   GITHUB_CLIENT_SECRET: z.string().trim().min(1),
@@ -23,6 +24,8 @@ const schema = z.object({
   PORT: z.string().regex(/^\d+$/).default("3000").transform(Number)
     .pipe(z.number().int().min(1).max(65535)),
   AI_ENABLED: flag,
+  AI_DAILY_LIMIT: limit(20),
+  GITHUB_HOURLY_LIMIT: limit(30),
   SCHEDULES_ENABLED: flag,
   GOOGLE_API_KEY: z.string().trim().optional(),
   INNGEST_EVENT_KEY: z.string().trim().optional(),

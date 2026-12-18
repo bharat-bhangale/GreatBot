@@ -165,6 +165,14 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - Reloaded the fixture report after a sequence gap, missing terminal event and repeated queued stage. Verified 409 before report availability, 404 for foreign and expired resources, filtered pagination and safe projections.
 - Typecheck, lint, 138 fast tests, 50 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F12.
 
+<a id="f12"></a>
+
+### 18 December 2026 · F12 / GB-11 · Shared quota enforcement verified locally
+
+- From `e1afabe`, reused login and manual allowances, protected authenticated reads and added provider, chat and schedule reservation helpers. Limits are stored in MongoDB, independent of a server process.
+- Deterministic times and competing writes verified reset, retry delay, replay, final-slot concurrency, disabled switches, report access and failure before work. Provider tests used no external calls.
+- Typecheck, lint, 138 fast tests, 54 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F13.
+
 ---
 
 [Guide index](../README.md)

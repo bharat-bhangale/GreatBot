@@ -3,7 +3,7 @@ import type { ApiError } from "@greatbot/shared";
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { Error as MongooseError, mongo } from "mongoose";
 import { ZodError } from "zod";
-import { LimitExceeded } from "../modules/usage/allowance.ts";
+import { LimitExceeded, serviceDisabled } from "../modules/usage/allowance.ts";
 
 export const requestId: RequestHandler = (_request, response, next) => {
   response.locals.requestId = randomUUID();
@@ -21,6 +21,7 @@ export const reportNotReady = Symbol("reportNotReady");
 
 // Only send fixed public messages. Driver and parser errors can contain entire inputs.
 function describeError(error: unknown) {
+  if (error === serviceDisabled) return [503, "SERVICE_DISABLED", "This service is disabled.", false] as const;
   if (error === reportNotReady) return [409, "REPORT_NOT_READY", "No saved report is available.", false] as const;
   if (error instanceof LimitExceeded) return [429, "RATE_LIMITED", "Request limit reached. Try again later.", true] as const;
   if (error === agentDisabled) return [409, "AGENT_DISABLED", "This agent is disabled.", false] as const;
@@ -59,7 +60,7 @@ function describeError(error: unknown) {
 
 export const apiErrorHandler: ErrorRequestHandler = (error: unknown, _request, response, next) => {
   if (response.headersSent) return next(error);
-  if (error instanceof LimitExceeded) response.set("Retry-After", String(error.retryAfter));
+  if (error instanceof LimitExceeded && error.retryAfter) response.set("Retry-After", String(error.retryAfter));
   const [status, code, message, retryable] = describeError(error);
   const body: ApiError = { error: { code, message, retryable, requestId: response.locals.requestId } };
   response.status(status).json(body);
