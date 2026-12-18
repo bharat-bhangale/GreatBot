@@ -27,9 +27,15 @@ export const activitySchema = z.strictObject({
   message: z.string().max(500), attempt: z.int().nonnegative(), createdAt: z.iso.datetime(),
 });
 export const activityPageSchema = z.strictObject({ items: z.array(activitySchema), nextAfter: z.int().nonnegative() });
+export const reportSourceSchema = z.strictObject({
+  id: z.string().regex(/^(?:release|issue)-[1-9]\d{0,15}$/),
+  timestamp: z.iso.datetime(),
+  url: z.string().max(300).regex(/^https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9._-]+\/(?:issues\/[1-9]\d*|releases\/tag\/v?\d[.a-z0-9-]*)$/),
+});
 export const reportSchema = z.strictObject({
-  mode: z.literal("fixture"), markdown: z.string().min(1).max(4000), windowEnd: z.iso.datetime(),
-  sources: z.array(z.never()), truncated: z.literal(false),
+  mode: z.enum(["fixture", "ai"]), markdown: z.string().min(1).max(4000),
+  windowStart: z.iso.datetime().optional(), windowEnd: z.iso.datetime(),
+  sources: z.array(reportSourceSchema).max(8), truncated: z.boolean(),
 });
 export type RunDetail = z.infer<typeof runDetailSchema>;
 export type RunSummary = z.infer<typeof runSummarySchema>;

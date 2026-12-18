@@ -72,7 +72,8 @@ export function runRoutes(db: Database) {
     if (!report) throw reportNotReady;
     res.json(reportSchema.parse({
       mode: report.mode, markdown: report.markdown, windowEnd: report.windowEnd.toISOString(),
-      sources: [], truncated: false,
+      windowStart: report.windowStart?.toISOString(), truncated: report.truncated,
+      sources: report.sources.map(({ id, url, timestamp }) => ({ id, url, timestamp })),
     }));
   });
   return router;

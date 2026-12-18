@@ -189,6 +189,14 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - Injected calls verified sanitized inputs, no retries, the output cap and deadline, and quota and eligibility denial. npm reported zero vulnerabilities for the resolved dependency tree. The production client contained no test secret or server key markers.
 - Typecheck, lint, 146 fast tests, 54 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F15.
 
+<a id="f15"></a>
+
+### 18 December 2026 · F15 / GB-06 · Sourced AI digest verified locally
+
+- From `56d5eea`, added an explicit opt-in for real GitHub reads. The signed executor checks its active claim before provider calls and commits reports under the existing claim guard. Offline fixtures remain the default.
+- Injected release and bug fixtures produced two canonical links, deduplicated repeated references and rejected unknown IDs, invented links and HTML. Fixed an initial lint failure and reran the suite. Live accuracy review remains unavailable without a confirmed eligible provider.
+- Typecheck, lint, 146 fast tests, 58 integration tests and production build passed with Node 24 and isolated MongoDB. No cloud deployment. Next is F16.
+
 ---
 
 [Guide index](../README.md)

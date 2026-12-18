@@ -25,6 +25,7 @@ const schema = z.object({
   PORT: z.string().regex(/^\d+$/).default("3000").transform(Number)
     .pipe(z.number().int().min(1).max(65535)),
   AI_ENABLED: flag,
+  DIGEST_MODE: z.enum(["fixture", "github"]).optional(),
   AI_DAILY_LIMIT: limit(20),
   GITHUB_HOURLY_LIMIT: limit(30),
   SCHEDULES_ENABLED: flag,

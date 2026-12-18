@@ -21,6 +21,8 @@ Retain source ID, kind, number or safe tag, timestamp, safe labels and a canonic
 
 ## 2. Build a bounded digest
 
+Use `DIGEST_MODE=github` only after verifying the repository allowlist. The default fixture mode does no live reads. The [digest service](../apps/api/src/modules/ai/digest.ts) uses the stored 24-hour window and rechecks eligibility before each provider call. It pairs the numbered Markdown bullets with an ordered array of server-owned source URLs. The model never selects a URL. Injecting a test provider labels generated output as a fixture.
+
 The [model adapter](../apps/api/src/modules/ai/model.ts) restricts generation to approved demo instructions, goals and minimized evidence. Use the default Release Scout instructions and “Group public changes by release.” for the demo. The API key stays in the Google AI Studio adapter. `AI_ENABLED` and `AI_ELIGIBILITY_CONFIRMED` must both be true. The operator must verify all invitees, unpaid access and [data terms](https://ai.google.dev/gemini-api/terms). Leave both flags false if uncertain. No model was called to verify account-specific access.
 
 On 18 December 2026 the [Google pricing table](https://ai.google.dev/gemini-api/docs/pricing) listed free standard input and output for `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`. Availability and allowances may change. The example below illustrates the LangChain call. Application code must go through the eligibility and quota checks in the adapter.

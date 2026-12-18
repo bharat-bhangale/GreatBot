@@ -31,10 +31,17 @@ export const runSchema = new Schema({
   startedAt: Date,
   finishedAt: Date,
   report: { type: new Schema({
-    mode: { type: String, enum: ["fixture"], required: true },
+    mode: { type: String, enum: ["fixture", "ai"], required: true },
     markdown: { type: String, required: true, maxlength: 4000 },
+    windowStart: Date,
     windowEnd: { type: Date, required: true },
+    truncated: { type: Boolean, default: false },
+    sources: [new Schema({
+      id: { type: String, required: true }, url: { type: String, required: true },
+      timestamp: { type: String, required: true },
+    }, { _id: false, strict: "throw" })],
   }, { _id: false, strict: "throw" }) },
+  usage: { model: String, elapsedMs: Number },
   errorCode: String,
   expiresAt: { type: Date, required: true, default: () => new Date(Date.now() + 30 * 86_400_000) },
 }, { timestamps: true, strict: "throw", versionKey: false });

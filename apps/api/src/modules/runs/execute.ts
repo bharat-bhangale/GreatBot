@@ -3,6 +3,7 @@ import { objectIdSchema } from "@greatbot/shared";
 import type { Config } from "../../config/env.ts";
 import type { Database } from "../../lib/database.ts";
 import { recordStage } from "./activity.ts";
+import { digest, type DigestInputs } from "../ai/digest.ts";
 
 type Claim = ReturnType<Database["Run"]["hydrate"]>;
 export type Runner = (run: Claim, signal: AbortSignal) => Promise<string>;
@@ -19,7 +20,7 @@ async function eligible(db: Database, config: Config, run: Claim) {
   return Boolean(user && agent && task);
 }
 
-export async function executeAttempt(db: Database, config: Config, id: string, runner: Runner = fixture) {
+export async function executeAttempt(db: Database, config: Config, id: string, runner: Runner = fixture, inputs?: DigestInputs) {
   const now = new Date();
   const claimId = randomUUID();
   const run = await db.Run.findOneAndUpdate({
@@ -52,10 +53,17 @@ export async function executeAttempt(db: Database, config: Config, id: string, r
       signal.addEventListener("abort", () => reject(signal.reason), { once: true });
     });
     signal.throwIfAborted();
-    const markdown = await Promise.race([runner(run, signal), deadline]);
+    const work = config.DIGEST_MODE === "github"
+      ? digest(db, config, run, signal, async () => {
+        signal.throwIfAborted();
+        const active = await db.Run.exists({ _id: id, claimId, attempt, status: "running", leaseUntil: { $gt: new Date() } });
+        if (!active || !await eligible(db, config, run)) throw new Error("Claim no longer eligible");
+      }, inputs)
+      : runner(run, signal).then(markdown => ({ report: { mode: "fixture", markdown, windowEnd: run.scheduledFor } }));
+    const result = await Promise.race([work, deadline]);
     if (!await eligible(db, config, run)) return finish("cancelled");
     signal.throwIfAborted();
-    return finish("succeeded", { report: { mode: "fixture", markdown, windowEnd: run.scheduledFor } });
+    return finish("succeeded", result);
   } catch {
     return finish("failed", { errorCode: signal.aborted ? "DEADLINE" : "EXECUTION_FAILED" });
   }

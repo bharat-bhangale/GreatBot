@@ -28,6 +28,7 @@ For local overrides, copy [.env.example](.env.example) to `.env.local` in the re
 | `ALLOWED_REPOS` | Optional comma-separated lowercase pairs, e.g. `langchain-ai/langchainjs,example/repo`. Omit to approve none. Spaces, wildcards and URLs are invalid. |
 | `MONGODB_URI` | Optional for the shell. Use a dedicated named database on Atlas Free or local MongoDB Community, for example `mongodb://127.0.0.1:27017/greatbot_dev`. |
 | `AI_ENABLED` | Defaults to `false`. Setting `true` requires a nonblank `GOOGLE_API_KEY`. |
+| `DIGEST_MODE` | Defaults to `fixture` for deterministic offline worker tests. Select `github` for real public reads. The model has separate eligibility and quota checks. |
 | `AI_ELIGIBILITY_CONFIRMED` | Leave false unless the account has unpaid access, billing is disabled and all invited users, regions, intended uses and inputs meet [the eligibility rules](docs/14-security.md#free-ai-privacy-gate). The adapter refuses requests without explicit confirmation. |
 | `GEMINI_MODEL` | Defaults to `gemini-3.5-flash-lite`. The other approved model is `gemini-3.1-flash-lite`. Confirm [free-tier availability](https://ai.google.dev/gemini-api/docs/pricing) for your own project before enabling. |
 | `INNGEST_EVENT_KEY` | Leave empty to store manual requests locally without sending events. Configuring a key enables external event sends for new manual runs even with scheduling off. |
