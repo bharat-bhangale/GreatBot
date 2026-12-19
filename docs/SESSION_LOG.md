@@ -342,6 +342,14 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 - Node 24 passed typecheck, lint, 173 fast tests, 82 integration tests, build and Playwright. The compiled listener served the page, hashed JS and minimal health. It refused unconfigured access with 503 and returned 404 for unknown API paths and dotfiles. Browser fixtures verified anonymous 401, invited callback, logout and two persisted reports using the same web adapter. Live GitHub sign-in remains untested.
 - The [release steps](16-deployment.md#5--build-and-verify-a-single-origin) require explicit publication and provisioning authorization, confirmation of the free plan, a stable HTTPS origin and a separately approved Atlas network policy. Keep AI and schedules disabled for that verification. Do not claim F35 completion or begin F36 until F35 is verified and integrated.
 
+<a id="f35-blueprint"></a>
+
+### 19 December 2026 · F35 / GB-07 · Deployment preparation
+
+- Verified GitHub `develop` at `a4d8e17` and the separate F35 branch at `1b0b5fb`. GitHub Actions run `50339160223` on develop passed every required step including Linux Chromium. The failure-only artifact upload was skipped.
+- Added a [Render Blueprint](../render.yaml) for one Free service in Singapore with automatic deployments, AI and new schedules disabled. Validated the official Render schema and exercised the start command's origin selection against compiled settings without exposing a network listener. The assigned HTTPS URL and explicit override passed. Missing and HTTP-only origins failed as expected.
+- Render and Atlas account connections are unavailable. No hosting resource, external OAuth app, billing change, network rule or live URL was created. Connect the accounts, verify free eligibility and follow the [deployment checklist](16-deployment.md#5--build-and-verify-a-single-origin). Obtain separate approval before changing database network access. Keep F35 unmerged until cloud verification succeeds.
+
 ---
 
 [Guide index](../README.md)
