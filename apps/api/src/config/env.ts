@@ -53,10 +53,26 @@ export type AuthConfig = z.infer<typeof authSchema>;
 export type Config = z.infer<typeof schema> & { auth?: AuthConfig };
 
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
-  const production = env.NODE_ENV === "production";
+  const hosted = env.VERCEL === "1";
+  const production = hosted || env.NODE_ENV === "production";
+  if (hosted && env.INNGEST_DEV !== undefined) throw new Error("Remove INNGEST_DEV on Vercel.");
+  if (hosted && env.VERCEL_ENV !== "production" && [
+    "MONGODB_URI", "GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "SESSION_SECRET", "GOOGLE_API_KEY",
+    "INNGEST_EVENT_KEY", "INNGEST_SIGNING_KEY",
+  ].some(key => env[key] !== undefined)) throw new Error("Keep service credentials out of previews.");
+  if (hosted && env.MONGODB_URI) {
+    const uri = URL.canParse(env.MONGODB_URI) ? new URL(env.MONGODB_URI) : null;
+    if (!uri || uri.protocol !== "mongodb+srv:" || !uri.hostname.endsWith(".mongodb.net") ||
+        uri.pathname !== "/greatbot_production" ||
+        [...uri.searchParams].some(([name, value]) => /^(tls|ssl)$/i.test(name) && value !== "true" ||
+          /^(tlsinsecure|tlsallowinvalidcertificates|tlsallowinvalidhostnames)$/i.test(name))) {
+      throw new Error("Use the dedicated Atlas SRV database with verified TLS.");
+    }
+  }
+  const assigned = hosted && env.VERCEL_URL && !env.GITHUB_CLIENT_ID ? "https://" + env.VERCEL_URL : undefined;
   const result = schema.safeParse({
     ...env,
-    APP_ORIGIN: env.APP_ORIGIN ?? (production ? undefined : "http://localhost:5173"),
+    APP_ORIGIN: env.APP_ORIGIN ?? assigned ?? (production ? undefined : "http://localhost:5173"),
   });
   if (!result.success) {
     // Zod diagnostics may include the original input. Only report known field names.

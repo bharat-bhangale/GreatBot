@@ -347,9 +347,17 @@ Exclude credentials, cookies, user data, private dashboard links, complete promp
 ### 19 December 2026 · F35 / GB-07 · Deployment preparation
 
 - Verified GitHub `develop` at `a4d8e17` and the separate F35 branch at `1b0b5fb`. GitHub Actions run `50339160223` on develop passed every required step including Linux Chromium. The failure-only artifact upload was skipped.
-- Added a [Render Blueprint](../render.yaml) for one Free service in Singapore with automatic deployments, AI and new schedules disabled. Validated the official Render schema and exercised the start command's origin selection against compiled settings without exposing a network listener. The assigned HTTPS URL and explicit override passed. Missing and HTTP-only origins failed as expected.
+- Added a Render Blueprint (since retired) for one Free service in Singapore with automatic deployments, AI and new schedules disabled. Validated the official Render schema and exercised the start command's origin selection against compiled settings without exposing a network listener. The assigned HTTPS URL and explicit override passed. Missing and HTTP-only origins failed as expected.
 - Render and Atlas account connections are unavailable. No hosting resource, external OAuth app, billing change, network rule or live URL was created. Connect the accounts, verify free eligibility and follow the [deployment checklist](16-deployment.md#5--build-and-verify-a-single-origin). Obtain separate approval before changing database network access. Keep F35 unmerged until cloud verification succeeds.
 
 ---
+
+<a id="f35-vercel"></a>
+
+### 20 December 2026 · F35 · Vercel migration
+
+- Replaced Render with a Vercel static build and Express function. Added configuration checks for preview isolation, HTTPS and the dedicated Atlas database. Local start binds to loopback.
+- Node 24.24.0 passed typecheck, lint, build, 178 unit tests, 82 integration tests and the browser workflow. Direct local requests to the compiled function returned health 200 and unconfigured authentication 503.
+- No cloud resources or network rules changed. Connect Atlas and Vercel, then follow the [deployment checklist](16-deployment.md). Verify routing, database indexes, OAuth and worker registration on the live origin before merging.
 
 [Guide index](../README.md)

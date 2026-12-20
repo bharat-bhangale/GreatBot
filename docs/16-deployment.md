@@ -1,10 +1,10 @@
 # 16 · Deploy the free portfolio version
 
-**F35 target** · One [Render Free web service](https://render.com/docs/free) serves the Vite build and Express API. This is a deployment package and local rehearsal. No public URL, cloud OAuth flow or unattended execution has been verified.
+**F35 target** · One [Vercel Hobby](https://vercel.com/docs/plans/hobby) project hosts the Vite build and a single Express function. Cloud deployment and real login still require verification.
 
 ```mermaid
 flowchart LR
-  Dev[GitHub repository] -->|Build| V[Render web service]
+  Dev[GitHub repository] -->|Build| V[Vercel project]
   Browser -->|HTTPS| V
   V -->|TLS| DB[(Atlas Free)]
   V -->|Event| Q[Inngest Cloud]
@@ -13,13 +13,13 @@ flowchart LR
   V --> AI[Gemini unpaid project]
 ```
 
-The [₹0 build guide](../ZERO_COST_BUILD_GUIDE.md#deploy) includes a second free hosting path for restricted Atlas access. Choose one host only. This implementation uses Render so its regional outbound ranges can be reviewed before database access.
+Use the repository root as the Vercel project root. The [deployment configuration](../vercel.json) builds all three workspaces.
 
 ## 1 · Check the free plan boundaries
 
 | Provider | Baseline and decision |
 |---|---|
-| [Render Free](https://render.com/docs/free) | Confirm account eligibility and included usage before publishing. A service can sleep after 15 minutes of inactivity. Cold starts may delay or interrupt delivery. |
+| [Vercel Hobby](https://vercel.com/docs/plans/hobby) | Confirm personal, noncommercial eligibility, free usage and function limits before deploying. |
 | [Inngest Free](https://www.inngest.com/pricing) | 50k monthly executions and five concurrent steps listed. A function and its steps each count. Estimate about 17,280 executions monthly for the dispatcher alone. Monitor actual usage. |
 | [Atlas Free](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) | 0.5 GB total storage, up to 500 connections, automatic pause after 30 days with zero connections. No reliance on paid backup features. |
 | [Gemini](https://ai.google.dev/gemini-api/docs/pricing) | Use only a project without paid billing. Verify the two configured models in the account and check data terms. Never assume a fixed daily allowance. |
@@ -40,7 +40,7 @@ Choose only free plans and avoid trials that require upgrades. If the host or ac
 
 The [Atlas IP access list](https://www.mongodb.com/docs/atlas/security/ip-access-list/) can allow your current development IP. Vercel Hobby uses dynamic outbound addresses. [Static egress IPs](https://vercel.com/docs/connectivity/static-ips) are intended for paid plans. Adding a developer laptop IP alone will not authorize production functions.
 
-Avoid opening Atlas to all IPv4 addresses. If the approved network policy cannot accommodate Vercel Hobby, use one [Render Free web service](https://render.com/docs/free) and review its [regional outbound ranges](https://render.com/docs/outbound-ip-addresses) for the Atlas list. These ranges are shared and require approval. If no acceptable route is available, keep the public sample static and the live gate open.
+Use a newly created, dedicated Atlas project with one Free cluster. Do not modify existing projects. Any public IPv4 access exception permits connection attempts from anywhere and requires explicit approval for the isolated project. Use a unique generated credential with readWrite only on `greatbot_production`, a TLS SRV URI and certificate validation. Never store credentials in the repository.
 
 Cache the Mongo connection promise per warm instance. Use a small pool such as `maxPoolSize: 5`, a finite server selection timeout, and clear a rejected cached promise. Share a connection with the session store when supported. Monitor total connections across instances.
 
@@ -70,7 +70,7 @@ INNGEST_EVENT_KEY=<production-only>
 INNGEST_SIGNING_KEY=<production-only>
 ```
 
-Keep the development template separate from hosted settings. Omit `INNGEST_DEV` on Render. Use the staged configuration in section 5. Do not copy local credentials or any production secret to a client variable.
+Keep the development template separate from hosted settings. Omit `INNGEST_DEV` on Vercel. Use the staged configuration in section 5. Do not copy local credentials or any production secret to a client variable.
 
 ## 4 · Run locally
 
@@ -93,12 +93,10 @@ Run `npm ci`, `npm run build`, then `npm start` with Node 24 and no production v
 
 ### Remaining external steps, only after authorization
 
-The [Render Blueprint](../render.yaml) defines one Free web service in Singapore, with automatic deployment on commits disabled. Select the reviewed F35 branch as the Blueprint source for the initial release. The service inherits that branch. Confirm the region before creation because it cannot be edited later. The start command uses Render’s [assigned external URL](https://render.com/docs/environment-variables) when no explicit `APP_ORIGIN` is set. It never takes the origin from an incoming request. The Blueprint contains no credentials, databases or other services. Check the [Blueprint settings](https://render.com/docs/blueprint-spec) and disable automatic Blueprint syncing during verification. Once integrated, switch the deployment source to the verified release branch.
-
-1. Confirm personal free eligibility, quotas and absence of paid overages. Choose one [Render web service](https://render.com/docs/web-services) using the repository root and the reviewed commit. Disable automatic deploys until release checks pass. Set [Node 24.x](https://render.com/docs/node-version) and use `npm ci --include=dev && npm run build` and `npm start`. Set health path `/api/health`. Render supplies `RENDER=true` and `PORT`. The listener binds 0.0.0.0 only on Render. It trusts one proxy hop for TLS termination. Verify the platform overwrites forwarding headers and restricts direct access before enabling sessions.
-2. Set `NODE_ENV=production`, `APP_ORIGIN` to the exact assigned HTTPS origin, `AI_ENABLED=false`, `AI_ELIGIBILITY_CONFIRMED=false`, `SCHEDULES_ENABLED=false` and `DIGEST_MODE=github`. Omit model and Inngest keys and all development flags. Verify the sample, hashed assets, JSON health and disabled sign-in. No workspace access is available at this stage.
-3. Review [regional outbound ranges](https://render.com/docs/outbound-ip-addresses) and obtain explicit approval before any Atlas network change. Never open access globally. Provision an authorized Free database named `greatbot_production` with its own least-privilege user and TLS SRV URI. If access cannot be approved, stop here.
-4. Register a separate production GitHub OAuth app with the exact HTTPS origin plus `/api/auth/github/callback`. Set server-only `MONGODB_URI`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `SESSION_SECRET`, `ALLOWED_GITHUB_IDS` and `ALLOWED_REPOS`. Redeploy. Connection and index initialization must complete before listening. Check anonymous 401 responses, invited and denied login, secure cookies, logout, hash reloads and private no-store headers. Do not enqueue live runs before worker registration.
+1. Import the reviewed branch into the specified Vercel Hobby team. Use the repository root, Other preset, Node 24 and the checked-in build settings. Keep system environment variables available. The [Node function](../api/index.mjs) imports the compiled API without a listener. Vercel serves `apps/web/dist` and rewrites `/api/*` to that function. Local `npm start` is only for loopback rehearsal.
+2. Verify an initial credential-free deployment. Check the sample, hashed assets, `/api/health`, unknown API 404 and unavailable sign-in. Keep all credentials out of previews. For production set `APP_ORIGIN` to the stable HTTPS domain, `DIGEST_MODE=github`, `AI_ENABLED=false`, `AI_ELIGIBILITY_CONFIRMED=false` and `SCHEDULES_ENABLED=false`. Omit `INNGEST_DEV` and all worker and model keys.
+3. Set up the isolated Atlas project described above. Confirm its new project ID and absence of unrelated resources before configuring network access. Use the production database path in the connection URI. Index initialization occurs on the first authenticated API setup. Verify it before registering workers.
+4. Register a separate production GitHub OAuth app with the exact HTTPS origin plus `/api/auth/github/callback`. Set server-only `MONGODB_URI`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `SESSION_SECRET`, `ALLOWED_GITHUB_IDS` and `ALLOWED_REPOS`. Redeploy. Verify connection and index initialization on the first configured session request. Check anonymous 401 responses, invited and denied login, secure cookies, logout, hash reloads and private no-store headers. Do not enqueue live runs before worker registration.
 5. Record the actual URL and commit only after verification. Leave AI and daily schedules disabled until separate provider and delivery checks succeed. The details below are future release steps.
 
 ## 6 · Sync and observe
@@ -111,7 +109,7 @@ The [Render Blueprint](../render.yaml) defines one Free web service in Singapore
 
 ## Rollback and free-tier recovery
 
-Disable `SCHEDULES_ENABLED` to stop new scheduled work while retaining manual recovery. Disable `AI_ENABLED` to use source lists and turn off model chat. To halt all execution pause both functions in Inngest and revoke affected secrets if needed. Redeploy changed flags, restore the previous tested Render deployment and resync its functions. Reconcile pending runs by their original keys before resuming. Avoid destructive database changes during rollback.
+Disable `SCHEDULES_ENABLED` to stop new scheduled work while retaining manual recovery. Disable `AI_ENABLED` to use source lists and turn off model chat. To halt all execution pause both functions in Inngest and revoke affected secrets if needed. Redeploy changed flags, restore the previous tested Vercel deployment and resync its functions. Reconcile pending runs by their original keys before resuming. Avoid destructive database changes during rollback.
 
 When approaching a free limit, pause new work, reduce the number of enabled schedules or wait for reset. Keep browsing saved results available when possible. Never purchase a worker or silently fail over to a paid provider.
 

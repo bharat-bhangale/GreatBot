@@ -19,7 +19,7 @@ Open the [public sample](http://localhost:5173/#/) to explore a fictional digest
 
 ### Single-origin rehearsal
 
-After `npm ci`, run `npm run build` and `npm start` in a local shell without production settings. The [built sample](http://127.0.0.1:3000/#/) and [health endpoint](http://127.0.0.1:3000/api/health) share one loopback listener. Stop the dev API first if it occupies port 3000. For an isolated signed-in journey, run `npm run test:e2e`. See the [Render preparation and release checks](docs/16-deployment.md#5--build-and-verify-a-single-origin). The cloud deployment remains unverified.
+After `npm ci`, run `npm run build` and `npm start` in a local shell without production settings. The [built sample](http://127.0.0.1:3000/#/) and [health endpoint](http://127.0.0.1:3000/api/health) share one loopback listener. Stop the dev API first if it occupies port 3000. For an isolated signed-in journey, run `npm run test:e2e`. See the [Vercel preparation and release checks](docs/16-deployment.md#5--build-and-verify-a-single-origin). The cloud deployment remains unverified.
 
 ### Optional configuration
 
